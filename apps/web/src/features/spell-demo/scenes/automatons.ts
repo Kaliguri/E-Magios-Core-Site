@@ -382,7 +382,7 @@ function guardHold(): SpellScene {
     draw(k, t) {
       k.introUntil = 0;
       k.steps([
-        { at: -9, label: 'Приказ', actions: 1 },
+        { at: -9, label: 'Приказ', actions: 0 },
         { at: wait, label: 'До следующего хода Защитника', actions: 0 },
       ]);
       prelude(k, mage);

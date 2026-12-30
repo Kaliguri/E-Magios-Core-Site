@@ -15,7 +15,7 @@ export const REACH = { near: 1, small: 3, medium: 8, smallArea: 2, mediumArea: 4
  * a cell is five feet. Areas are drawn smaller than their full radius, which
  * equals the whole distance of the category.
  */
-export const CELLS = { near: 2, small: 6, medium: 18, smallArea: 4, mediumArea: 8 };
+export const CELLS = { near: 2, small: 6, medium: 18, smallArea: 4, mediumArea: 8, largeArea: 12 };
 
 export const TEAM = {
   mage: '#f0a63a',

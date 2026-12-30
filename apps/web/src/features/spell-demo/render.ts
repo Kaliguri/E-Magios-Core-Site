@@ -85,7 +85,12 @@ export function renderScene(
   scene.draw(stage, t);
   stage.flush();
   if (title)
-    stage.title(spell.name, spell.actions ?? 0, willCost(spell.resources), Boolean(scene.reaction));
+    stage.title(
+      spell.name,
+      spell.actions ?? 0,
+      willCost(spell.resources),
+      spell.actionType === 'Реакция',
+    );
   stage.hud();
 
   // Loop seam: dip to the background instead of a hard cut.

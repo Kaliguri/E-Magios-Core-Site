@@ -259,7 +259,6 @@ function deflectProjectile(): SpellScene {
     zoom: 1.2,
     lead: 2.9,
     length: 3.2,
-    reaction: true,
     poster: 0.75,
     draw(k, t) {
       prelude(k, [-2.5, 2.5], REACH.near, 2.9);

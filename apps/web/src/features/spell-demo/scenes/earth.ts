@@ -191,7 +191,6 @@ function ruinToShield(): SpellScene {
     zoom: 1.2,
     lead: 3,
     length: 3.9,
-    reaction: true,
     crit: true,
     poster: 1.1,
     shakes: [{ at: broken, power: 0.14 }],

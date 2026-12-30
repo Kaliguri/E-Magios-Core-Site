@@ -215,6 +215,7 @@ export function tongue(
   seed: number,
   tone?: string,
   alpha = 1,
+  z = 0,
 ) {
   if (height <= 0.02 || alpha <= 0) return;
   const { t } = k;
@@ -224,7 +225,7 @@ export function tongue(
   const wild = Math.max(1, width / 0.3);
   k.add(x + y + 0.05, () => {
     const { ctx } = k;
-    const [ox, oy] = k.p(x, y, k.lift(x, y));
+    const [ox, oy] = k.p(x, y, z || k.lift(x, y));
     const tall =
       height * (1 + 0.147 * Math.sin(t * 7 + seed * 2.1) + 0.084 * Math.sin(t * 12.7 + seed));
     layers.forEach((color, j) => {
@@ -768,5 +769,88 @@ export function halo(
       return [x + Math.cos(a) * r, y + Math.sin(a) * r, z];
     });
     beam(k, arc, color, width, alpha, x + y + (back ? -r * 0.7 : r), false);
+  }
+}
+
+/** Flames at the feet of a burning character. */
+export function ablaze(k: Stage, [x, y]: Pt, power: number, seed = 3) {
+  for (let j = 0; j < 4; j++)
+    fire(
+      k,
+      x + 0.42 - j * 0.28,
+      y + 0.42 - (j % 2) * 0.12,
+      power * (0.75 + (j % 2) * 0.35),
+      j + seed,
+    );
+  k.lamp(x, y, 0.4, '#ff8a2f', power * 0.7);
+}
+
+/** Calm surface of water made of tiles. */
+export const sea = (t: number, x: number, y: number, height = 0.22) => ({
+  h: height + Math.sin(x * 0.8 + y * 0.5 + t * 2.4) * 0.06,
+  color: mix('#2f6fc4', '#4f9bff', 0.5 + Math.sin(x * 0.7 - y * 0.9 + t * 1.7) * 0.35),
+});
+
+/** Block of water one can look into; `h` is the level. Drawn over everyone who stands inside. */
+export function pool(k: Stage, [x, y]: Pt, w: number, d: number, h: number, alpha: number) {
+  if (alpha <= 0 || h <= 0.03) return;
+  const [a, b] = [w / 2, d / 2];
+  const wave = (u: number) => h + Math.sin(u * 1.1 + k.t * 2.4) * 0.07;
+  const top = (p: Pt, q: Pt) =>
+    Array.from({ length: 25 }, (_, j): Pt => {
+      const [px, py] = blend(p, q, j / 24);
+      return k.p(px, py, wave(px - py * 0.8));
+    });
+  const [n, e, s, l]: Pt[] = [
+    [x - a, y - b],
+    [x + a, y - b],
+    [x + a, y + b],
+    [x - a, y + b],
+  ];
+  k.add(x + y - a - b, () => {
+    k.ctx.globalAlpha = alpha * 0.32;
+    k.poly(
+      [n, e, s, l].map((p) => k.p(...p)),
+      '#1c4c94',
+    );
+  });
+  k.add(x + y + a + b + 0.2, () => {
+    const { ctx } = k;
+    const [left, right] = [top(l, s), top(s, e)];
+    ctx.globalAlpha = alpha * 0.34;
+    k.poly([...left, k.p(...s), k.p(...l)], '#3f86e0');
+    ctx.globalAlpha = alpha * 0.44;
+    k.poly([...right, k.p(...e), k.p(...s)], '#2f6fc4');
+    ctx.globalAlpha = alpha * 0.26;
+    k.poly([...left, ...right, ...top(e, n), ...top(n, l)], '#8cc4ff');
+    ctx.globalAlpha = alpha * 0.9;
+    ctx.strokeStyle = '#d6ecff';
+    ctx.lineWidth = 0.05;
+    for (const line of [left, right, top(e, n), top(n, l)]) {
+      ctx.beginPath();
+      for (const p of line) ctx.lineTo(...p);
+      ctx.stroke();
+    }
+  });
+}
+
+/** Breath under water: bubbles go up from a character to the surface. */
+export function bubbles(k: Stage, [x, y]: Pt, level: number, alpha: number, seed = 1) {
+  if (alpha <= 0) return;
+  for (let j = 0; j < 5; j++) {
+    const u = phase(k.t * 0.55 + j * 0.2 + seed * 0.37);
+    const at: P3 = [
+      x + Math.sin(u * 9 + j + seed) * 0.12,
+      y + 0.1,
+      0.75 + u * Math.max(0, level - 0.85),
+    ];
+    k.add(x + y + 0.9, () => {
+      k.ctx.globalAlpha = alpha * Math.min(1, (1 - u) * 4) * 0.95;
+      k.ctx.strokeStyle = '#e4f3ff';
+      k.ctx.lineWidth = 0.035;
+      k.ctx.beginPath();
+      k.ctx.arc(...k.p(...at), 0.06 + (j % 3) * 0.035, 0, 7);
+      k.ctx.stroke();
+    });
   }
 }

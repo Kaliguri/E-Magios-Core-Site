@@ -245,7 +245,7 @@ function retreat(): SpellScene {
       k.introUntil = -0.9;
       k.steps([
         { at: -9, label: 'Враг промахнулся', actions: 0 },
-        { at: -0.6, label: 'Отход', actions: 1 },
+        { at: -0.6, label: 'Отход', actions: 0 },
       ]);
       const miss = -0.9;
       const u = seg(t, go, land);

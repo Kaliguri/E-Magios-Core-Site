@@ -1,4 +1,5 @@
 import {
+  ablaze,
   aim,
   arcPath,
   arrowPast,
@@ -8,7 +9,6 @@ import {
   blend,
   decay,
   embers,
-  fire,
   glow,
   halo,
   heat,
@@ -538,14 +538,7 @@ function burningGaze(): SpellScene {
         : heat(t, foe, 0.4, 0.4, '#ff9a3c', '#7a2416', 2.6);
       k.foe(foe, { hits: [0.12, 0.5, 0.9], tint: ['#ffb060', on * 0.45] });
       embers(k, [...foe, 0.4], 0.4, '#ffc27a', on * 1.2, 16);
-      for (let j = 0; j < 3; j++)
-        fire(
-          k,
-          foe[0] + 0.4 - j * 0.35,
-          foe[1] + 0.42,
-          windowed(t, 0.3, end - 0.4, 0.4) * 0.45,
-          j + 3,
-        );
+      ablaze(k, foe, windowed(t, 0.3, end - 0.4, 0.4) * 0.45);
       blast(k, [foe[0] - 0.4, foe[1]], 0.2, 0.1, FLAME, 14);
       k.badges(foe, [{ icon: 'flame', at: 0.12, until: end }]);
       k.tell(foe, 0.12, end, 'flame', '{1}', 'урон огнём на Ближней Дистанции');

@@ -45,7 +45,6 @@ function instantStep(): SpellScene {
     zoom: 1.08,
     lead: 3,
     length: 3.4,
-    reaction: true,
     poster: 0.6,
     shakes: [{ at: boom, power: 0.14 }],
     draw(k, t) {

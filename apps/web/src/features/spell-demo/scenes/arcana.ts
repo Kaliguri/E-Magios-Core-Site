@@ -1,4 +1,4 @@
-import { REACH, CELLS, type P3, type Pt } from '../stage';
+import { CELLS, type P3, type Pt } from '../stage';
 import {
   blend,
   arcPath,
@@ -24,6 +24,7 @@ import {
 } from '../fx';
 import { easeBack, clamp01, lerp, easeIn, easeOut, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
+import { arcanaLoreScenes } from './arcana-lore';
 
 function arcaneShield(): SpellScene {
   const color = '#a78bff';
@@ -37,7 +38,6 @@ function arcaneShield(): SpellScene {
     zoom: 1.3,
     lead: 3,
     length: 4,
-    reaction: true,
     crit: true,
     poster: 0.6,
     draw(k, t) {
@@ -77,14 +77,16 @@ function arcaneShield(): SpellScene {
 
 function arcaneVolley(): SpellScene {
   const color = '#a78bff';
-  const mage: Pt = [-3.5, 2.5];
+  const mage: Pt = [-3.5, 3.5];
   const foes: Pt[] = [
-    [1.5, -3.5],
-    [2.5, -1.5],
-    [3.5, 0.5],
+    [2.5, -5.5],
+    [4.5, -2.5],
+    [5.5, 1.5],
   ];
-  const second = 3;
-  const flight = 0.5;
+  const second = 3.1;
+  const flight = 0.55;
+  const end = 5.4;
+  // The first turn is spread over everybody, the second goes into one enemy.
   const shots = Array.from({ length: 12 }, (_, j) => ({
     wave: j < 6 ? 0 : 1,
     slot: j % 6,
@@ -93,37 +95,115 @@ function arcaneVolley(): SpellScene {
   }));
   const orbit = (slot: number, t: number): P3 => {
     const a = (slot / 6) * Math.PI * 2 + t * 3.2;
-    return [mage[0] + Math.cos(a) * 0.95, mage[1] + Math.sin(a) * 0.95, 0.85];
+    return [mage[0] + Math.cos(a) * 1.05, mage[1] + Math.sin(a) * 1.05, 0.85];
   };
   return {
     color,
-    board: 16,
-    focus: [-0.2, -0.3],
-    zoom: 1.05,
-    length: 5.6,
-    poster: 1,
+    board: 20,
+    focus: [0.2, -0.8],
+    zoom: 1,
+    length: end + 0.2,
+    crit: true,
+    poster: 0.95,
     draw(k, t) {
-      prelude(k, mage, REACH.medium);
+      k.introUntil = 0;
+      k.steps([
+        { at: -9, label: 'Ход 1: каст', actions: 3 },
+        { at: 1.9, label: 'Каждый ход: Концентрация', actions: 2 },
+      ]);
+      prelude(k, mage);
       k.mage(mage);
       k.lamp(...mage, 0.9, color, 0.6);
       foes.forEach((p, j) => {
         const mine = shots.filter((s) => s.target === j).map((s) => s.at + flight);
         k.foe(p, { hits: mine });
-        k.hurt(p, mine[0], j === 1 ? '{1} × 2' : '{1} × 2');
+        k.badges(
+          p,
+          mine.map((at) => ({ icon: 'hit' as const, at, until: at < second ? 2.6 : end })),
+        );
       });
-      k.hurt(foes[1], second + flight, '{1} × 6', { life: 2 });
+      const size = k.crit ? 0.62 : 0.46;
       shots.forEach(({ wave, slot, at, target }) => {
         const born = wave ? 1.9 + slot * 0.12 : -0.9 + slot * 0.12;
         const from = orbit(slot, at);
         const goal: P3 = [...foes[target], 0.4];
         if (t < at) {
           const show = seg(t, born, born + 0.25);
-          shard(k, orbit(slot, t), orbit(slot, t + 0.05), 0.3 * show, color, show);
+          shard(k, orbit(slot, t), orbit(slot, t + 0.05), size * 0.85 * show, color, show);
         }
-        dart(k, arcPath(from, goal, 0.7, (slot - 2.5) * 0.45), at, at + flight, 0.36, color);
-        if (t > at + flight) shock(k, foes[target], 0.6, at + flight, '#d9ccff', 5);
+        dart(k, arcPath(from, goal, 1.1, (slot - 2.5) * 0.6), at, at + flight, size, color);
+        if (t > at + flight)
+          shock(k, foes[target], k.crit ? 1.1 : 0.7, at + flight, '#d9ccff', k.crit ? 9 : 5);
       });
-      k.status(mage, 'Концентрация', 1.8, 5.3);
+      tetherLight(k, mage, foes[1], color, windowed(t, 1.9, second + 0.6, 0.3) * 0.6);
+      k.tell(foes[1], shots[0].at + flight, end, 'hit', '{1}', 'колющий урон за каждую Стрелу');
+      k.tell(foes[1], 1.9, end, 'gear', 'До 6 Стрел за ход', 'в одну цель или в разные');
+    },
+  };
+}
+
+function arcaneBurst(): SpellScene {
+  const color = '#a78bff';
+  const mage: Pt = [-6.5, 5.5];
+  const to: Pt = [2.5, -2.5];
+  const r = CELLS.smallArea;
+  const boom = 0.9;
+  const end = 3.6;
+  const foes: Pt[] = [
+    [0.5, -3.5],
+    [3.5, -5.5],
+    [5.5, -1.5],
+    [2.5, 0.5],
+  ];
+  return {
+    color,
+    board: 26,
+    focus: [-1.2, 0.4],
+    zoom: 0.82,
+    camera: [{ at: 0.1, focus: [1.7, -2.6], zoom: 1.02 }],
+    length: end + 0.2,
+    crit: true,
+    poster: boom + 0.1,
+    shakes: [{ at: boom, power: 0.18 }],
+    draw(k, t) {
+      k.introUntil = 0;
+      prelude(k, mage);
+      k.mage(mage);
+      const pull = seg(t, -0.2, boom, easeIn) * (t < boom ? 1 : 0);
+      const wave = ripple(t, to, r, boom, k.crit ? 1 : 0.65);
+      // The knot drags the board up towards itself, then throws everything away.
+      k.lift = (x, y) => {
+        const d = Math.hypot(x - to[0], y - to[1]);
+        return wave(x, y) + (d < r ? pull * 0.55 * (1 - d / r) ** 1.5 : 0);
+      };
+      k.tint = heat(t, to, r, boom, '#d9ccff', '#3b2b66', 2.4);
+      k.area(to, r, windowed(t, -0.7, boom + 0.1, 0.2), seg(t, -0.7, -0.1, easeOut));
+      const core: P3 = [...to, 1.6];
+      if (t < boom) {
+        orb(k, core, 0.12 + 0.3 * seg(t, -0.6, 0.5) - pull * 0.28, color, seg(t, -0.6, -0.3));
+        for (let j = 0; j < 14; j++) {
+          const v = clamp01((t + 0.3 - (j % 5) * 0.16) / 0.55);
+          if (v <= 0 || v >= 1) continue;
+          const a = j * 0.9;
+          const at = (u: number): P3 => {
+            const far = r * (1 - easeIn(u));
+            return [to[0] + Math.cos(a + u) * far, to[1] + Math.sin(a + u) * far, 0.2 + 1.4 * u];
+          };
+          beam(k, [at(Math.max(0, v - 0.12)), at(v)], color, 0.07, v, undefined, false);
+        }
+        k.lamp(...core, color, seg(t, -0.6, boom) * 1.4);
+      }
+      foes.forEach((p) => {
+        const d = Math.hypot(p[0] - to[0], p[1] - to[1]);
+        const at = boom + d * 0.04;
+        const push = seg(t, at, at + 0.25, easeOut) * 0.5 - pull * 0.25;
+        const q: Pt = [p[0] + ((p[0] - to[0]) / d) * push, p[1] + ((p[1] - to[1]) / d) * push];
+        k.foe(q, { hits: [at], z: pull * 0.2 });
+        k.badges(q, [{ icon: 'hit', at: at + 0.05, until: end }]);
+      });
+      blast(k, to, k.crit ? 3.4 : 2.4, boom, color, k.crit ? 40 : 26);
+      debris(k, [...to, 0.3], boom, '#8f7fc4', k.crit ? 22 : 14, 3);
+      k.tell(to, boom + 0.1, end, 'hit', '{1}', 'дробящий урон всем в Малой Области');
     },
   };
 }
@@ -355,6 +435,8 @@ export const arcanaScenes: Record<string, () => SpellScene> = {
   'выстрел-арканы': arcaneShot,
   'щит-арканы': arcaneShield,
   'аркановый-залп': arcaneVolley,
+  'взрыв-арканы': arcaneBurst,
+  ...arcanaLoreScenes,
   'аркановый-разрез': arcaneSlash,
   'цепи-арканы': arcaneChains,
 };

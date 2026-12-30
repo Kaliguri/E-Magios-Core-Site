@@ -19,8 +19,6 @@ export interface SpellScene {
   lead?: number;
   /** Seconds after the cast. */
   length: number;
-  /** Shown as a reaction instead of the action sign. */
-  reaction?: boolean;
   /** Id of another spell whose dice the scene also shows ("{b1}"). */
   borrows?: string;
   /** Words under the damage dice; taken from the spell's damage type by default. */
@@ -38,6 +36,8 @@ export interface SpellInfo {
   name: string;
   actions?: number;
   resources?: string;
+  /** "Реакция" replaces the action sign with the sign of a reaction. */
+  actionType?: string;
   description?: string;
   damageType?: string | string[];
 }
