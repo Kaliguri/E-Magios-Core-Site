@@ -51,7 +51,7 @@ export function Cost({ model }: { model: SpellModel }) {
   return (
     <span className={styles.cost}>
       {reaction ? <Sign kind="reaction" /> : actions > 0 && <Sign kind="action" count={actions} />}
-      {will > 0 && (reaction || actions > 0) && <i aria-hidden="true" />}
+      {will > 0 && (reaction || actions > 0) && <i aria-hidden="true">/</i>}
       {will > 0 && <Sign kind="will" count={will} />}
     </span>
   );
@@ -70,14 +70,6 @@ function FactValue({ value = [], link, sign, group }: Fact) {
       </span>
     </>
   );
-}
-
-/** Looks still being chosen on the stand. */
-export interface CardLook {
-  /** Where the parts of a combo or a device are switched. */
-  nest: 'side' | 'band' | 'text';
-  /** What stands between actions and Will in the price. */
-  divider: 'slash' | 'dot' | 'bar';
 }
 
 export function Facts({ model }: { model: SpellModel }) {

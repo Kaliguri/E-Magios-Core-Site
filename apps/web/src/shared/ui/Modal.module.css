@@ -34,6 +34,16 @@
   max-width: 1040px;
 }
 
+.full {
+  padding: 0.75rem;
+}
+
+@media (max-width: 700px) {
+  .full {
+    padding: 0;
+  }
+}
+
 .header {
   display: flex;
   align-items: center;

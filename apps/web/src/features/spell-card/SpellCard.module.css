@@ -80,15 +80,12 @@
   flex: 1;
   min-width: 0;
   padding: 0 0.9rem;
-}
-
-.name h1 {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
-.name h1::before {
+.name::before {
   display: inline-block;
   width: 0.7rem;
   height: 0.7rem;
@@ -100,7 +97,6 @@
 
 .name .cost {
   margin-left: 0.9rem;
-  vertical-align: -0.08em;
 }
 
 .cost {
@@ -108,30 +104,16 @@
   gap: 0.55em;
   align-items: center;
   color: var(--card-ink);
-  font-size: 0.85em;
+  font-size: 0.7em;
 }
 
 /* Between actions and Will. */
 .cost i {
   color: var(--card-muted);
+  font-size: 1.2em;
   font-style: normal;
+  font-weight: 400;
   line-height: 1;
-}
-
-[data-divider='slash'] .cost i::before {
-  content: '/';
-}
-
-[data-divider='dot'] .cost i::before {
-  font-weight: 700;
-  font-size: 1.5em;
-  content: '·';
-}
-
-[data-divider='bar'] .cost i {
-  width: 1px;
-  height: 1.1em;
-  background: currentColor;
 }
 
 /* ---- zones ---------------------------------------------------------------- */
@@ -190,6 +172,11 @@
   gap: 0.5rem;
   align-items: center;
   color: var(--card-ink);
+}
+
+/* As tall as the figures beside them. */
+.facts svg {
+  font-size: 0.72em;
 }
 
 .facts [data-group='cost'] dd {
@@ -344,7 +331,7 @@
   color: var(--card-ink);
 }
 
-.html + .gist {
+.prose > :not(:empty) + .gist {
   margin-top: 0.8rem;
 }
 
@@ -378,6 +365,7 @@
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
@@ -389,14 +377,14 @@
   padding: 0.45rem 0.8rem;
   color: var(--card-text);
   text-align: left;
-  background: #27221f;
+  background: #322d29;
   border: 1px solid transparent;
   border-radius: 0.5rem;
   cursor: pointer;
 }
 
 .tabs button:hover {
-  background: #302b28;
+  background: #3a342f;
 }
 
 .tabs button > span:first-child {
@@ -408,37 +396,16 @@
 .tabs [aria-current] {
   color: var(--card-ink);
   font-weight: 700;
-  background: #3a342f;
+  background: #453e38;
   border-color: var(--card-muted);
 }
 
-.side .tabs {
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-/* The whole width under the name, all parts of the same size. */
-.band {
-  flex-shrink: 0;
-  padding: 0.7rem 1.25rem;
-  background: var(--card-raised);
-  border-bottom: 1px solid var(--card-line);
-}
-
-.band button {
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 3.6rem;
-}
-
-.band button:not([aria-current], :hover) {
-  background: #322d29;
-}
-
-.text {
-  flex-wrap: wrap;
-  margin-bottom: 1.1rem;
+/* A plate of its own, apart from the text it switches. */
+.parts {
+  padding: 0.5rem 1rem 1rem;
+  background: #221e1c;
+  border: 1px solid var(--card-line);
+  border-radius: 0.75rem;
 }
 
 /* ---- video and pictures --------------------------------------------------- */
@@ -547,6 +514,9 @@
 }
 
 .main {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
   min-width: 0;
 }
 
@@ -583,21 +553,6 @@
 
   .block h3 {
     font-size: 1.25rem;
-  }
-}
-
-/* Parts above the parameters take room, so the whole column gets denser. */
-@media (min-width: 1000px) {
-  .side:has(.tabs) {
-    gap: 1rem;
-  }
-
-  .side .tabs button {
-    padding-block: 0.28rem;
-  }
-
-  .side:has(.tabs) .facts > div {
-    padding-block: 0.25rem 0.32rem;
   }
 }
 
@@ -678,9 +633,6 @@
 
   .name {
     padding: 0 0.4rem;
-  }
-
-  .name h1 {
     font-size: 1.25rem;
   }
 
@@ -693,20 +645,12 @@
     display: contents;
   }
 
-  .nest {
-    order: -3;
+  .throws {
+    order: 1;
   }
 
-  .band {
-    overflow-x: auto;
-  }
-
-  .params {
-    order: -2;
-  }
-
-  .main {
-    order: -1;
+  .media {
+    order: 2;
   }
 }
 
@@ -715,6 +659,4 @@
     border: 0;
     border-radius: 0;
   }
-
-  /* The name goes above its text when there is no room beside it. */
 }

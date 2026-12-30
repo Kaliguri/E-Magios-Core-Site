@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import styles from './Modal.module.css';
 
-type ModalSize = 'md' | 'lg' | 'xl';
+type ModalSize = 'md' | 'lg' | 'xl' | 'full';
 
 interface ModalProps {
   open: boolean;
@@ -9,7 +9,10 @@ interface ModalProps {
   title?: string;
   children: ReactNode;
   footer?: ReactNode;
-  /** md = 600px, lg = 900px, xl = 1040px (legacy spell-popup width). */
+  /**
+   * md = 600px, lg = 900px, xl = 1040px (legacy spell-popup width),
+   * full = the whole screen, where the content brings its own frame and header.
+   */
   size?: ModalSize;
   /** @deprecated use size="lg" */
   wide?: boolean;
@@ -36,6 +39,17 @@ export function Modal({ open, onClose, title, children, footer, size, wide = fal
   }, [open, onClose]);
 
   if (!open) return null;
+
+  if (resolvedSize === 'full') {
+    return (
+      <div
+        className={[styles.overlay, styles.full].join(' ')}
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+      >
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal>

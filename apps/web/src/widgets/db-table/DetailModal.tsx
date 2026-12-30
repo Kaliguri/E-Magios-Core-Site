@@ -4,22 +4,16 @@ import {
   EntityRefLink,
   HtmlBlock,
   LinkedValue,
-  extractSpellRollBonus,
-  formatBonus,
   useDetailLinks,
 } from '@/widgets/entity/links';
 import type { CompendiumEntity } from '@/entities/compendium/types';
-import type { Spell, School, Effect, Action, Skill, Recipe } from '@/entities/compendium/types';
+import type { School, Effect, Action, Skill, Recipe } from '@/entities/compendium/types';
 import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
 import { KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
-import { useDice, type RollType } from '@/features/dice';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
-import { Badge } from '@/shared/ui/Badge';
 import { LegacyText } from '@/shared/ui/LegacyText';
-import { SpellDemo } from '@/features/spell-demo/SpellDemo';
-import { getScene } from '@/features/spell-demo/scenes';
 import styles from './DetailModal.module.css';
 
 interface DetailModalProps {
@@ -87,144 +81,6 @@ function RelationsFooter({ children }: { children: ReactNode }) {
     <div className={styles.relations}>
       <span className={styles.relationsLabel}>Связи:</span>
       <span className={styles.relationsBody}>{children}</span>
-    </div>
-  );
-}
-
-/**
- * Arcana / Hit / Apply quick rolls for a spell. They roll 1d12 (plus the
- * spell's own bonus from the description) in the global widget, which then
- * layers on the selected character's bonus, history, crit highlight and Discord.
- */
-function SpellRollFooter({ spell }: { spell: Spell }) {
-  const dice = useDice();
-  const hitBonus = extractSpellRollBonus(spell.description, 'Бросок на Попадание');
-  const applyBonus = extractSpellRollBonus(spell.description, 'Бросок на Наложение');
-  const rolls: { key: RollType; label: string; mod: number }[] = [
-    { key: 'arcana', label: 'Аркана', mod: 0 },
-    { key: 'hit', label: 'Попадание', mod: hitBonus ?? 0 },
-    { key: 'apply', label: 'Наложение', mod: applyBonus ?? 0 },
-  ];
-
-  return (
-    <div className={styles.rollFooter}>
-      {rolls.map((roll) => (
-        <button
-          key={roll.key}
-          type="button"
-          className={styles.rollButton}
-          onClick={() =>
-            dice.roll({
-              expression: roll.mod ? `1d12${formatBonus(roll.mod)}` : '1d12',
-              rollType: roll.key,
-              label: `${spell.name} — ${roll.label}`,
-              spellId: spell.id,
-            })
-          }
-        >
-          {roll.label}
-          {roll.mod ? ` (${formatBonus(roll.mod)})` : ''}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function SpellDetail({ spell }: { spell: Spell }) {
-  const scene = getScene(spell.id);
-  const { onNavigateTo } = useDetailLinks();
-  const damage =
-    spell.damageType != null
-      ? [Array.isArray(spell.damageType) ? spell.damageType.join(', ') : spell.damageType]
-          .filter(Boolean)
-          .map((d) => (spell.damageTypeNote ? `${d} (${spell.damageTypeNote})` : d))[0]
-      : undefined;
-
-  return (
-    <div className={styles.detail}>
-      {scene && <SpellDemo key={spell.id} scene={scene} spell={spell} />}
-      {spell.isSubSpell && (
-        <div className={styles.metaRow}>
-          <Badge tone="emerald">Подзаклинание</Badge>
-          {spell.parentName && (
-            <span className={styles.metaPart}>
-              Часть:{' '}
-              {spell.parentId && onNavigateTo ? (
-                <button
-                  type="button"
-                  className={styles.inlineLink}
-                  onClick={() => onNavigateTo({ entityType: 'spells', id: spell.parentId! })}
-                >
-                  {spell.parentName}
-                </button>
-              ) : (
-                spell.parentName
-              )}
-            </span>
-          )}
-        </div>
-      )}
-      <h3 className={styles.sectionHeading}>Параметры</h3>
-      <div className={styles.params}>
-        <Row label="Действия" value={spell.actions} />
-        <Row label="Ресурсы" value={spell.resources} linkType="combat" />
-        <Row label="Дистанция" value={spell.range} linkType="basics" />
-        <Row label="Цель/Область" value={spell.target} linkType="basics" />
-        <Row label="Длительность" value={spell.duration} />
-        <Row label="Школа Магии" value={spell.school} linkType="schools" />
-        <Row label="Тип Действия" value={spell.type} linkType="action-types" />
-        <Row label="Тип урона" value={damage} />
-        <Row label="Требование к уровню" value={spell.requiredLevel} />
-        <Row label="Концентрация" value={spell.concentration} linkType="actions" />
-        <Row label="Поддержание" value={spell.maintenance} />
-        <Row label="Источник" value={spell.source} />
-        {!spell.isSubSpell && spell.parentName && spell.parentId && onNavigateTo ? (
-          <div className={styles.row}>
-            <span className={styles.label}>Родительское заклинание:</span>
-            <button
-              type="button"
-              className={styles.inlineLink}
-              onClick={() => onNavigateTo({ entityType: 'spells', id: spell.parentId! })}
-            >
-              {spell.parentName}
-            </button>
-          </div>
-        ) : (
-          !spell.isSubSpell && <Row label="Родительское заклинание" value={spell.parentName} />
-        )}
-      </div>
-      {spell.description && (
-        <div className={styles.section}>
-          <h3 className={styles.sectionHeading}>Описание</h3>
-          <HtmlBlock html={spell.description} rollLabel={spell.name} />
-        </div>
-      )}
-      {spell.subSpells && spell.subSpells.length > 0 && (
-        <div className={styles.section}>
-          <h4>Подзаклинания</h4>
-          <ul className={styles.list}>
-            {spell.subSpells.map((sub) => (
-              <li key={sub.id}>
-                {onNavigateTo ? (
-                  <button
-                    type="button"
-                    className={styles.inlineLink}
-                    onClick={() => onNavigateTo({ entityType: 'spells', id: sub.id })}
-                  >
-                    {sub.name}
-                  </button>
-                ) : (
-                  <strong>{sub.name}</strong>
-                )}
-                {sub.description
-                  ? ` — ${sub.description.replace(/<[^>]+>/g, '').slice(0, 180)}${sub.description.length > 180 ? '...' : ''}`
-                  : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <SpellRollFooter spell={spell} />
     </div>
   );
 }
@@ -453,8 +309,6 @@ function GenericDetail({ entity }: { entity: CompendiumEntity }) {
 
 function EntityDetail({ entity, entityType }: { entity: CompendiumEntity; entityType: string }) {
   switch (entityType) {
-    case 'spells':
-      return <SpellDetail spell={entity as Spell} />;
     case 'schools':
       return <SchoolDetail school={entity as School} />;
     case 'effects':

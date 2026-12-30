@@ -144,12 +144,3 @@ export function HtmlBlock({
 export function formatBonus(value: number) {
   return value >= 0 ? `+${value}` : String(value);
 }
-
-export function extractSpellRollBonus(
-  description: string | undefined,
-  label: string,
-): number | null {
-  if (!description) return null;
-  const match = description.match(new RegExp(`${label}[^()]*\\(([+-]?\\d+)\\)`, 'i'));
-  return match?.[1] ? Number(match[1]) : null;
-}

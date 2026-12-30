@@ -9,7 +9,6 @@ import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { BookPage } from '@/pages/book/BookPage';
 import { OpsPage } from '@/pages/ops/OpsPage';
 import { SpellDemosPage } from '@/pages/spell-demos/SpellDemosPage';
-import { SpellCardStand } from '@/pages/stand/SpellCardStand';
 import { DashboardPage } from '@/pages/dashboard/DashboardPage';
 import { AuthProvider } from '@/features/auth';
 import { logTelemetry } from '@/shared/telemetry/clientTelemetry';
@@ -43,7 +42,6 @@ export function App() {
       <HashRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
         <TelemetryTracker />
         <Routes>
-          <Route path="stand" element={<SpellCardStand />} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
             <Route path="news" element={<NewsPage />} />

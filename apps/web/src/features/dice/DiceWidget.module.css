@@ -38,6 +38,11 @@
   overflow: hidden;
 }
 
+/* A full-screen spell would hide the result of its own roll. */
+:global(body:has([data-spell])) .panel {
+  z-index: 1010;
+}
+
 .header {
   display: flex;
   align-items: center;

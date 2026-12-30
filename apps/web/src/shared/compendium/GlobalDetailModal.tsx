@@ -1,3 +1,4 @@
+import { SpellWindow } from '@/features/spell-card/SpellWindow';
 import { DetailModal } from '@/widgets/db-table/DetailModal';
 import { useCompendiumOverlay } from './CompendiumOverlayContext';
 
@@ -9,6 +10,8 @@ import { useCompendiumOverlay } from './CompendiumOverlayContext';
 export function GlobalDetailModal() {
   const overlay = useCompendiumOverlay();
   const entity = overlay.resolve(overlay.current);
+
+  if (overlay.current?.entityType === 'spells') return overlay.isOpen ? <SpellWindow /> : null;
 
   return (
     <DetailModal
