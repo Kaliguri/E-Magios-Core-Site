@@ -15,6 +15,8 @@ import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { LegacyText, renderLegacyTextHtml } from '@/shared/ui/LegacyText';
 import { isCompendiumKey } from '@/entities/compendium/config';
+import { SpellDemo } from '@/features/spell-demo/SpellDemo';
+import { getScene } from '@/features/spell-demo/scenes';
 import styles from './DetailModal.module.css';
 
 interface DetailModalProps {
@@ -262,6 +264,7 @@ function SpellRollFooter({ spell }: { spell: Spell }) {
 }
 
 function SpellDetail({ spell }: { spell: Spell }) {
+  const scene = getScene(spell.id);
   const { onNavigateTo } = useDetailLinks();
   const damage =
     spell.damageType != null
@@ -272,6 +275,7 @@ function SpellDetail({ spell }: { spell: Spell }) {
 
   return (
     <div className={styles.detail}>
+      {scene && <SpellDemo key={spell.id} scene={scene} spell={spell} />}
       {spell.isSubSpell && (
         <div className={styles.metaRow}>
           <Badge tone="emerald">Подзаклинание</Badge>

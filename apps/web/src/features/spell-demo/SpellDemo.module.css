@@ -1,0 +1,65 @@
+.demo {
+  margin: 0;
+  overflow: hidden;
+  background: #171310;
+  border: 1px solid #2a2522;
+  border-radius: 0.75rem;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #12100e;
+  cursor: pointer;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem 0;
+}
+
+.play {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--spell);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: #ffffff14;
+}
+
+.play:focus-visible,
+.slider:focus-visible {
+  outline: 2px solid var(--spell);
+  outline-offset: 2px;
+}
+
+.play svg {
+  fill: currentColor;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--spell);
+  cursor: pointer;
+}
+
+/* Two lines are reserved so the page does not jump between steps. */
+.caption {
+  min-height: calc(3em + 1.4rem);
+  padding: 0.5rem 0.9rem 0.9rem;
+  color: #f5f4f2;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}

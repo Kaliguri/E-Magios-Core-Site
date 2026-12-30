@@ -8,6 +8,7 @@ import { CharacterEditorPage } from '@/pages/character-editor/CharacterEditorPag
 import { ProfilePage } from '@/pages/profile/ProfilePage';
 import { BookPage } from '@/pages/book/BookPage';
 import { OpsPage } from '@/pages/ops/OpsPage';
+import { SpellDemosPage } from '@/pages/spell-demos/SpellDemosPage';
 import { DashboardPage } from '@/pages/dashboard/DashboardPage';
 import { AuthProvider } from '@/features/auth';
 import { logTelemetry } from '@/shared/telemetry/clientTelemetry';
@@ -47,6 +48,7 @@ export function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="ops" element={<OpsPage />} />
             <Route path="db" element={<DbPage />} />
+            <Route path="spell-demos" element={<SpellDemosPage />} />
             <Route path="character-editor" element={<CharacterEditorPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path=":bookKey/:chapterId" element={<BookPage />} />
