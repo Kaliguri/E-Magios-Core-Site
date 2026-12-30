@@ -1,5 +1,19 @@
-import { REACH, TEAM, type P3, type Pt } from '../stage';
-import { blend, decay, beam, glow, orb, arrow, shock, sweep, debris, prelude } from '../fx';
+import { breakdown, guard, reaper, SPARK } from '../machines';
+import { CELLS, REACH, TEAM, type P3, type Pt } from '../stage';
+import {
+  blast,
+  puffs,
+  blend,
+  decay,
+  beam,
+  glow,
+  orb,
+  arrow,
+  shock,
+  sweep,
+  debris,
+  prelude,
+} from '../fx';
 import { clamp01, lerp, easeIn, easeOut, seg, windowed, hash, phase } from '../timing';
 import type { SpellScene } from '../types';
 
@@ -282,7 +296,143 @@ function armorRedirect(): SpellScene {
   };
 }
 
+function guardType(): SpellScene {
+  const color = SPARK;
+  const mage: Pt = [-4.5, 2.5];
+  const from: Pt = [-3.5, 0.5];
+  const go = 0.1;
+  const arrive = 1.2;
+  const strikes = [2.3, 2.9, 3.5, 4.1];
+  const dead = strikes[3] + 0.1;
+  const to: Pt = [from[0] + CELLS.small, 0.5];
+  return {
+    color,
+    board: 18,
+    focus: [-0.8, -0.2],
+    zoom: 1.2,
+    lead: 1,
+    length: 6.4,
+    single: true,
+    poster: 1.4,
+    draw(k, t) {
+      k.introUntil = 0;
+      k.steps([
+        { at: -9, label: 'Каждый раунд: Переместиться', actions: 0 },
+        { at: arrive + 0.6, label: 'Прочность', actions: 0 },
+      ]);
+      k.mage(mage);
+      const way = windowed(t, -0.6, arrive + 0.4, 0.25);
+      k.strip(from[0] + 0.5, 0, CELLS.small, 1, way, seg(t, -0.6, 0));
+      const walk = seg(t, go, arrive, (u) => u);
+      const at = blend(from, to, walk);
+      const left = 4 - strikes.filter((s) => t >= s).length;
+      const power = 1 - seg(t, dead, dead + 0.5);
+      guard(k, at, {
+        hits: strikes,
+        power,
+        raise: 0,
+        dx: walk > 0 && walk < 1 ? Math.sin(t * 26) * 0.03 : 0,
+      });
+      // The caster keeps all three actions while the machine walks.
+      k.actions(mage, 3, 0, 0, windowed(t, -0.7, arrive + 0.6, 0.25));
+      k.units(at, 4, left, 'health', windowed(t, arrive + 0.4, 6, 0.25), { z: 1.45 });
+      const foe: Pt = [lerp(5.5, 4.15, seg(t, arrive, 2)), 0.5];
+      const blow = strikes.reduce(
+        (v, s) => v + seg(t, s - 0.12, s, easeIn) - seg(t, s + 0.04, s + 0.3),
+        0,
+      );
+      k.foe([foe[0] - blow * 0.35, 0.5]);
+      strikes.forEach((s, j) => {
+        sweep(k, [2.9, 0.5], 0.6, 1.1, j % 2 ? 1 : -1, j % 2 ? -2.4 : 2.4, s - 0.06, TEAM.ink, 0.3);
+        shock(k, [3.1, 0.5], 0.7, s, '#d6f3ff', 7);
+      });
+      breakdown(k, to, dead);
+      puffs(k, to, 0.5, '#6d7780', windowed(t, dead + 0.2, 6.2, 0.4) * 0.8, 9, 21, 1.5);
+      k.badges(to, [{ icon: 'off', at: dead + 0.3, until: 6.1, color: '#e2604f' }], 1.1);
+      k.tell(at, 0.1, arrive + 0.6, 'gear', 'Ходит сам', 'на Малую Дистанцию, 0 Действий');
+      k.tell(
+        to,
+        arrive + 0.7,
+        dead,
+        'heart',
+        '4 здоровья',
+        'Уклонение −2, Стойкость +1',
+        '#ef6b78',
+      );
+      k.tell(to, dead + 0.3, 6.2, 'off', 'Отключён', 'нужна Починка', '#e2604f');
+    },
+  };
+}
+
+function reaperSlash(): SpellScene {
+  const color = SPARK;
+  const first: Pt = [-1.5, 0.5];
+  const second: Pt = [3.5, -0.5];
+  const open = 0.35;
+  const hide = 1.7;
+  const vanish = hide + 0.4;
+  const back = 3.5;
+  const cut = back + 0.45;
+  const end = 5.9;
+  return {
+    color,
+    board: 16,
+    focus: [-0.1, 0],
+    zoom: 1.3,
+    length: end + 0.2,
+    crit: true,
+    poster: cut + 0.08,
+    shakes: [{ at: cut, power: 0.1 }],
+    draw(k, t) {
+      k.introUntil = 0.1;
+      k.steps([
+        { at: -9, label: 'Открытый удар', actions: 1 },
+        { at: hide, label: 'Скрыться', actions: 2 },
+        { at: back, label: 'Удар из Невидимости', actions: 1 },
+      ]);
+      const mage: Pt = [-3.5, 2.5];
+      prelude(k, mage);
+      k.mage(mage);
+      const u = seg(t, vanish + 0.2, back - 0.05);
+      const jump = seg(t, open - 0.15, open, easeIn) - seg(t, open + 0.1, open + 0.4);
+      const lunge = seg(t, cut - 0.12, cut, easeIn) - seg(t, cut + 0.15, cut + 0.5);
+      // The way around the second enemy, unseen.
+      const at: Pt = [
+        lerp(-2.7, 3.5, u) + jump * 0.25,
+        lerp(0.5, 0.75, u) + Math.sin(Math.PI * u) * 1.7 - lunge * 0.25,
+      ];
+      const hidden = seg(t, vanish - 0.3, vanish) * (1 - seg(t, cut - 0.2, cut - 0.05));
+      reaper(k, at, {
+        alpha: 1 - hidden * 0.94,
+        swing:
+          (seg(t, open - 0.25, open + 0.25, (v) => v) + seg(t, cut - 0.25, cut + 0.25, (v) => v)) %
+          1,
+      });
+      // Unseen by the enemies, but the viewer follows a faint outline.
+      k.glass(...at, 0, 0.72, 0.8, color, hidden * 0.4);
+      k.foe(first, { hits: [open] });
+      k.foe(second, { hits: [cut, cut + 0.12] });
+      sweep(k, [-1.9, 0.5], 0.45, 1.2, 2.5, -2.8, open - 0.06, color, 0.5);
+      sweep(k, second, 0.35, 1.35, 0.3, 3, cut - 0.05, color, 0.6);
+      sweep(k, second, 0.65, 1.35, 3.2, -3, cut + 0.06, '#ffffff', 0.6);
+      shock(k, first, 0.9, open, color, 8);
+      blast(k, second, 0.4, cut, color, 20);
+      k.badges(first, [{ icon: 'hit', at: open, until: hide }]);
+      k.badges(at, [{ icon: 'hidden', at: vanish, until: cut - 0.05 }]);
+      k.badges(second, [
+        { icon: 'hit', at: cut, until: end },
+        { icon: 'hit', at: cut + 0.12, until: end },
+      ]);
+      k.tell(first, open, hide, 'hit', '{1}', 'режущий урон, если Жнеца видно');
+      k.tell(at, vanish, back, 'hidden', 'Скрытый (2)', 'Жнец невидим');
+      k.tell(second, cut, end, 'hit', '{1} + {1}', 'из Невидимости костей вдвое больше');
+    },
+  };
+}
+
 export const devicesScenes: Record<string, () => SpellScene> = {
+  'защитник-мк1-тип-автоматон': guardType,
+  'жнец-мк1-приказ-разрезать': reaperSlash,
   'жнец-мк1-приказ-убить': reaperKill,
   'робот-рука-мк1-приказ-притащить': robotHandPull,
   'трехзарядный-магический-револьвер-м1-быстрые-выстрелы': revolverRapidFire,

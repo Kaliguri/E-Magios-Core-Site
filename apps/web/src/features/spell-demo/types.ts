@@ -13,6 +13,8 @@ export interface SpellScene {
   camera?: { at: number; focus: Pt; zoom: number }[];
   /** The scene has its own version for a critical success. */
   crit?: boolean;
+  /** The rules describe no critical success, so the scene has one version. */
+  single?: boolean;
   /** Seconds before the cast; 1.7 unless the scene has its own opening. */
   lead?: number;
   /** Seconds after the cast. */

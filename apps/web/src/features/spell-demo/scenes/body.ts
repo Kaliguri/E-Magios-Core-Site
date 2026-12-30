@@ -1,4 +1,4 @@
-import { REACH, TEAM, type P3, type Pt } from '../stage';
+import { CELLS, REACH, TEAM, type P3, type Pt } from '../stage';
 import {
   blend,
   arcPath,
@@ -18,7 +18,18 @@ import {
   afterimages,
   prelude,
 } from '../fx';
-import { clamp01, lerp, easeIn, easeOut, easeBack, seg, windowed, hash, phase } from '../timing';
+import {
+  clamp01,
+  lerp,
+  easeIn,
+  easeOut,
+  easeInOut,
+  easeBack,
+  seg,
+  windowed,
+  hash,
+  phase,
+} from '../timing';
 import type { SpellScene } from '../types';
 
 function instantStep(): SpellScene {
@@ -266,7 +277,75 @@ function bullBlessing(): SpellScene {
   };
 }
 
+function haste(): SpellScene {
+  const color = '#ffd24a';
+  const start: Pt = [-6.5, 0.5];
+  const next = 1.9;
+  const paid = next + 0.35;
+  const go = next + 0.9;
+  const step = CELLS.small;
+  const stops = [start[0], start[0] + step * 2];
+  const run = 0.7;
+  const hit = go + run + 0.7;
+  const foe: Pt = [stops[1] + 1, 0.5];
+  return {
+    color,
+    board: 26,
+    focus: [-1.5, -0.5],
+    zoom: 1,
+    length: 6,
+    crit: true,
+    poster: go + run * 0.62,
+    draw(k, t) {
+      k.introUntil = 0.1;
+      k.steps([
+        { at: -9, label: 'Ход 1: каст', actions: 1 },
+        { at: next, label: 'Ход 2: Концентрация', actions: 1 },
+      ]);
+      prelude(k, start);
+      const moved = seg(t, go, go + run, easeInOut);
+      const at: Pt = [lerp(stops[0], stops[1], moved), 0.5];
+      const on = windowed(t, 0, 5.7, 0.25);
+      // How far one move goes: the usual way and a Small Distance on top of it.
+      const seen = windowed(t, paid + 0.1, 5, 0.25);
+      k.strip(start[0] + 0.5, 0, step, 1, seen * 0.8, seg(t, paid + 0.1, paid + 0.4), TEAM.ink);
+      k.strip(start[0] + 0.5 + step, 0, step, 1, seen, seg(t, paid + 0.35, paid + 0.65), color);
+      const fast = windowed(t, go, go + run, 0.1);
+      if (t > go) afterimages(k, [Math.max(stops[0], at[0] - 3.2), 0.5], at, color, fast);
+      lightning(k, [Math.max(stops[0], at[0] - 4), 0.5, 0.3], [...at, 0.4], color, fast, 5);
+      k.lamp(...at, 0.5, color, on * 0.9 + fast);
+      glow(k, [...at, 0.4], 1.5, color, on * 0.45);
+      blast(k, start, 1.4, 0, color, 18);
+      const push = seg(t, hit - 0.12, hit, easeIn) - seg(t, hit + 0.05, hit + 0.3);
+      k.mage([at[0] + push * 0.35, 0.5], { tint: [color, on * 0.25] });
+      // Light runs around the body.
+      for (let j = 0; j < 3; j++) {
+        const a = t * 9 + (j / 3) * Math.PI * 2;
+        const arc = Array.from({ length: 9 }, (_, q): P3 => {
+          const b = a - (q / 8) * 1.5;
+          return [at[0] + Math.cos(b) * 0.68, at[1] + Math.sin(b) * 0.68, 0.12 + j * 0.28];
+        });
+        beam(k, arc, color, 0.07, on);
+      }
+      k.foe(foe, { hits: [hit] });
+      sweep(k, foe, 0.5, 1, 2.2, 1.9, hit - 0.05, TEAM.ink, 0.35);
+      // Three actions of the turn and those given by the spell.
+      const extra = t < next && k.crit ? 2 : 1;
+      const total = t < 0.35 ? 3 : 3 + extra;
+      const spent = t < next ? (t > -0.2 ? 1 : 0) : [paid, go, hit].filter((s) => t > s).length;
+      k.actions(at, total, spent, total - 3, windowed(t, -1.1, 5.7, 0.2));
+      if (t < next) {
+        k.tell(at, 0.4, next, 'speed', k.crit ? '+2 Действия' : '+1 Действие', 'в этот ход');
+      } else {
+        k.tell(at, next + 0.1, 5.7, 'speed', '+1 Действие', 'каждый ход, пока держится');
+        k.tell(at, paid + 0.4, 5.7, 'speed', '+6 клеток', 'Скорость: на Малую Дистанцию больше');
+      }
+    },
+  };
+}
+
 export const bodyScenes: Record<string, () => SpellScene> = {
+  ускорение: haste,
   'мгновенный-шаг': instantStep,
   'стремительный-рывок': swiftRush,
   'трех-контурное-наступательное-усиление-3-контур-кинетическое-усиление': kineticBoost,

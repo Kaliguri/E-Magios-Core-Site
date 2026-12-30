@@ -203,36 +203,52 @@ export function arrow(k: Stage, a: P3, b: P3, alpha = 1) {
 }
 
 /**
- * Flame: three nested tongues whose edges sway smoothly. Everything is a sine of
- * time, so nothing pops in or out; `power` 0..1 raises and lowers the fire.
+ * Tongue of flame: three nested layers whose edges sway smoothly. Everything is a
+ * sine of time, so nothing pops in or out. Height and half-width are in canvas units.
  */
-export function fire(k: Stage, x: number, y: number, power: number, seed: number, tone?: string) {
-  if (power <= 0.02) return;
+export function tongue(
+  k: Stage,
+  x: number,
+  y: number,
+  height: number,
+  width: number,
+  seed: number,
+  tone?: string,
+  alpha = 1,
+) {
+  if (height <= 0.02 || alpha <= 0) return;
   const { t } = k;
   const layers = tone
     ? [shade(tone, -0.25), tone, shade(tone, 0.55)]
     : ['#e2481c', '#ff9426', '#ffe58a'];
+  const wild = Math.max(1, width / 0.3);
   k.add(x + y + 0.05, () => {
     const { ctx } = k;
     const [ox, oy] = k.p(x, y, k.lift(x, y));
     const tall =
-      power * (0.95 + 0.14 * Math.sin(t * 7 + seed * 2.1) + 0.08 * Math.sin(t * 12.7 + seed));
+      height * (1 + 0.147 * Math.sin(t * 7 + seed * 2.1) + 0.084 * Math.sin(t * 12.7 + seed));
     layers.forEach((color, j) => {
       const s = 1 - j * 0.3;
       const h = tall * (1 - j * 0.27);
-      const w = 0.29 * s * power ** 0.85;
+      const w = width * s;
       const edge = (side: number): Pt[] =>
         Array.from({ length: 9 }, (_, q): Pt => {
           const v = q / 8;
           const belly = Math.sin(Math.PI * Math.min(1, 0.22 + v * 0.78)) ** 0.8;
-          const sway = Math.sin(t * 5.2 + seed + v * 3.4) * 0.12 * v * v;
-          const lick = Math.sin(t * 9 + seed * 3 + v * 7 + side) * 0.03 * v;
+          const sway = Math.sin(t * 5.2 + seed + v * 3.4) * 0.12 * v * v * wild;
+          const lick = Math.sin(t * 9 + seed * 3 + v * 7 + side) * 0.03 * v * wild;
           return [ox + sway + lick + side * w * belly, oy + 0.07 * s - v * h];
         });
-      ctx.globalAlpha = j === 0 ? 0.85 : 0.95;
+      ctx.globalAlpha = (j === 0 ? 0.85 : 0.95) * alpha;
       k.poly([...edge(-1), ...edge(1).reverse()], color);
     });
   });
+}
+
+/** Small fire on the board; `power` 0..1 raises and lowers it. */
+export function fire(k: Stage, x: number, y: number, power: number, seed: number, tone?: string) {
+  if (power <= 0.02) return;
+  tongue(k, x, y, 0.95 * power, 0.29 * power ** 0.85, seed, tone);
   // A few sparks that fade in and out while rising.
   embers(k, [x, y, 0.35], 0.2, tone ?? '#ffb347', power * 0.9, 3, seed);
   glow(k, [x, y, 0.02], 0.9 * power, tone ?? '#ff7a1f', 0.4, true);

@@ -5,9 +5,16 @@ import {
   decay,
   beam,
   glow,
+  orb,
+  shot,
   shard,
   dart,
   shock,
+  ripple,
+  heat,
+  blast,
+  rune,
+  debris,
   chain,
   bands,
   rift,
@@ -283,7 +290,69 @@ function arcaneChains(): SpellScene {
   };
 }
 
+function arcaneShot(): SpellScene {
+  const color = '#a78bff';
+  const mage: Pt = [-3.5, 2.5];
+  const foe: Pt = [3.5, -2.5];
+  const go = 0.15;
+  const hit = 0.75;
+  const path = arcPath([mage[0] + 0.7, mage[1] - 0.6, 0.8], [...foe, 0.45], 0.5);
+  return {
+    color,
+    board: 28,
+    focus: [-0.1, -0.3],
+    zoom: 1.25,
+    length: 3.4,
+    crit: true,
+    poster: hit + 0.12,
+    shakes: [{ at: hit, power: 0.12 }],
+    draw(k, t) {
+      k.introUntil = 0.1;
+      prelude(k, mage, CELLS.medium);
+      const big = k.crit ? 0.62 : 0.42;
+      const u = seg(t, go, hit, easeIn);
+      const head = path(u);
+      // The charge is heavy: tiles sink under it and jump behind it.
+      const splash = ripple(t, foe, k.crit ? 3 : 2, hit, k.crit ? 0.7 : 0.45);
+      const flying = t > go && t < hit;
+      k.lift = (x, y) => {
+        const d = Math.hypot(x - head[0], y - head[1]);
+        return splash(x, y) + (flying && d < 1.8 ? 0.22 * (1 - d / 1.8) : 0);
+      };
+      k.tint = heat(t, foe, k.crit ? 3 : 2, hit, '#d9ccff', '#3b2b66', 2.2);
+      k.mage(mage, { dx: -0.12 * decay(t, go, 0.3) });
+      k.foe(foe, { hits: [hit] });
+      if (t < go) {
+        // Light gathers in the palm from all sides.
+        const grow = seg(t, -1, -0.1, easeOut);
+        for (let j = 0; j < 8; j++) {
+          const v = clamp01((t + 1.1 - j * 0.07) / 0.55);
+          const a = j * 0.79 + 0.3;
+          const far = 1.3 * (1 - easeIn(v));
+          const at: P3 = [
+            head[0] + Math.cos(a) * far,
+            head[1] + Math.sin(a) * far,
+            0.8 + far * 0.4,
+          ];
+          if (v > 0 && v < 1) orb(k, at, 0.09, color, v);
+        }
+        orb(k, head, big * grow, color);
+        k.lamp(...head, color, grow);
+      }
+      shot(k, path, go, hit, big, color, easeIn);
+      if (flying)
+        for (let j = 0; j < (k.crit ? 3 : 2); j++)
+          rune(k, path(Math.max(0, u - 0.06 - j * 0.09)), 0.75 - j * 0.16, t * 9, color, 0.8);
+      blast(k, foe, k.crit ? 1.9 : 1.2, hit, color, k.crit ? 26 : 16);
+      debris(k, [...foe, 0.2], hit, '#8f7fc4', k.crit ? 16 : 9, 1.8);
+      k.badges(foe, [{ icon: 'hit', at: hit, until: 3.2 }]);
+      k.tell(foe, hit, 3.3, 'hit', '{1}', 'дробящий урон одной цели');
+    },
+  };
+}
+
 export const arcanaScenes: Record<string, () => SpellScene> = {
+  'выстрел-арканы': arcaneShot,
   'щит-арканы': arcaneShield,
   'аркановый-залп': arcaneVolley,
   'аркановый-разрез': arcaneSlash,

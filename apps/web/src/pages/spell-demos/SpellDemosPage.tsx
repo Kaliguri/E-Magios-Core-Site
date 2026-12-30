@@ -15,7 +15,7 @@ export function SpellDemosPage() {
   const [params, setParams] = useSearchParams();
   useEffect(() => ensureLoaded('spells'), [ensureLoaded]);
 
-  // Scenes redrawn at the rulebook scale have a version for a critical success.
+  // Scenes redrawn at the rulebook scale have a critical version or are marked as single.
   const reworked = params.get('school') === REWORKED;
   const labels = params.get('labels') === 'group' ? 'group' : 'feed';
   const selected = SCHOOLS.find((school) => school.name === params.get('school'))?.name;
@@ -32,7 +32,7 @@ export function SpellDemosPage() {
       name,
       items: Object.entries(scenes).flatMap(([id, scene]) => {
         const spell = resolve({ entityType: 'spells', id }) as Spell | null;
-        return spell && (!reworked || scene.crit) ? [{ id, scene, spell }] : [];
+        return spell && (!reworked || scene.crit || scene.single) ? [{ id, scene, spell }] : [];
       }),
     }),
   );

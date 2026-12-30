@@ -19,8 +19,10 @@ import {
   afterimages,
   aim,
   prelude,
+  tongue,
+  tetherLight,
 } from '../fx';
-import { clamp01, lerp, easeIn, easeOut, seg, windowed, hash } from '../timing';
+import { clamp01, lerp, easeIn, easeOut, easeBack, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
 
 function fireball(): SpellScene {
@@ -299,6 +301,91 @@ function markWhirl(): SpellScene {
   };
 }
 
+function fireWall(): SpellScene {
+  const color = '#ff8a2f';
+  const mage: Pt = [0.5, 9.5];
+  const y = 0.5;
+  const reach = CELLS.medium;
+  const tall = CELLS.small;
+  const spread = 0.9;
+  const hold = 3;
+  const caught: Pt[] = [
+    [-7.5, y],
+    [6.5, y],
+  ];
+  const cross = 4.1;
+  const end = 6.3;
+  const rises = (x: number) => (Math.abs(x - 0.5) / reach) * spread;
+  return {
+    color,
+    board: 40,
+    focus: [0.5, 5],
+    zoom: 0.72,
+    camera: [
+      { at: -0.2, focus: [0.5, -1.2], zoom: 0.5 },
+      { at: hold - 0.3, focus: [0.8, 2.6], zoom: 0.86 },
+    ],
+    length: end + 0.5,
+    crit: true,
+    poster: 1.5,
+    shakes: [{ at: 0.1, power: 0.12 }],
+    draw(k, t) {
+      k.introUntil = -0.1;
+      k.steps([
+        { at: -9, label: 'Ход 1: каст', actions: 2 },
+        { at: hold, label: 'Дальше: Концентрация', actions: 1 },
+      ]);
+      prelude(k, mage, CELLS.medium);
+      const alive = 1 - seg(t, end - 0.4, end);
+      const wide = seg(t, -0.6, 0.1, easeOut) * reach;
+      k.zone(
+        (x, cy) => Math.abs(cy - y) < 0.5 && Math.abs(x - 0.5) <= wide,
+        reach,
+        [0.5, y],
+        '#ffb03a',
+        windowed(t, -0.6, 1.4, 0.2),
+      );
+      k.tint = (x, cy) => {
+        const d = Math.abs(cy - y);
+        if (d > 3.6 || Math.abs(x - 0.5) > reach) return null;
+        const u = seg(t, rises(x), rises(x) + 0.35) * alive;
+        return u > 0 ? ['#ff7a1f', u * (d < 0.6 ? 0.9 : 0.42 / d)] : null;
+      };
+      k.mage(mage);
+      tetherLight(k, mage, [0.5, y], color, windowed(t, hold, end, 0.3));
+      const grow = k.crit ? 1.15 : 1;
+      for (let x = 0.5 - reach; x <= 0.5 + reach; x++) {
+        const u = seg(t, rises(x), rises(x) + 0.45, easeBack) * alive;
+        // The runner parts the flames for a moment.
+        const gap =
+          1 - 0.55 * windowed(t, cross - 0.15, cross + 0.5, 0.15) * (Math.abs(x - 2.5) < 1 ? 1 : 0);
+        const seed = Math.round(x * 3.7);
+        const h = tall * 0.8 * u * gap * (0.86 + hash(seed, 3) * 0.22) * grow;
+        tongue(k, x, y - 0.12, h, 0.8, seed, undefined, 0.8);
+        if (Math.round(x) % 6 === 0) {
+          k.lamp(x, y, 1.2, color, u * 1.5);
+          glow(k, [x, y, 1.6], 2.6, color, 0.2 * u);
+        }
+      }
+      embers(k, [0.5, y, 3], reach * 0.9, '#ffb347', windowed(t, 0.7, end, 0.5), 50);
+      caught.forEach((p) => {
+        const at = rises(p[0]) + 0.12;
+        k.foe(p, { hits: [at] });
+        k.badges(p, [{ icon: 'flame', at, until: hold }]);
+      });
+      // Somebody steps through the wall on the next turn.
+      const run = seg(t, cross - 0.9, cross + 0.7);
+      const foe: Pt = [2.5, lerp(-5.5, 4.5, run)];
+      k.foe(foe, { hits: [cross], tint: [color, 0.5 * decay(t, cross, 1.6)] });
+      if (t > cross) fire(k, foe[0], foe[1] - 0.1, 0.8 * decay(t, cross, 1.8), 4);
+      shock(k, [2.5, y], 1.8, cross, '#ffc977', 14);
+      k.badges(foe, [{ icon: 'flame', at: cross, until: end }]);
+      k.tell([0.5, y], 0.3, hold, 'flame', '{1}', 'урон огнём тем, где встала стена');
+      k.tell(foe, cross, end, 'flame', '{1}', 'урон огнём за проход сквозь стену');
+    },
+  };
+}
+
 /** Bird of fire seen from above at height `z`; `s` scales its wings, 1.5 cells each at 1. */
 function raven(k: Stage, x: number, y: number, z: number, s: number, color: string) {
   if (s <= 0.02) return;
@@ -404,6 +491,7 @@ function raven(k: Stage, x: number, y: number, z: number, s: number, color: stri
 export const fireScenes: Record<string, () => SpellScene> = {
   'огненный-шар': fireball,
   'огненный-ворон-селены': moonRaven,
+  'огненная-стена': fireWall,
   'огненная-кара': fieryRetribution,
   'вихрь-из-меток-пламени-вихрь-меток': markWhirl,
 };

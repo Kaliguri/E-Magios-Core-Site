@@ -122,7 +122,18 @@ export interface Frame {
 }
 
 export type LabelMode = 'feed' | 'group';
-export type Icon = 'hit' | 'flame' | 'lock' | 'shield' | 'heart' | 'stone' | 'wave';
+export type Icon =
+  | 'hit'
+  | 'flame'
+  | 'lock'
+  | 'shield'
+  | 'heart'
+  | 'stone'
+  | 'wave'
+  | 'speed'
+  | 'gear'
+  | 'off'
+  | 'hidden';
 
 export interface Turn {
   at: number;
@@ -165,6 +176,8 @@ export class Stage {
   private plates: Plate[] = [];
   private notes: Note[] = [];
   private turns: Turn[] = [];
+  /** Top of the row of turns: right under the name plate. */
+  private turnsAt = 1.42;
   /** Text keeps its size on screen whatever the camera does. */
   private readonly ui: number;
   private readonly texture: number;
@@ -581,6 +594,8 @@ export class Stage {
       const [gx, gy] = this.p(x, y, ground);
       ctx.globalAlpha = alpha;
       ctx.translate(shake, 0);
+      // The higher the cube, the fainter its shadow on the ground.
+      ctx.globalAlpha = alpha * clamp01(1 - z / 2);
       this.poly(
         [
           [gx - 0.55 * size, gy + 0.02],
@@ -590,6 +605,7 @@ export class Stage {
         ],
         '#00000055',
       );
+      ctx.globalAlpha = alpha;
       let body = tint ? mix(color, tint[0], tint[1]) : color;
       body = flash ? '#ffffff' : mix(body, this.lit(body, x, y, z + 0.4), 0.55);
       this.boxNow(x, y, ground + z, w, h, body);
@@ -875,6 +891,32 @@ export class Stage {
       ctx.lineTo(-0.58, 0.32);
       ctx.lineTo(-0.58, -0.3);
       ctx.fill();
+    } else if (icon === 'speed') {
+      for (const x of [-0.5, 0.02]) {
+        ctx.moveTo(x, -0.42);
+        ctx.lineTo(x + 0.42, 0);
+        ctx.lineTo(x, 0.42);
+      }
+      ctx.stroke();
+    } else if (icon === 'gear') {
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2;
+        ctx.moveTo(Math.cos(a) * 0.42, Math.sin(a) * 0.42);
+        ctx.lineTo(Math.cos(a) * 0.66, Math.sin(a) * 0.66);
+      }
+      ctx.moveTo(0.36, 0);
+      ctx.arc(0, 0, 0.36, 0, 7);
+      ctx.stroke();
+    } else if (icon === 'off') {
+      ctx.arc(0, 0.05, 0.48, -0.9, Math.PI + 0.9);
+      ctx.moveTo(0, -0.66);
+      ctx.lineTo(0, -0.02);
+      ctx.stroke();
+    } else if (icon === 'hidden') {
+      ctx.ellipse(0, 0, 0.62, 0.36, 0, 0, 7);
+      ctx.moveTo(-0.5, 0.56);
+      ctx.lineTo(0.5, -0.56);
+      ctx.stroke();
     } else {
       ctx.moveTo(-0.62, 0.2);
       ctx.quadraticCurveTo(-0.3, -0.5, 0, 0.05);
@@ -902,11 +944,18 @@ export class Stage {
   }
 
   /** Row of resource units over a character. */
-  units([x, y]: Pt, total: number, filled: number, kind: 'will' | 'health', alpha = 1) {
+  units(
+    [x, y]: Pt,
+    total: number,
+    filled: number,
+    kind: 'will' | 'health' | 'action',
+    alpha = 1,
+    { bonus = 0, z = 1.15 }: { bonus?: number; z?: number } = {},
+  ) {
     if (alpha <= 0) return;
     this.add(895 + (x + y) / 100, () => {
       const { ctx } = this;
-      ctx.translate(...this.p(x, y, 1.15));
+      ctx.translate(...this.p(x, y, z));
       ctx.scale(this.ui, this.ui);
       ctx.globalAlpha = alpha;
       const w = total * 0.36 + 0.2;
@@ -916,12 +965,14 @@ export class Stage {
       ctx.fill();
       for (let j = 0; j < total; j++) {
         const cx = (j - (total - 1) / 2) * 0.36;
-        ctx.fillStyle = j < filled ? (kind === 'will' ? TEAM.will : '#ef6b78') : '#ffffff2e';
-        if (kind === 'will') {
+        const tone = { will: TEAM.will, health: '#ef6b78', action: TEAM.ink }[kind];
+        const lit = kind === 'action' ? j >= total - filled : j < filled;
+        ctx.fillStyle = !lit ? '#ffffff2e' : j >= total - bonus ? this.color : tone;
+        if (kind !== 'health') {
           ctx.save();
           ctx.translate(cx - 0.135, -0.255);
           ctx.scale(0.27 / GLYPH_HEIGHT, 0.27 / GLYPH_HEIGHT);
-          ctx.fill(new Path2D(signGlyph('will', 1).d));
+          ctx.fill(new Path2D(signGlyph(kind, 1).d));
           ctx.restore();
         } else {
           ctx.beginPath();
@@ -932,6 +983,11 @@ export class Stage {
         }
       }
     });
+  }
+
+  /** Actions of the current turn: spent ones go out from the left, given ones are coloured. */
+  actions(at: Pt, total: number, spent: number, bonus: number, alpha = 1) {
+    this.units(at, total, total - spent, 'action', alpha, { bonus });
   }
 
   /** Turns the spell lives through; the current one is bright. */
@@ -971,6 +1027,8 @@ export class Stage {
     ctx.save();
     ctx.setTransform(this.unit, 0, 0, this.unit, 0, 0);
     ctx.globalAlpha = 1;
+    const top = this.turnsAt;
+    let right = 0;
     if (this.turns.length > 1) {
       const now = this.turns.reduce((v, turn, j) => (this.t >= turn.at ? j : v), 0);
       let x = 0.5;
@@ -981,14 +1039,15 @@ export class Stage {
         const w = this.textWidth(turn.label, 0.3) + sign + 0.36;
         ctx.globalAlpha = j === now ? 1 : 0.4;
         ctx.fillStyle = PLATE;
-        ctx.fillRect(x, 1.42, w, 0.56);
+        ctx.fillRect(x, top, w, 0.56);
         ctx.fillStyle = j <= now ? this.color : '#ffffff40';
-        ctx.fillRect(x, 1.94, w, 0.07);
+        ctx.fillRect(x, top + 0.52, w, 0.07);
         const tw = this.textWidth(turn.label, 0.3);
-        this.text(x + 0.18 + tw / 2, 1.7, turn.label, 0.3, TEAM.ink);
-        if (turn.actions) this.sign('action', turn.actions, x + tw + 0.34, 1.69, 0.24);
+        this.text(x + 0.18 + tw / 2, top + 0.28, turn.label, 0.3, TEAM.ink);
+        if (turn.actions) this.sign('action', turn.actions, x + tw + 0.34, top + 0.27, 0.24);
         x += w + 0.12;
       });
+      right = x;
     }
     let y = 0.45;
     if (this.crit) {
@@ -1001,6 +1060,8 @@ export class Stage {
     }
     for (const note of this.notes) {
       const w = Math.max(this.textWidth(note.value, 0.5), this.textWidth(note.text, 0.3)) + 1.2;
+      // Results step below the row of turns when the two would meet.
+      if (15.5 - w < right && y < top + 0.59 && y + 0.94 > top) y = top + 0.7;
       const enter = easeOut(clamp01((this.t - note.at) / 0.25));
       ctx.save();
       ctx.globalAlpha = Math.min(enter, clamp01((note.until - this.t) / 0.3));
@@ -1024,6 +1085,7 @@ export class Stage {
     const w =
       Math.max(this.textWidth(title, 0.44), parent ? this.textWidth(parent, 0.26) : 0) + 0.5;
     const h = parent ? 1.08 : 0.78;
+    this.turnsAt = 0.45 + h + 0.19;
     ctx.translate(0.5 + w / 2, 0.45 + h / 2);
     this.tag(w, h, this.color);
     const left = -w / 2 + 0.28;

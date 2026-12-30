@@ -1,6 +1,19 @@
 import { REACH, CELLS, TEAM, mix, type P3, type Pt } from '../stage';
-import { arcPath, beam, orb, shard, dart, embers, shock, prelude, tetherLight } from '../fx';
-import { clamp01, easeOut, seg, windowed, hash } from '../timing';
+import {
+  arcPath,
+  beam,
+  debris,
+  glow,
+  orb,
+  rune,
+  shard,
+  dart,
+  embers,
+  shock,
+  prelude,
+  tetherLight,
+} from '../fx';
+import { clamp01, easeOut, lerp, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
 
 function waterCage(): SpellScene {
@@ -256,7 +269,111 @@ function healingWater(): SpellScene {
   };
 }
 
+function tsunami(): SpellScene {
+  const color = '#4f9bff';
+  const mage: Pt = [9.5, 8.5];
+  const shore = -1;
+  const ebb = 0.3;
+  const swell = 1.7;
+  const roll = 2.6;
+  const over = 4.9;
+  const houses: { at: Pt; h: number }[] = [
+    [2.5, -9.5],
+    [2.5, -5.5],
+    [4.5, -7.5],
+    [2.5, -1.5],
+    [5.5, -2.5],
+    [3.5, 2.5],
+    [6.5, 0.5],
+    [2.5, 5.5],
+    [7.5, -5.5],
+  ].map(([x, y], j) => ({ at: [x, y], h: 1.3 + (j % 3) * 0.5 }));
+  return {
+    color,
+    board: 34,
+    focus: [0, 0],
+    zoom: 0.52,
+    length: 6.6,
+    single: true,
+    poster: 3.75,
+    shakes: [
+      { at: 3.7, power: 0.2 },
+      { at: 4.2, power: 0.2 },
+    ],
+    draw(k, t) {
+      k.introUntil = 0.3;
+      k.steps([
+        { at: -9, label: 'Море отступает', actions: 0 },
+        { at: swell, label: 'Волна растёт', actions: 0 },
+        { at: roll, label: 'Удар по берегу', actions: 0 },
+      ]);
+      prelude(k, mage);
+      // The sea is the board itself; it leaves the shore bare and comes back as a wall.
+      const back = seg(t, ebb, swell + 0.2) * 7;
+      const height = seg(t, swell - 0.2, roll + 0.4, easeOut) * 5.2 * (1 - seg(t, over, 6.2) * 0.9);
+      const front = lerp(
+        -13,
+        14,
+        seg(t, roll, over, (u) => u ** 1.25),
+      );
+      const wall = (x: number) => {
+        const d = x - front;
+        return height * Math.exp(-((d / (d > 0 ? 0.9 : 3.4)) ** 2));
+      };
+      const wet = (x: number) => x < shore - back || (t > roll && x < front);
+      k.column = (x, y) => {
+        const bend = Math.sin(y * 0.35 + 1) * 0.6;
+        const swellNow = wall(x + bend);
+        if (wet(x + bend) || swellNow > 0.25) {
+          const calm = 0.22 + Math.sin(x * 0.8 + y * 0.5 + t * 2.4) * 0.07;
+          const crest = clamp01((swellNow - height * 0.72) / (height * 0.28 + 0.01));
+          return {
+            h: calm + swellNow,
+            color: mix(mix('#2f6fc4', color, swellNow / 4), '#e8f4ff', crest * 0.6),
+          };
+        }
+        const house = houses.find(({ at }) => at[0] === x && at[1] === y);
+        return house ? { h: house.h, color: '#8a8177' } : null;
+      };
+      k.tint = (x) => (x < shore && !wet(x) && wall(x) < 0.02 ? ['#8d7a58', 0.55] : null);
+      const crest = Array.from({ length: 35 }, (_, j): P3 => {
+        const y = -17 + j;
+        return [
+          front - Math.sin(y * 0.35 + 1) * 0.6 + 0.3,
+          y,
+          height + 0.1 + Math.sin(t * 7 + j) * 0.08,
+        ];
+      });
+      const foam = seg(t, swell, roll) * (1 - seg(t, over - 0.2, over + 0.3));
+      for (let j = 0; j < crest.length - 5; j += 5)
+        beam(
+          k,
+          crest.slice(j, j + 6),
+          '#e8f4ff',
+          0.22,
+          foam,
+          crest[j + 3][0] + crest[j + 3][1] + 1.2,
+        );
+      for (let j = -1; j < 2; j++) k.lamp(front - 1, j * 9, height * 0.7, color, foam * 1.6);
+      embers(k, [front + 0.5, 0, height * 0.5], 9, '#e8f4ff', foam, 50);
+      houses.forEach(({ at }) => {
+        const hit = roll + (over - roll) * clamp01((at[0] + 13) / 27) ** 0.8 - 0.1;
+        debris(k, [...at, 0.6], hit, '#8a8177', 9, 2.6);
+      });
+      // The caster stands aside, on a rock above the water.
+      k.block(...mage, 0, 3.2, '#6d655c');
+      k.mage(mage, { z: 3.2 });
+      const chant = windowed(t, -1.2, over, 0.4);
+      rune(k, [...mage, 3.3], 1.3, t * 1.5, color, chant);
+      glow(k, [...mage, 3.6], 1.8, color, 0.5 * chant);
+      k.tell([0, 0], swell, roll, 'wave', 'Ритуал', 'море послушно Заклинателю');
+      k.tell([3, 0], roll + 0.6, 6.4, 'wave', 'Цунами', 'накрывает всю прибрежную Локацию');
+    },
+  };
+}
+
 export const waterScenes: Record<string, () => SpellScene> = {
+  'призыв-цунами': tsunami,
   'водяная-клетка': waterCage,
   волна: wave,
   'водяные-иглы': waterNeedles,
