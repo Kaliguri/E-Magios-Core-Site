@@ -18,13 +18,14 @@ export const PALETTE = {
   caster: '#f5a524',
   ally: '#8fbf8a',
   enemy: '#ef6f5e',
+  automaton: '#97a3ad',
   will: '#6fb7ff',
 };
 
 const FONT = '"Unbounded Variable", system-ui, sans-serif';
 
 export type Point = [number, number];
-export type ActorKind = 'caster' | 'ally' | 'enemy';
+export type ActorKind = 'caster' | 'ally' | 'enemy' | 'automaton';
 
 export interface ActorOptions {
   /** Times of hits received; drives the white flash and the recoil. */
@@ -275,6 +276,26 @@ export class Kit {
     });
   }
 
+  /** Highlights the cells of a rectangle; `col` and `row` are its top-left cell. */
+  strip(col: number, row: number, w: number, h: number, color: string, alpha: number, grow = 1) {
+    this.scoped(alpha, (ctx) => {
+      const base = ctx.globalAlpha;
+      ctx.fillStyle = ctx.strokeStyle = color;
+      ctx.lineWidth = 0.025;
+      for (let cx = 0; cx < w; cx++) {
+        const own = clamp01(grow * w - cx);
+        for (let cy = 0; cy < h && own > 0; cy++) {
+          ctx.beginPath();
+          ctx.roundRect(col + cx + 0.06, row + cy + 0.06, 0.88, 0.88, 0.1);
+          ctx.globalAlpha = base * own * 0.16;
+          ctx.fill();
+          ctx.globalAlpha = base * own * 0.4;
+          ctx.stroke();
+        }
+      }
+    });
+  }
+
   text(
     x: number,
     y: number,
@@ -457,7 +478,7 @@ export class Kit {
     });
   }
 
-  /** Characters differ by shape as well as colour: caster round, ally square, enemy diamond. */
+  /** Characters differ by shape as well as colour: caster round, ally square, enemy diamond, automaton octagonal. */
   actor(kind: ActorKind, x: number, y: number, options: ActorOptions = {}) {
     const {
       hits = [],
@@ -498,6 +519,12 @@ export class Kit {
           ctx.arc(0, 0, 0.36, 0, 7);
         } else if (kind === 'ally') {
           ctx.roundRect(-0.33, -0.33, 0.66, 0.66, 0.14);
+        } else if (kind === 'automaton') {
+          for (let j = 0; j < 8; j++) {
+            const a = ((j + 0.5) / 8) * Math.PI * 2;
+            ctx.lineTo(Math.cos(a) * 0.4, Math.sin(a) * 0.4);
+          }
+          ctx.closePath();
         } else {
           ctx.rotate(Math.PI / 4);
           ctx.roundRect(-0.31, -0.31, 0.62, 0.62, 0.09);
@@ -510,7 +537,13 @@ export class Kit {
         }
       });
 
-      ctx.fillStyle = ctx.strokeStyle = PALETTE.dark;
+      if (kind === 'automaton') {
+        ctx.fillStyle = PALETTE.dark;
+        ctx.beginPath();
+        ctx.roundRect(-0.27, -0.14, 0.54, 0.24, 0.08);
+        ctx.fill();
+      }
+      ctx.fillStyle = ctx.strokeStyle = kind === 'automaton' ? '#7fdcff' : PALETTE.dark;
       ctx.lineWidth = 0.05;
       ctx.lineCap = 'round';
       for (const side of [-1, 1]) {

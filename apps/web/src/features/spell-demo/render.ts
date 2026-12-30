@@ -4,9 +4,9 @@ import type { SpellInfo, SpellScene } from './types';
 
 export const sceneDuration = (scene: SpellScene) => scene.lead + scene.length;
 
-/** Will spent on the cast, parsed from the compendium value "Воля (1)". */
+/** Will spent on the cast, parsed from the compendium value "Воля (1)"; optional spending is ignored. */
 export function willCost(resources?: string): number {
-  return Number(resources?.match(/Воля\s*\((\d+)\)/i)?.[1] ?? 0);
+  return Number(resources?.match(/^Воля\s*\((\d+)\)/i)?.[1] ?? 0);
 }
 
 /** Action and Will pips light up above the caster while the spell charges. */
@@ -81,10 +81,14 @@ function drawBanner(k: Kit, scene: SpellScene, spell: SpellInfo, t: number, focu
   k.scoped(1, (ctx) => {
     ctx.translate(COLS / 2 + enter + leave, 1.7);
     ctx.transform(1, 0, -0.22, 1, 0, 0);
-    k.text(0, 0, spell.name.toLocaleUpperCase('ru'), 1.05, scene.color, {
-      outline: PALETTE.dark,
-      maxWidth: COLS * 0.88,
-    });
+    // "Жнец МК1 — Приказ: Убить": the part before the dash becomes a small line above.
+    const [title, ...rest] = spell.name.split(' — ').reverse();
+    const style = { outline: PALETTE.dark, maxWidth: COLS * 0.88 };
+    if (rest.length) {
+      const parent = rest.reverse().join(' — ');
+      k.text(0.2, -0.85, parent.toLocaleUpperCase('ru'), 0.42, PALETTE.ink, style);
+    }
+    k.text(0, 0, title.toLocaleUpperCase('ru'), 1.05, scene.color, style);
   });
 }
 

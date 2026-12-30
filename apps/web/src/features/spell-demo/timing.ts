@@ -7,6 +7,8 @@ export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 
 export const easeIn: Ease = (u) => u * u * u;
 export const easeOut: Ease = (u) => 1 - (1 - u) ** 3;
+/** Overshoots the end a little and settles back. */
+export const easeBack: Ease = (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
 export const easeInOut: Ease = (u) => u * u * (3 - 2 * u);
 
 /** Progress 0..1 of `t` through the [from, to] segment. */

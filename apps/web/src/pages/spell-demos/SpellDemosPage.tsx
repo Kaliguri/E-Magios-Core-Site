@@ -1,37 +1,64 @@
 import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Spell } from '@/entities/compendium/types';
 import { SpellDemo } from '@/features/spell-demo/SpellDemo';
-import { SCENES } from '@/features/spell-demo/scenes';
+import { SCHOOLS } from '@/features/spell-demo/scenes';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
 import { Spinner } from '@/shared/ui';
 import styles from './SpellDemosPage.module.css';
 
-/** All finished spell demos on one page, to compare their style side by side. */
+/** All finished spell demos, grouped by magic school. */
 export function SpellDemosPage() {
   const { ensureLoaded, resolve, openEntity } = useCompendiumOverlay();
+  const [params, setParams] = useSearchParams();
   useEffect(() => ensureLoaded('spells'), [ensureLoaded]);
 
-  const items = Object.entries(SCENES).flatMap(([id, scene]) => {
-    const spell = resolve({ entityType: 'spells', id }) as Spell | null;
-    return spell ? [{ id, scene, spell }] : [];
-  });
+  const selected = SCHOOLS.find((school) => school.name === params.get('school'))?.name;
+  const groups = SCHOOLS.filter((school) => !selected || school.name === selected).map(
+    ({ name, scenes }) => ({
+      name,
+      items: Object.entries(scenes).flatMap(([id, scene]) => {
+        const spell = resolve({ entityType: 'spells', id }) as Spell | null;
+        return spell ? [{ id, scene, spell }] : [];
+      }),
+    }),
+  );
+  const loading = groups.every((group) => group.items.length === 0);
 
   return (
     <div className={styles.page}>
       <h1>Магия в движении</h1>
-      {items.length === 0 && <Spinner label="Загружаем..." />}
-      <div className={styles.grid}>
-        {items.map(({ id, scene, spell }) => (
-          <section key={id} className={styles.item}>
-            <h2 className={styles.name}>
-              <button type="button" onClick={() => openEntity({ entityType: 'spells', id })}>
-                {spell.name}
-              </button>
-            </h2>
-            <SpellDemo scene={scene} spell={spell} />
-          </section>
+      <div className={styles.filter} role="group" aria-label="Школа магии">
+        {[undefined, ...SCHOOLS.map((school) => school.name)].map((name) => (
+          <button
+            key={name ?? 'all'}
+            type="button"
+            aria-pressed={name === selected}
+            onClick={() => setParams(name ? { school: name } : {})}
+          >
+            {name ?? 'Все школы'}
+          </button>
         ))}
       </div>
+      {loading && <Spinner label="Загружаем..." />}
+      {!loading &&
+        groups.map(({ name, items }) => (
+          <section key={name}>
+            <h2 className={styles.school}>{name}</h2>
+            <div className={styles.grid}>
+              {items.map(({ id, scene, spell }) => (
+                <article key={id} className={styles.item}>
+                  <h3 className={styles.name}>
+                    <button type="button" onClick={() => openEntity({ entityType: 'spells', id })}>
+                      {spell.name}
+                    </button>
+                  </h3>
+                  <SpellDemo scene={scene} spell={spell} />
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
     </div>
   );
 }

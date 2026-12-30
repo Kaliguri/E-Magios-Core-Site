@@ -32,3 +32,37 @@
 .name button:hover {
   text-decoration: underline;
 }
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter button {
+  padding: 0.45rem 0.9rem;
+  color: var(--text-secondary);
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.filter button:hover {
+  border-color: var(--text-muted);
+}
+
+.filter button[aria-pressed='true'] {
+  color: #1c1207;
+  background: #f5a524;
+  border-color: #f5a524;
+}
+
+.filter button:focus-visible {
+  outline: 2px solid #f5a524;
+  outline-offset: 2px;
+}
+
+.school {
+  margin: var(--spacing-lg) 0 var(--spacing-sm);
+}
