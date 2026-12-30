@@ -1,71 +1,8 @@
-import { REACH, CELLS, TEAM, mix, type P3, type Pt } from '../stage';
-import {
-  arcPath,
-  beam,
-  debris,
-  glow,
-  orb,
-  rune,
-  shard,
-  dart,
-  embers,
-  shock,
-  prelude,
-  tetherLight,
-} from '../fx';
-import { clamp01, easeOut, lerp, seg, windowed, hash } from '../timing';
+import { CELLS, TEAM, mix, type P3, type Pt } from '../stage';
+import { arcPath, beam, debris, glow, orb, rune, embers, shock, prelude, tetherLight } from '../fx';
+import { clamp01, easeOut, lerp, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
-
-function waterCage(): SpellScene {
-  const color = '#4f9bff';
-  const mage: Pt = [-3.5, 2.5];
-  const foe: Pt = [2.5, -2.5];
-  const closed = 0.95;
-  const choke = 4.6;
-  return {
-    color,
-    board: 16,
-    focus: [-0.2, 0],
-    zoom: 1.08,
-    length: 6.4,
-    poster: 1.6,
-    draw(k, t) {
-      prelude(k, mage, REACH.medium);
-      k.spot(foe, windowed(t, -0.5, 6, 0.3));
-      k.mage(mage);
-      const form = seg(t, closed - 0.2, closed + 0.15, easeOut) * (1 - seg(t, 6, 6.3));
-      k.foe(foe, {
-        hits: [closed, choke],
-        z: form * (0.18 + Math.sin(t * 2.2) * 0.05),
-        tint: [color, form * 0.25],
-      });
-      k.lamp(...foe, 0.5, color, form * 0.8);
-      const corners: Pt[] = [
-        [-0.6, -0.6],
-        [0.6, -0.6],
-        [0.6, 0.6],
-        [-0.6, 0.6],
-      ];
-      corners.forEach(([dx, dy], j) => {
-        const h = seg(t, j * 0.06, 0.55 + j * 0.06, easeOut) * 1.5 + Math.sin(t * 9 + j) * 0.04;
-        k.box(foe[0] + dx, foe[1] + dy, 0, 0.34, t > 0 ? h : 0, color, {
-          alpha: (1 - form) * 0.85,
-          depth: dx + dy > 0 ? 0.4 : -0.4,
-        });
-        shock(k, [foe[0] + dx, foe[1] + dy], 0.4, j * 0.06, '#a8d2ff', 4);
-      });
-      k.glass(...foe, 0, 1.35, 1.35 + Math.sin(t * 4) * 0.03, color, form);
-      embers(k, [...foe, 0.05], 0.45, '#d6ecff', form, 9);
-      shock(k, foe, 1.3, closed, '#a8d2ff', 12);
-      k.status(foe, 'Обездвиженность', closed + 0.1, 6.1);
-      k.status(foe, 'Немота', closed + 0.4, 6.1, color, 1);
-      k.say(foe, 'Буль-буль…', 1.7, 2.8);
-      const round = Math.min(10, 1 + Math.floor(clamp01((t - 2.9) / 1.6) * 10));
-      k.hurt(foe, 2.9, `Раунд ${round}`, { kind: '', life: choke - 2.95 });
-      k.hurt(foe, choke, '{1}', { kind: 'удушье' });
-    },
-  };
-}
+import { watersScenes } from './waters';
 
 function wave(): SpellScene {
   const color = '#4f9bff';
@@ -140,70 +77,6 @@ function wave(): SpellScene {
       k.tell([start, y], 0.5, second, 'wave', 'Волна поднята', 'стоит, пока её держат');
       k.tell(foe, second + 0.2, third, 'wave', 'Сдвиг', 'на Малую Дистанцию вместе с Волной');
       k.tell(foe, slam, 6, 'hit', '{1}', 'дробящий урон от удара о стену');
-    },
-  };
-}
-
-function waterNeedles(): SpellScene {
-  const color = '#5fb4ff';
-  const mage: Pt = [-3.5, 2.5];
-  const foes: Pt[] = [
-    [1.5, -3.5],
-    [3.5, -1.5],
-  ];
-  const turns = [0.1, 0.95, 1.8];
-  const go = 3;
-  const home = (j: number, t: number): P3 => {
-    const side = j % 2 ? 1 : -1;
-    const row = Math.floor(j / 2);
-    return [
-      mage[0] + side * 0.75,
-      mage[1] + side * 0.75,
-      0.75 + row * 0.42 + Math.sin(t * 2.4 + j) * 0.04,
-    ];
-  };
-  const hit = (j: number) => go + j * 0.08 + 0.36;
-  return {
-    color,
-    board: 16,
-    focus: [-0.2, -0.3],
-    zoom: 1.05,
-    length: 5.4,
-    poster: 3.2,
-    draw(k, t) {
-      prelude(k, mage, REACH.medium);
-      k.mage(mage, { name: t < go ? undefined : 'Всплеск!' });
-      turns.forEach((at, j) => k.status(mage, `Ход ${j + 1}`, at, (turns[j + 1] ?? go) - 0.02));
-      foes.forEach((p, e) => {
-        k.foe(p, { hits: [0, 1, 2].map((j) => hit(j * 2 + e)) });
-        k.hurt(p, hit(e), '{1} × 3');
-      });
-      for (let j = 0; j < 6; j++) {
-        const born = turns[Math.floor(j / 2)];
-        const goal: P3 = [...foes[j % 2], 0.4];
-        const launch = go + j * 0.08;
-        const u = clamp01((t - born) / 0.5);
-        if (u > 0 && u < 1) {
-          for (let d = 0; d < 7; d++) {
-            const a = hash(80 + j, d) * 7;
-            const q = home(j, t);
-            orb(
-              k,
-              [q[0] + Math.cos(a) * (1 - u), q[1] + Math.sin(a) * (1 - u), q[2]],
-              0.05,
-              color,
-              u,
-            );
-          }
-        }
-        if (t < launch) {
-          const show = seg(t, born + 0.3, born + 0.55, easeOut);
-          shard(k, home(j, t), goal, 0.48 * show, color, show);
-          k.lamp(...home(j, t), color, show * 0.25);
-        }
-        dart(k, arcPath(home(j, launch), goal, 0.2), launch, hit(j), 0.48, color);
-        shock(k, foes[j % 2], 0.6, hit(j), '#cfe6ff', 5);
-      }
     },
   };
 }
@@ -374,8 +247,7 @@ function tsunami(): SpellScene {
 
 export const waterScenes: Record<string, () => SpellScene> = {
   'призыв-цунами': tsunami,
-  'водяная-клетка': waterCage,
   волна: wave,
-  'водяные-иглы': waterNeedles,
   'целительная-вода': healingWater,
+  ...watersScenes,
 };
