@@ -1,20 +1,23 @@
-import { createContext, useContext, useEffect, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import {
+  DetailLinkContext,
+  EntityRefLink,
+  HtmlBlock,
+  LinkedValue,
+  extractSpellRollBonus,
+  formatBonus,
+  useDetailLinks,
+} from '@/widgets/entity/links';
 import type { CompendiumEntity } from '@/entities/compendium/types';
 import type { Spell, School, Effect, Action, Skill, Recipe } from '@/entities/compendium/types';
 import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
-import {
-  linkifyKeywords,
-  KEYWORD_LINK_TYPES,
-  ENTITY_NAME_ATTR,
-  ENTITY_TYPE_ATTR,
-} from '@/features/db/linkifyEntities';
-import { useDice, linkifyDiceExpressions, DICE_ROLL_ATTR, type RollType } from '@/features/dice';
+import { KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
+import { useDice, type RollType } from '@/features/dice';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
-import { LegacyText, renderLegacyTextHtml } from '@/shared/ui/LegacyText';
-import { isCompendiumKey } from '@/entities/compendium/config';
+import { LegacyText } from '@/shared/ui/LegacyText';
 import { SpellDemo } from '@/features/spell-demo/SpellDemo';
 import { getScene } from '@/features/spell-demo/scenes';
 import styles from './DetailModal.module.css';
@@ -32,59 +35,6 @@ interface DetailModalProps {
   resolveEntityByName?: (name: string, type: CompendiumEntityKey) => EntityRef | null;
   /** Preload a collection so cross-links inside the detail resolve to buttons. */
   ensureLoaded?: (entityType: CompendiumEntityKey) => void;
-}
-
-/**
- * Shared link context so any nested value can turn a name into an overlay link
- * without prop-drilling. Mirrors the legacy behaviour where nearly every
- * parameter (school, action type, resource…) was a clickable cross-reference.
- */
-interface DetailLinkValue {
-  onNavigateTo?: (ref: EntityRef) => void;
-  resolveEntityByName?: (name: string, type: CompendiumEntityKey) => EntityRef | null;
-  ensureLoaded?: (entityType: CompendiumEntityKey) => void;
-}
-const DetailLinkContext = createContext<DetailLinkValue>({});
-function useDetailLinks() {
-  return useContext(DetailLinkContext);
-}
-
-/** A single name rendered as an overlay link when it resolves, else plain text. */
-function EntityRefLink({ name, entityType }: { name: string; entityType: CompendiumEntityKey }) {
-  const { onNavigateTo, resolveEntityByName, ensureLoaded } = useDetailLinks();
-  useEffect(() => {
-    ensureLoaded?.(entityType);
-  }, [entityType, ensureLoaded]);
-  const ref = resolveEntityByName?.(name.trim(), entityType) ?? null;
-  if (!ref || !onNavigateTo) return <span>{name}</span>;
-  return (
-    <button type="button" className={styles.inlineLink} onClick={() => onNavigateTo(ref)}>
-      {name}
-    </button>
-  );
-}
-
-/** Render a comma/`;`-separated value as a row of {@link EntityRefLink}s. */
-function LinkedValue({
-  value,
-  entityType,
-}: {
-  value: string | string[];
-  entityType: CompendiumEntityKey;
-}) {
-  const parts = (Array.isArray(value) ? value : String(value).split(/[,;]/))
-    .map((p) => p.trim())
-    .filter(Boolean);
-  return (
-    <>
-      {parts.map((part, i) => (
-        <span key={`${part}-${i}`}>
-          {i > 0 ? ', ' : ''}
-          <EntityRefLink name={part} entityType={entityType} />
-        </span>
-      ))}
-    </>
-  );
 }
 
 function Row({
@@ -114,79 +64,6 @@ function Row({
   );
 }
 
-function extractDbLinkRef(raw: string | null): EntityRef | null {
-  if (!raw) return null;
-  const patterns: Array<[RegExp, CompendiumEntityKey]> = [
-    [/showSpellPage\(['"]([^'"]+)['"]\)/, 'spells'],
-    [/showSchoolPage\(['"]([^'"]+)['"]\)/, 'schools'],
-    [/showEffectPage\(['"]([^'"]+)['"]\)/, 'effects'],
-    [/showBasicPage\(['"]([^'"]+)['"]\)/, 'basics'],
-    [/showCombatPage\(['"]([^'"]+)['"]\)/, 'combat'],
-    [/showActionTypePage\(['"]([^'"]+)['"]\)/, 'action-types'],
-    [/showCraftComponentPage\(['"]([^'"]+)['"]\)/, 'craft-components'],
-  ];
-  for (const [pattern, entityType] of patterns) {
-    const match = raw.match(pattern);
-    if (match?.[1]) return { entityType, id: match[1] };
-  }
-  return null;
-}
-
-function HtmlBlock({
-  html,
-  rollLabel,
-}: {
-  html: string;
-  /** Label used when a dice formula inside the text is clicked to roll. */
-  rollLabel?: string;
-}) {
-  const dice = useDice();
-  const { onNavigateTo, resolveEntityByName } = useDetailLinks();
-
-  function handleClick(event: MouseEvent<HTMLDivElement>) {
-    const target = event.target as HTMLElement | null;
-
-    // A clicked dice formula rolls it literally (damage formulas don't take a
-    // character bonus) in the global widget.
-    const diceEl = target?.closest(`[${DICE_ROLL_ATTR}]`);
-    const expression = diceEl?.getAttribute(DICE_ROLL_ATTR);
-    if (expression) {
-      event.preventDefault();
-      dice.roll({ expression, label: rollLabel ?? null, applyCharacterBonus: false });
-      return;
-    }
-
-    // An auto-linked keyword (Воля, Концентрация…) opens the named entity.
-    const kw = target?.closest(`[${ENTITY_NAME_ATTR}]`);
-    const kwName = kw?.getAttribute(ENTITY_NAME_ATTR);
-    const kwType = kw?.getAttribute(ENTITY_TYPE_ATTR) ?? null;
-    if (kwName && isCompendiumKey(kwType) && resolveEntityByName && onNavigateTo) {
-      const ref = resolveEntityByName(kwName, kwType);
-      if (ref) {
-        event.preventDefault();
-        onNavigateTo(ref);
-        return;
-      }
-    }
-
-    const anchor = target?.closest('a');
-    if (!anchor || !onNavigateTo) return;
-    const ref = extractDbLinkRef(anchor.getAttribute('onclick') ?? anchor.getAttribute('href'));
-    if (!ref) return;
-    event.preventDefault();
-    onNavigateTo(ref);
-  }
-
-  const rendered = linkifyKeywords(linkifyDiceExpressions(renderLegacyTextHtml(html, true)));
-  return (
-    <div
-      className={styles.htmlBlock}
-      onClick={handleClick}
-      dangerouslySetInnerHTML={{ __html: rendered }}
-    />
-  );
-}
-
 function NavigateTag({ label, entityType }: { label: string; entityType: CompendiumEntityKey }) {
   const { onNavigateTo, resolveEntityByName } = useDetailLinks();
   const target = resolveEntityByName?.(label, entityType) ?? null;
@@ -212,16 +89,6 @@ function RelationsFooter({ children }: { children: ReactNode }) {
       <span className={styles.relationsBody}>{children}</span>
     </div>
   );
-}
-
-function formatBonus(value: number) {
-  return value >= 0 ? `+${value}` : String(value);
-}
-
-function extractSpellRollBonus(description: string | undefined, label: string): number | null {
-  if (!description) return null;
-  const match = description.match(new RegExp(`${label}[^()]*\\(([+-]?\\d+)\\)`, 'i'));
-  return match?.[1] ? Number(match[1]) : null;
 }
 
 /**

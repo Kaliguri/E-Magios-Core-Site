@@ -1,0 +1,117 @@
+.stand {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  color: #f5f4f2;
+  font-family: 'Onest Variable', Onest, system-ui, sans-serif;
+  background: #0c0a09;
+}
+
+/* The choice bar belongs to the stand, not to the future site. */
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: #f5a524;
+  color: #1c1207;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.group span {
+  margin-left: 0.6rem;
+}
+
+.choice button,
+.choice select {
+  padding: 0.35rem 0.8rem;
+  color: #1c1207;
+  background: #ffffff50;
+  border: 1px solid #1c120740;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.choice button[aria-pressed='true'] {
+  color: #f5f4f2;
+  font-weight: 600;
+  background: #1c1207;
+}
+
+.window {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0.75rem;
+  overflow: hidden;
+  background: #12100e;
+  border: 1px solid #2a2522;
+  border-radius: 1rem;
+}
+
+.bar {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #2a2522;
+}
+
+.bar button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #f5f4f2;
+  font-size: 1.1rem;
+  background: none;
+  border: 1px solid #35302b;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.bar button:hover:not(:disabled) {
+  border-color: #10b981;
+}
+
+.bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.path {
+  margin-left: 0.7rem;
+  color: #b0a9a3;
+}
+
+.path i {
+  margin: 0 0.25rem;
+  opacity: 0.5;
+}
+
+.bar .close {
+  margin-left: auto;
+}
+
+.body {
+  flex: 1;
+  padding: clamp(1rem, 2.4vw, 2.25rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 700px) {
+  .window {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}

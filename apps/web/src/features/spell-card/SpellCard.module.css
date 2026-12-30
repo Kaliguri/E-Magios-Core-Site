@@ -1,0 +1,436 @@
+.card {
+  --card-surface: #1c1917;
+  --card-line: #35302b;
+  --card-ink: #f5f4f2;
+  --card-muted: #b0a9a3;
+  color: var(--card-ink);
+  font-family: 'Onest Variable', Onest, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.card h1,
+.card h2,
+.card h3,
+.card h4,
+.card p {
+  margin: 0;
+}
+
+/* ---- parts ---------------------------------------------------------------- */
+
+.heading h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.9rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.parent {
+  margin-bottom: 0.3rem !important;
+  color: var(--card-muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-top: 0.6rem;
+}
+
+.school,
+.school button {
+  color: var(--school);
+  font-weight: 600;
+}
+
+.types,
+.types button {
+  color: var(--card-muted);
+}
+
+.meta button:hover {
+  color: var(--card-ink);
+}
+
+.cost {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.pips {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.action {
+  width: 0.72rem;
+  height: 0.72rem;
+  background: var(--card-ink);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.will {
+  width: 0.85rem;
+  height: 0.85rem;
+  background: #6aa9ee;
+  border-radius: 50%;
+}
+
+.reaction {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 3px solid var(--card-ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(35deg);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.1rem 1.5rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--card-muted);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.main {
+  grid-column: 1 / -1;
+}
+
+.main dd {
+  color: var(--school);
+  font-size: 1.6rem;
+  font-weight: 750;
+}
+
+.rolls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rolls button {
+  padding: 0.6rem 1rem;
+  color: var(--card-ink);
+  background: #2b2622;
+  border: 1px solid var(--card-line);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.rolls button:hover {
+  border-color: #10b981;
+}
+
+.rolls b {
+  margin-left: 0.35rem;
+  color: #34d399;
+  font-weight: 700;
+}
+
+.rolls .damage {
+  color: #04150f;
+  font-weight: 600;
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.rolls .damage:hover {
+  background: #34d399;
+}
+
+.rolls .damage b {
+  color: inherit;
+}
+
+.rolls .critRoll {
+  border-color: #f2c14e;
+}
+
+.rolls .critRoll b {
+  color: #f2c14e;
+}
+
+.html {
+  max-width: 68ch;
+  color: #e6e1db;
+  font-weight: 400;
+  font-size: 1.0625rem;
+}
+
+.html p + p {
+  margin-top: 0.8em;
+}
+
+.html a {
+  color: #34d399;
+}
+
+.image {
+  margin-bottom: 1.1rem;
+  color: var(--card-muted);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.rules {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.rule h3 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+}
+
+.rule h3 span {
+  color: #34d399;
+}
+
+.outcomes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem 1.75rem;
+}
+
+.outcomes h4 {
+  margin-bottom: 0.2rem;
+  font-size: 0.9375rem;
+}
+
+.success h4 {
+  color: #34d399;
+}
+
+.failure h4 {
+  color: #f08a7a;
+}
+
+.crit {
+  padding: 1rem 1.2rem;
+  background: #2a2312;
+  border-radius: 0.75rem;
+}
+
+.crit h3 {
+  color: #f2c14e;
+}
+
+.shots h2 {
+  margin-bottom: 0.7rem;
+  font-size: 1.15rem;
+}
+
+.frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.frames button {
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.frames button:hover {
+  border-color: var(--school);
+}
+
+.frames canvas {
+  display: block;
+  width: 100%;
+}
+
+.card button:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+/* ---- 1. console: video and controls side by side ---------------------------- */
+
+.console {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 2rem 2.5rem;
+  align-items: start;
+}
+
+.console .text {
+  display: grid;
+  gap: 1.8rem;
+}
+
+.console .frames {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.console .panel {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+/* A narrow panel shows two frames in a row. */
+@media (max-width: 1500px) {
+  .console .frames {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.console.still {
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+}
+
+.console.still .panel {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.console.still .text {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+/* ---- 2. cinema: the video leads, rolls are always at hand -------------------- */
+
+.cinema {
+  display: grid;
+  gap: 2rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-bottom: 5.5rem;
+}
+
+.cinema .demo {
+  width: 100%;
+  max-width: calc((100vh - 330px) * 16 / 9);
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.cinema .facts {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  padding: 1.2rem 1.5rem;
+  background: var(--card-surface);
+  border-radius: 0.75rem;
+}
+
+.cinema .main {
+  grid-column: auto;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 2rem 3.5rem;
+}
+
+.dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0.8rem 5.5rem 0.8rem 1rem;
+  background: #171310f2;
+  border-top: 1px solid var(--card-line);
+}
+
+/* ---- 3. grimoire: a card on the left, reading on the right ------------------- */
+
+.grimoire {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.grimoire .panel {
+  position: sticky;
+  top: 0;
+  padding: 1.6rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--school) 20%, var(--card-surface)),
+    var(--card-surface) 14rem
+  );
+  border-radius: 1rem;
+}
+
+.grimoire .heading h1 {
+  font-size: 2rem;
+}
+
+.grimoire .facts {
+  grid-template-columns: 1fr 1fr;
+}
+
+.page {
+  display: grid;
+  gap: 2rem;
+}
+
+.grimoire .image {
+  font-size: 1.35rem;
+}
+
+@media (max-width: 960px) {
+  .console,
+  .console.still,
+  .grimoire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console .panel,
+  .console.still .panel,
+  .console.still .text {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .console .panel,
+  .grimoire .panel {
+    order: -1;
+  }
+
+  .grimoire .panel {
+    position: static;
+  }
+}
