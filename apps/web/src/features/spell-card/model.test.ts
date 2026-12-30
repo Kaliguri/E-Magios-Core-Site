@@ -14,6 +14,7 @@ describe('readSpell', () => {
   it('splits Fireball into its parts', () => {
     const m = read('огненный-шар');
     expect([m.actions, m.will, m.hit, m.apply]).toEqual([3, 1, 0, null]);
+    expect(m.facts.find((f) => f.label === 'Дистанция')?.value).toEqual(['Средняя']);
     expect(m.damage).toEqual({ dice: '4d6', crit: '8d6' });
     expect(m.blocks.map((b) => b.title)).toEqual([
       null,

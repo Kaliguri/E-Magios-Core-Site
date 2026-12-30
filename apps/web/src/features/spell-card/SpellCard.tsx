@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Spell } from '@/entities/compendium/types';
 import { getScene } from '@/features/spell-demo/scenes';
 import { SpellDemo } from '@/features/spell-demo/SpellDemo';
@@ -14,8 +14,8 @@ import {
   Still,
   Zone,
   frameTimes,
+  type CardLook,
   type Part,
-  type TextView,
 } from './parts';
 import styles from './SpellCard.module.css';
 
@@ -46,7 +46,7 @@ function Lightbox({ onClose, children }: { onClose: () => void; children: ReactN
 function useMedia(clips: Part[]) {
   const [pick, setPick] = useState(0);
   const [large, setLarge] = useState<'video' | number | null>(null);
-  const spell = clips[pick]?.spell;
+  const spell = (clips[pick] ?? clips[0])?.spell;
   const scene = spell && getScene(spell.id);
   if (!spell || !scene) {
     // The places stay the same in every spell, with or without pictures yet.
@@ -126,23 +126,111 @@ function useMedia(clips: Part[]) {
 
 interface SpellCardProps {
   spell: Spell;
-  /** Full data of the parts, in order, for a combo or a device. */
+  /** Combo or device the spell belongs to, or the spell itself when it has parts. */
+  whole?: Spell | null;
+  /** Full data of the parts of the whole, in order. */
   parts?: Spell[];
-  view: TextView;
+  look: CardLook;
   onBack?: () => void;
   onForward?: () => void;
   onClose: () => void;
 }
 
+const read = (spell: Spell): Part => ({ spell, model: readSpell(spell) });
+
+/** Name of a part without the name of the whole. */
+const shortName = (part: Spell, whole: Spell) => part.name.replace(`${whole.name} — `, '');
+
+/** Parts of a combo or a device; a combo is numbered because its parts go in turn. */
+function PartTabs({
+  whole,
+  parts,
+  active,
+  onPick,
+}: {
+  whole: Spell;
+  parts: Spell[];
+  active: string;
+  onPick: (id: string) => void;
+}) {
+  // On a phone the open tab may start outside the strip.
+  const current = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [active]);
+  const inTurn = /Комбо/.test(whole.type ?? '');
+  // A combo without a text of its own has nothing to show as a whole.
+  const tabs = whole.description ? [whole, ...parts] : parts;
+  return (
+    <nav className={styles.tabs} aria-label="Части заклинания">
+      {tabs.map((part, j) => (
+        <button
+          key={part.id}
+          ref={part.id === active ? current : undefined}
+          type="button"
+          aria-current={part.id === active || undefined}
+          onClick={() => onPick(part.id)}
+        >
+          {inTurn && <b>{j + 1}</b>}
+          {part === whole ? 'Общее' : shortName(part, whole)}
+          <Cost model={readSpell(part)} />
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** Contents of a device: every part with its price, a click opens its tab. */
+function PartList({
+  whole,
+  parts,
+  onPick,
+}: {
+  whole: Spell;
+  parts: Spell[];
+  onPick: (id: string) => void;
+}) {
+  return (
+    <ul className={styles.contents}>
+      {parts.map((part) => {
+        const { model } = read(part);
+        const type = model.facts.find((fact) => fact.label === 'Тип')?.value ?? [];
+        return (
+          <li key={part.id}>
+            <button type="button" className={linkStyles.inlineLink} onClick={() => onPick(part.id)}>
+              {shortName(part, whole)}
+            </button>
+            <Cost model={model} />
+            <span>{[type].flat().join(', ')}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Spell popup: parameters and rolls, the description, video and pictures. */
-export function SpellCard({ spell, parts = [], view, onBack, onForward, onClose }: SpellCardProps) {
+export function SpellCard({
+  spell,
+  whole,
+  parts = [],
+  look,
+  onBack,
+  onForward,
+  onClose,
+}: SpellCardProps) {
   const { onNavigateTo } = useDetailLinks();
-  const own: Part = { spell, model: readSpell(spell) };
-  const subs = parts.map((part): Part => ({ spell: part, model: readSpell(part) }));
+  const tabbed = whole && parts.length > 0 && look.nest === 'tabs' ? whole : null;
+  const [picked, setPicked] = useState<string | null>(null);
+  const asked = tabbed && spell === whole && !whole.description ? parts[0].id : spell.id;
+  const active = picked ?? asked;
+  const shown = (tabbed && [tabbed, ...parts].find((part) => part.id === active)) || spell;
+  const own = read(shown);
+  const stacked = !tabbed && spell === whole ? parts.map(read) : [];
   const { model } = own;
-  const media = useMedia([own, ...subs].filter((part) => getScene(part.spell.id)));
-  // A combo itself is not cast, only its parts are.
-  const rolled = subs.length ? subs.filter((part) => part.model.actions > 0) : [own];
+  const media = useMedia([own, ...stacked].filter((part) => getScene(part.spell.id)));
+  // A combo or a device itself is not cast, only its parts are.
+  const cast = shown !== whole || !parts.length;
 
   return (
     <article
@@ -151,6 +239,7 @@ export function SpellCard({ spell, parts = [], view, onBack, onForward, onClose 
       role="dialog"
       aria-modal
       aria-labelledby="spell-title"
+      data-spell={shown.id}
     >
       <header className={styles.head}>
         <button type="button" aria-label="Назад" disabled={!onBack} onClick={onBack}>
@@ -160,7 +249,7 @@ export function SpellCard({ spell, parts = [], view, onBack, onForward, onClose 
           →
         </button>
         <div className={styles.name}>
-          {model.parent && (
+          {model.parent && !tabbed && (
             <button
               type="button"
               className={linkStyles.inlineLink}
@@ -170,38 +259,33 @@ export function SpellCard({ spell, parts = [], view, onBack, onForward, onClose 
             </button>
           )}
           <h1 id="spell-title">
-            {model.title}
-            <Cost model={model} />
+            {tabbed ? tabbed.name : model.title}
+            {!tabbed && <Cost model={model} />}
           </h1>
         </div>
         <button type="button" aria-label="Закрыть" onClick={onClose}>
           ✕
         </button>
       </header>
+      {tabbed && <PartTabs whole={tabbed} parts={parts} active={active} onPick={setPicked} />}
 
-      <div className={styles.scroll} data-card-scroll>
+      <div className={styles.scroll} data-card-scroll key={shown.id}>
         <div className={styles.side}>
           <Zone title="Параметры" className={styles.params}>
-            <Facts model={model} />
+            <Facts model={model} look={look.params} />
           </Zone>
-          {rolled.length > 0 && (
+          {cast && (
             <Zone title="Броски">
-              <div className={styles.rollSets}>
-                {rolled.map((part) => (
-                  <div key={part.spell.id}>
-                    {subs.length > 0 && <p className={styles.brief}>{part.model.title}</p>}
-                    <Rolls {...part} />
-                  </div>
-                ))}
-              </div>
+              <Rolls {...own} look={look.rolls} />
             </Zone>
           )}
         </div>
         <Zone title="Описание" className={styles.main}>
           <div className={styles.prose}>
-            <Description {...own} view={view} />
-            {subs.map((part) => (
-              <PartDescription key={part.spell.id} {...part} view={view} />
+            <Description {...own} />
+            {shown === tabbed && <PartList whole={tabbed} parts={parts} onPick={setPicked} />}
+            {stacked.map((part) => (
+              <PartDescription key={part.spell.id} {...part} look={look} />
             ))}
           </div>
         </Zone>

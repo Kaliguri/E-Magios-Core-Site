@@ -1,8 +1,4 @@
-import { createContext, useContext } from 'react';
-import { GLYPH_HEIGHT, signGlyph, type SignKind, type SignSet } from './paths';
-
-/** Drawing of the signs; switched on the stand until one of the sets is chosen. */
-export const SignSetContext = createContext<SignSet>('feather');
+import { GLYPH_HEIGHT, signGlyph, type SignKind } from './paths';
 
 const plural = (count: number, one: string, few: string, many: string) => {
   if (count % 10 === 1 && count % 100 !== 11) return one;
@@ -19,7 +15,7 @@ const LABELS: Record<SignKind, (count: number) => string> = {
 
 /** Price sign, sized by `font-size` and coloured by `color`. */
 export function Sign({ kind, count = 1 }: { kind: SignKind; count?: number }) {
-  const { d, width } = signGlyph(kind, count, useContext(SignSetContext));
+  const { d, width } = signGlyph(kind, count);
   const label = LABELS[kind](count);
   return (
     <svg

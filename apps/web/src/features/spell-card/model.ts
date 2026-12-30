@@ -7,6 +7,8 @@ type LinkType = 'basics' | 'combat' | 'schools' | 'action-types' | 'actions';
 
 export interface Fact {
   label: string;
+  /** What it costs, how it is used, what it is. */
+  group: 'cost' | 'use' | 'about';
   /** Collection where the label itself is explained. */
   term?: LinkType;
   value?: string | string[];
@@ -161,21 +163,25 @@ export function readSpell(spell: Spell): SpellModel {
 
   const add = (label: string, value?: string | string[], more?: Partial<Fact>) => {
     const items = list(value);
-    if (items.length || more?.sign) model.facts.push({ label, value: items, ...more });
+    if (items.length || more?.sign)
+      model.facts.push({ label, group: 'use', value: items, ...more });
   };
   if (model.actions || model.reaction) {
     add('Действия', undefined, {
+      group: 'cost',
       sign: { kind: model.reaction ? 'reaction' : 'action', count: model.actions },
     });
   }
   if (spell.resources) {
     add('Воля', /^Опционально/.test(spell.resources) ? ['по желанию'] : undefined, {
+      group: 'cost',
       term: 'combat',
       sign: { kind: 'will', count: count(spell.resources) },
     });
   }
   add('Триггер', extra.trigger ? [extra.trigger] : undefined);
-  add('Дистанция', spell.range, { link: 'basics' });
+  // The data says both "Средняя" and "Средняя Дистанция"; the label already names it.
+  add('Дистанция', spell.range?.replace(/^(\S+[ая]я) Дистанция$/, '$1'), { link: 'basics' });
   add('Цель', spell.target ? [spell.target] : undefined, { link: 'basics' });
   add('Длительность', spell.duration ? [spell.duration.replace(/\.$/, '')] : undefined);
   if (spell.concentration === 'Да') {
@@ -185,10 +191,18 @@ export function readSpell(spell: Spell): SpellModel {
     });
   }
   const note = spell.damageTypeNote ? ` (${spell.damageTypeNote})` : '';
-  add('Тип урона', damageType.length ? [damageType.join(', ') + note] : undefined);
-  add('Школа', schools, { link: 'schools' });
-  add('Тип', spell.type, { link: 'action-types' });
-  add('Уровень', spell.requiredLevel ? String(spell.requiredLevel) : undefined);
-  add('Источник', spell.source);
+  add('Тип урона', damageType.length ? [damageType.join(', ') + note] : undefined, {
+    group: 'about',
+  });
+  add('Школа', schools, { group: 'about', link: 'schools' });
+  // The tabs of a combo or a device already show what is a part of what.
+  const types = list(spell.type).filter(
+    (type) => !/^(Подзаклинание|Группа Заклинаний)$/.test(type),
+  );
+  add('Тип', types, { group: 'about', link: 'action-types' });
+  add('Уровень', spell.requiredLevel ? String(spell.requiredLevel) : undefined, {
+    group: 'about',
+  });
+  add('Источник', spell.source, { group: 'about' });
   return model;
 }

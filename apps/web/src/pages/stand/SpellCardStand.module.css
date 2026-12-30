@@ -78,49 +78,6 @@
   background: #000000a6;
 }
 
-.signs {
-  flex: 1;
-  padding: 2rem;
-  overflow-y: auto;
-}
-
-.signs table {
-  border-collapse: collapse;
-}
-
-.signs th {
-  padding-right: 2.5rem;
-  color: #a8a29e;
-  font-weight: 400;
-  text-align: left;
-}
-
-.signs thead th {
-  padding-bottom: 0.5rem;
-}
-
-.signs tr[aria-selected='true'] th {
-  color: #f5f4f2;
-  font-weight: 700;
-}
-
-.signs td {
-  height: 5.5rem;
-  padding-right: 3rem;
-  font-size: 2.75rem;
-  white-space: nowrap;
-}
-
-.signs .small td {
-  height: 3.5rem;
-  font-size: 1.05rem;
-}
-
-.signs td svg {
-  margin-right: 0.8em;
-  vertical-align: middle;
-}
-
 @media (max-width: 700px) {
   .overlay {
     padding: 0;

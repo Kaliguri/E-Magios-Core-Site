@@ -57,14 +57,14 @@ export function Cost({ model }: { model: SpellModel }) {
   );
 }
 
-function FactValue({ value = [], link, sign }: Fact) {
+function FactValue({ value = [], link, sign, group }: Fact) {
   const text = [value].flat();
   return (
     <>
       {sign && <Sign {...sign} />}
       <span>
         {sign?.kind === 'reaction' && 'Реакция'}
-        {sign?.kind === 'action' && `${actionWords(sign.count)} `}
+        {sign?.kind === 'action' && (group === 'cost' ? sign.count : `${actionWords(sign.count)} `)}
         {sign?.kind === 'will' && `${sign.count} `}
         {link ? <LinkedValue value={text} entityType={link} /> : text.join(', ')}
       </span>
@@ -72,11 +72,23 @@ function FactValue({ value = [], link, sign }: Fact) {
   );
 }
 
-export function Facts({ model }: { model: SpellModel }) {
+/** Looks still being chosen on the stand. */
+export interface CardLook {
+  params: 'tiles' | 'list';
+  rolls: 'dice' | 'rows';
+  nest: 'tabs' | 'stack';
+}
+
+export function Facts({ model, look }: { model: SpellModel; look: CardLook['params'] }) {
   return (
-    <dl className={styles.facts}>
-      {model.facts.map((fact) => (
-        <div key={fact.label}>
+    <dl className={[styles.facts, styles[look]].join(' ')}>
+      {model.facts.map((fact, j) => (
+        <div
+          key={fact.label}
+          data-group={fact.group}
+          data-wide={[fact.value ?? []].flat().join(', ').length > 14 || undefined}
+          data-first={fact.group !== model.facts[j - 1]?.group || undefined}
+        >
           <dt>
             {fact.term ? <EntityRefLink name={fact.label} entityType={fact.term} /> : fact.label}
           </dt>
@@ -89,8 +101,17 @@ export function Facts({ model }: { model: SpellModel }) {
   );
 }
 
+/** Outline of a die by its number of sides. */
+const DICE: Record<string, string> = {
+  4: 'M10 2l9 16H1z',
+  6: 'M3 3h14v14H3z',
+  8: 'M10 1l8 9-8 9-8-9z',
+  10: 'M10 1l9 8-2 4-7 6-7-6-2-4z',
+  12: 'M10 1l8.6 6.2-3.3 10.1H4.7L1.4 7.2z',
+};
+
 /** Quick rolls; every button names the dice it throws. */
-export function Rolls({ spell, model }: Part) {
+export function Rolls({ spell, model, look }: Part & { look: CardLook['rolls'] }) {
   const dice = useDice();
   const check = (label: string, rollType: RollType, bonus: number | null) => {
     const expression = bonus ? `1d12${formatBonus(bonus)}` : '1d12';
@@ -111,7 +132,11 @@ export function Rolls({ spell, model }: Part) {
       damage('Крит. урон', model.damage.crit),
   ].filter((button) => button !== null && button !== false);
   return (
-    <div className={styles.rolls} role="group" aria-label={`Броски: ${model.title}`}>
+    <div
+      className={[styles.rolls, styles[look]].join(' ')}
+      role="group"
+      aria-label={`Броски: ${model.title}`}
+    >
       {buttons.map(({ label, dice: shown, roll }) => (
         <button
           key={label}
@@ -120,7 +145,13 @@ export function Rolls({ spell, model }: Part) {
             dice.roll({ ...roll, label: `${spell.name}: ${label}`, spellId: spell.id })
           }
         >
-          {label} <b>{shown}</b>
+          <span>{label}</span>
+          <b>
+            <svg viewBox="0 0 20 20" width="0.95em" height="0.95em" aria-hidden="true">
+              <path d={DICE[shown.match(/d(\d+)/)?.[1] ?? ''] ?? DICE[6]} />
+            </svg>
+            {shown}
+          </b>
         </button>
       ))}
     </div>
@@ -174,32 +205,18 @@ function BlockText({ block, name }: { block: Block; name: string }) {
   );
 }
 
-export const TEXT_VIEWS = ['panels', 'rail'] as const;
-export type TextView = (typeof TEXT_VIEWS)[number];
-
 /** Description in its own order, with one left edge for the whole text. */
-export function Description({ spell, model, view }: Part & { view: TextView }) {
+export function Description({ spell, model }: Part) {
   const { blocks } = model;
   if (!blocks.length) return null;
-  const item = (block: Block, key: number, label: ReactNode) => (
+  const item = (block: Block, key: number) => (
     <div key={key} className={[styles.block, styles[block.kind]].join(' ')}>
-      {label}
+      {block.title && <BlockTitle block={block} />}
       <div>
         <BlockText block={block} name={spell.name} />
       </div>
     </div>
   );
-  if (view === 'rail') {
-    const effect = blocks.findIndex((block) => block.kind === 'text');
-    return (
-      <div className={styles.rail}>
-        {blocks.map((block, j) => {
-          const plainLabel = block.kind === 'story' ? 'Образ' : j === effect ? 'Эффект' : '';
-          return item(block, j, block.title ? <BlockTitle block={block} /> : <h3>{plainLabel}</h3>);
-        })}
-      </div>
-    );
-  }
   // Neighbouring bonuses stand side by side.
   const runs: { boost: boolean; from: number; items: Block[] }[] = [];
   blocks.forEach((block, j) => {
@@ -212,9 +229,7 @@ export function Description({ spell, model, view }: Part & { view: TextView }) {
     <div className={styles.panels}>
       {runs.map(({ boost, from, items }) => (
         <div key={from} className={boost ? styles.boosts : undefined}>
-          {items.map((block, j) =>
-            item(block, from + j, block.title && <BlockTitle block={block} />),
-          )}
+          {items.map((block, j) => item(block, from + j))}
         </div>
       ))}
     </div>
@@ -224,7 +239,7 @@ export function Description({ spell, model, view }: Part & { view: TextView }) {
 const BRIEF = ['Триггер', 'Дистанция', 'Цель', 'Длительность'];
 
 /** A part of a combo or a device, printed in full inside the card of the whole. */
-export function PartDescription({ spell, model, view }: Part & { view: TextView }) {
+export function PartDescription({ spell, model, look }: Part & { look: CardLook }) {
   const { onNavigateTo } = useDetailLinks();
   const brief = model.facts.filter((fact) => BRIEF.includes(fact.label));
   return (
@@ -244,7 +259,8 @@ export function PartDescription({ spell, model, view }: Part & { view: TextView 
           {brief.map((fact) => `${fact.label}: ${[fact.value ?? []].flat().join(', ')}`).join('. ')}
         </p>
       )}
-      <Description spell={spell} model={model} view={view} />
+      <Description spell={spell} model={model} />
+      {model.actions > 0 && <Rolls spell={spell} model={model} look={look.rolls} />}
     </div>
   );
 }
