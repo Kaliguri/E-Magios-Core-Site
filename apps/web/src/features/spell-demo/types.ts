@@ -17,7 +17,7 @@ export interface SpellScene {
   lead?: number;
   /** Seconds after the cast. */
   length: number;
-  /** Shown as a reaction instead of action pips. */
+  /** Shown as a reaction instead of the action sign. */
   reaction?: boolean;
   /** Id of another spell whose dice the scene also shows ("{b1}"). */
   borrows?: string;

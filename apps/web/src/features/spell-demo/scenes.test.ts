@@ -34,8 +34,9 @@ function stubContext() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, problems };
 }
 
-// jsdom has no canvas; the stage then paints every tile itself.
+// jsdom has no canvas and no Path2D; the stage then paints every tile itself.
 vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+vi.stubGlobal('Path2D', class {});
 
 const byId = (id?: string) => spells.find((s) => s.id === id);
 

@@ -1,3 +1,4 @@
+import { GLYPH_HEIGHT, signGlyph, type SignKind } from '@/shared/glyphs/paths';
 import { fillDice, NO_DICE, type DiceSource } from './dice';
 import { clamp01, easeOut, lerp, seg } from './timing';
 
@@ -916,14 +917,19 @@ export class Stage {
       for (let j = 0; j < total; j++) {
         const cx = (j - (total - 1) / 2) * 0.36;
         ctx.fillStyle = j < filled ? (kind === 'will' ? TEAM.will : '#ef6b78') : '#ffffff2e';
-        ctx.beginPath();
-        if (kind === 'will') ctx.arc(cx, -0.12, 0.125, 0, 7);
-        else {
+        if (kind === 'will') {
+          ctx.save();
+          ctx.translate(cx - 0.135, -0.255);
+          ctx.scale(0.27 / GLYPH_HEIGHT, 0.27 / GLYPH_HEIGHT);
+          ctx.fill(new Path2D(signGlyph('will', 1).d));
+          ctx.restore();
+        } else {
+          ctx.beginPath();
           ctx.moveTo(cx, 0.03);
           ctx.bezierCurveTo(cx - 0.27, -0.14, cx - 0.13, -0.34, cx, -0.2);
           ctx.bezierCurveTo(cx + 0.13, -0.34, cx + 0.27, -0.14, cx, 0.03);
+          ctx.fill();
         }
-        ctx.fill();
       }
     });
   }
@@ -933,40 +939,30 @@ export class Stage {
     this.turns = turns;
   }
 
-  private pip(kind: 'action' | 'reaction' | 'will', r: number) {
+  /**
+   * The same sign as on the spell card, from `x` to the right and centred on `y`.
+   * `lit` is how much of it is bright, so points light up one by one. Returns its width.
+   */
+  private sign(kind: SignKind, count: number, x: number, y: number, h: number, lit = 1) {
     const { ctx } = this;
-    if (kind === 'will') {
-      ctx.fillStyle = TEAM.will;
+    const { d, width } = signGlyph(kind, count);
+    const path = new Path2D(d);
+    const alpha = ctx.globalAlpha;
+    ctx.save();
+    ctx.translate(x, y - h / 2);
+    ctx.scale(h / GLYPH_HEIGHT, h / GLYPH_HEIGHT);
+    ctx.fillStyle = TEAM.ink;
+    if (lit < 1) {
+      ctx.globalAlpha = alpha * 0.3;
+      ctx.fill(path);
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.82, 0, 7);
-      ctx.fill();
-    } else if (kind === 'action') {
-      this.poly(
-        [
-          [0, -r],
-          [r, 0],
-          [0, r],
-          [-r, 0],
-        ],
-        TEAM.ink,
-      );
-    } else {
-      // Reaction: an arrow turning back, as an answer to somebody else's action.
-      ctx.strokeStyle = ctx.fillStyle = TEAM.ink;
-      ctx.lineWidth = r * 0.42;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.85, -0.5, Math.PI * 1.25);
-      ctx.stroke();
-      const [x, y] = [Math.cos(-0.5) * r * 0.85, Math.sin(-0.5) * r * 0.85];
-      this.poly(
-        [
-          [x - r * 0.62, y + r * 0.02],
-          [x + r * 0.55, y + r * 0.22],
-          [x + r * 0.12, y - r * 0.85],
-        ],
-        TEAM.ink,
-      );
+      ctx.rect(0, -GLYPH_HEIGHT, width * lit, GLYPH_HEIGHT * 3);
+      ctx.clip();
     }
+    ctx.fill(path);
+    ctx.restore();
+    return (width / GLYPH_HEIGHT) * h;
   }
 
   /** Turns, results and the mark of a critical success; drawn over the scene. */
@@ -979,7 +975,10 @@ export class Stage {
       const now = this.turns.reduce((v, turn, j) => (this.t >= turn.at ? j : v), 0);
       let x = 0.5;
       this.turns.forEach((turn, j) => {
-        const w = this.textWidth(turn.label, 0.3) + turn.actions * 0.32 + 0.5;
+        const sign = turn.actions
+          ? 0.16 + (signGlyph('action', turn.actions).width / GLYPH_HEIGHT) * 0.24
+          : 0;
+        const w = this.textWidth(turn.label, 0.3) + sign + 0.36;
         ctx.globalAlpha = j === now ? 1 : 0.4;
         ctx.fillStyle = PLATE;
         ctx.fillRect(x, 1.42, w, 0.56);
@@ -987,12 +986,7 @@ export class Stage {
         ctx.fillRect(x, 1.94, w, 0.07);
         const tw = this.textWidth(turn.label, 0.3);
         this.text(x + 0.18 + tw / 2, 1.7, turn.label, 0.3, TEAM.ink);
-        for (let a = 0; a < turn.actions; a++) {
-          ctx.save();
-          ctx.translate(x + tw + 0.42 + a * 0.32, 1.69);
-          this.pip('action', 0.13);
-          ctx.restore();
-        }
+        if (turn.actions) this.sign('action', turn.actions, x + tw + 0.34, 1.69, 0.24);
         x += w + 0.12;
       });
     }
@@ -1036,13 +1030,18 @@ export class Stage {
     if (parent)
       this.text(left + this.textWidth(parent, 0.26) / 2, -0.27, parent, 0.26, TEAM.ink, 0.7);
     this.text(left + this.textWidth(title, 0.44) / 2, parent ? 0.2 : 0.02, title, 0.44, TEAM.ink);
-    ctx.translate(w / 2 + 0.6, parent ? 0.18 : 0);
-    for (let j = 0; j < actions + will; j++) {
-      ctx.save();
-      ctx.translate(j * 0.46, 0);
-      ctx.globalAlpha = 0.3 + 0.7 * seg(this.t, -1.05 + j * 0.2, -0.9 + j * 0.2);
-      this.pip(j >= actions ? 'will' : reaction ? 'reaction' : 'action', reaction ? 0.2 : 0.18);
-      ctx.restore();
+    const y = parent ? 0.18 : 0;
+    const lit = (from: number, count: number) =>
+      seg(this.t, -1.05 + from * 0.2, -0.9 + (from + count - 1) * 0.2);
+    let x = w / 2 + 0.3;
+    if (reaction) x += this.sign('reaction', 1, x, y, 0.34, lit(0, 1));
+    else if (actions) x += this.sign('action', actions, x, y, 0.34, lit(0, actions));
+    if (will) {
+      if (reaction || actions) {
+        this.text(x + 0.2, y, '/', 0.36, TEAM.ink, 0.6);
+        x += 0.4;
+      }
+      this.sign('will', will, x, y, 0.34, lit(actions, will));
     }
     ctx.restore();
   }
