@@ -1,6 +1,7 @@
 import type { Spell } from '@/entities/compendium/types';
 import { critDoubles, doubleDice, extractDice } from '@/features/spell-demo/dice';
 import { willCost } from '@/features/spell-demo/render';
+import type { SignKind } from '@/shared/glyphs/paths';
 
 type LinkType = 'basics' | 'combat' | 'schools' | 'action-types' | 'actions';
 
@@ -12,11 +13,13 @@ export interface Fact {
   /** Collection the value links into. */
   link?: LinkType;
   /** Price shown as a sign before the value. */
-  sign?: { kind: 'action' | 'reaction' | 'will'; count: number };
+  sign?: { kind: SignKind; count: number };
 }
 
 /** A paragraph of the description; rolls and bonuses have a title. */
 export interface Block {
+  /** `story` is the opening picture without rules, `boost` a bonus nearly every spell has. */
+  kind: 'story' | 'text' | 'check' | 'boost';
   title: string | null;
   /** Legacy `onclick` of the link in the title. */
   ref: string | null;
@@ -24,6 +27,8 @@ export interface Block {
   /** Split outcome; `html` keeps the whole text for blocks without one. */
   success?: string;
   failure?: string;
+  /** The failure changes something, not just "the target dodges". */
+  failureMatters?: boolean;
   html: string;
 }
 
@@ -91,7 +96,7 @@ const TITLES: [RegExp, string][] = [
 function readBlock(html: string): Block {
   const label = plain(html).match(/^[^:.]*:/)?.[0] ?? '';
   const known = TITLES.find(([pattern]) => pattern.test(label));
-  if (!known) return { title: null, ref: null, bonus: null, html };
+  if (!known) return { kind: 'text', title: null, ref: null, bonus: null, html };
   const text = upper(afterLabel(html));
   const bonus = label.match(/\(([+-]?\d+)\)/)?.[1];
   // "Критический Успех (попадание в стену)" keeps its condition.
@@ -100,10 +105,17 @@ function readBlock(html: string): Block {
     /^При успехе,?\s+([\s\S]*?[.!])\s*При (?:провале|промахе),?\s+([\s\S]*)$/i,
   );
   return {
+    kind: /^(Критический|Повышение|Бонус)/.test(known[1]) ? 'boost' : 'check',
     title: condition ? `${known[1]}: ${condition}` : known[1],
     ref: html.match(/^\s*<a[^>]*onclick="([^"]+)"/)?.[1] ?? null,
     bonus: bonus === undefined ? null : Number(bonus),
-    ...(split ? { success: upper(split[1]), failure: upper(split[2]) } : {}),
+    ...(split
+      ? {
+          success: upper(split[1]),
+          failure: upper(split[2]),
+          failureMatters: /половин|решени|приземл|пропада/i.test(split[2]),
+        }
+      : {}),
     html: text,
   };
 }
@@ -120,6 +132,10 @@ export function readSpell(spell: Spell): SpellModel {
     .map((part) => part.trim())
     .filter((part) => plain(part))
     .map(readBlock);
+  const [first] = blocks;
+  if (blocks.length > 1 && !first.title && !/\d|Дистанци|урон/i.test(plain(first.html))) {
+    first.kind = 'story';
+  }
   const bonusOf = (name: string) => blocks.find((block) => block.title === name)?.bonus ?? null;
   const model: SpellModel = {
     title,

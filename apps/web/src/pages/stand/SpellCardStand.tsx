@@ -5,30 +5,21 @@ import type { Spell } from '@/entities/compendium/types';
 import { KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
 import { DiceProvider, DiceWidget } from '@/features/dice';
-import { CARD_LAYOUTS, SpellCard, type CardLayout } from '@/features/spell-card/SpellCard';
+import { SpellCard } from '@/features/spell-card/SpellCard';
+import { TEXT_VIEWS, type TextView } from '@/features/spell-card/parts';
 import {
   CompendiumOverlayProvider,
   useCompendiumOverlay,
 } from '@/shared/compendium/CompendiumOverlayContext';
 import { GlobalDetailModal } from '@/shared/compendium/GlobalDetailModal';
-import { ActionSign, GlyphStyleContext, ReactionSign, WillSign } from '@/shared/glyphs/Glyphs';
-import {
-  REACTION_STYLES,
-  WILL_STYLES,
-  type ReactionStyle,
-  type WillStyle,
-} from '@/shared/glyphs/paths';
+import { Sign, SignSetContext } from '@/shared/glyphs/Glyphs';
+import { SIGN_SETS, type SignSet } from '@/shared/glyphs/paths';
 import { Spinner } from '@/shared/ui';
 import { DetailLinkContext } from '@/widgets/entity/links';
 import styles from './SpellCardStand.module.css';
 
-const LAYOUTS: Record<CardLayout, string> = {
-  columns: '1. Три колонки',
-  ribbon: '2. Лента',
-  spread: '3. Разворот',
-};
-const WILL: Record<WillStyle, string> = { waves: 'Волны', flames: 'Пламя', crystals: 'Кристаллы' };
-const REACTION: Record<ReactionStyle, string> = { hook: 'Дуга', turn: 'Поворот', bolt: 'Молния' };
+const VIEWS: Record<TextView, string> = { panels: '1. Плашки', rail: '2. Рельс' };
+const SETS: Record<SignSet, string> = { spark: 'Искра', feather: 'Перо', facet: 'Грани' };
 
 const SAMPLES = [
   ['огненный-шар', 'Огненный Шар'],
@@ -66,38 +57,49 @@ function Choice<T extends string>({
   );
 }
 
-/** All drawings of the signs side by side, large and in a line of text. */
-function Signs({ will, reaction }: { will: WillStyle; reaction: ReactionStyle }) {
-  const row = (name: string, signs: React.ReactNode, chosen = false) => (
-    <tr key={name} aria-selected={chosen}>
-      <th scope="row">{name}</th>
-      <td>{signs}</td>
-      <td className={styles.small}>{signs}</td>
-    </tr>
-  );
-  const counts = [1, 2, 3];
+const COUNTS = [1, 2, 3];
+
+/** All sets of signs, large and at the size of a line of text. */
+function Signs({ chosen }: { chosen: SignSet }) {
   return (
     <main className={styles.signs}>
       <h1>Знаки</h1>
       <table>
+        <thead>
+          <tr>
+            {['Набор', 'Действия', 'Воля', 'Реакция'].map((name) => (
+              <th key={name} scope="col">
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
         <tbody>
-          {row(
-            'Действия',
-            counts.map((count) => <ActionSign key={count} count={count} />),
-          )}
-          {WILL_STYLES.map((id) => (
-            <GlyphStyleContext.Provider key={id} value={{ will: id, reaction }}>
-              {row(
-                `Воля: ${WILL[id]}`,
-                counts.map((count) => <WillSign key={count} count={count} />),
-                id === will,
-              )}
-            </GlyphStyleContext.Provider>
-          ))}
-          {REACTION_STYLES.map((id) => (
-            <GlyphStyleContext.Provider key={id} value={{ will, reaction: id }}>
-              {row(`Реакция: ${REACTION[id]}`, <ReactionSign />, id === reaction)}
-            </GlyphStyleContext.Provider>
+          {SIGN_SETS.map((set) => (
+            <SignSetContext.Provider key={set} value={set}>
+              {[false, true].map((small) => (
+                <tr
+                  key={String(small)}
+                  aria-selected={set === chosen}
+                  className={small ? styles.small : undefined}
+                >
+                  <th scope="row">{!small && SETS[set]}</th>
+                  <td>
+                    {COUNTS.map((count) => (
+                      <Sign key={count} kind="action" count={count} />
+                    ))}
+                  </td>
+                  <td>
+                    {COUNTS.map((count) => (
+                      <Sign key={count} kind="will" count={count} />
+                    ))}
+                  </td>
+                  <td>
+                    <Sign kind="reaction" />
+                  </td>
+                </tr>
+              ))}
+            </SignSetContext.Provider>
           ))}
         </tbody>
       </table>
@@ -105,14 +107,13 @@ function Signs({ will, reaction }: { will: WillStyle; reaction: ReactionStyle })
   );
 }
 
-/** Working prototype of the spell popup for choosing its layout and signs. */
+/** Working prototype of the spell popup for choosing its text and signs. */
 function Stand() {
   const overlay = useCompendiumOverlay();
   const { ensureLoaded, openEntity, resolve, resolveByName } = overlay;
   const [params, setParams] = useSearchParams();
-  const layout = oneOf(CARD_LAYOUTS, params.get('layout'));
-  const will = oneOf(WILL_STYLES, params.get('will'));
-  const reaction = oneOf(REACTION_STYLES, params.get('reaction'));
+  const view = oneOf(TEXT_VIEWS, params.get('text'));
+  const set = oneOf(SIGN_SETS, params.get('set') ?? 'feather');
   const signs = params.get('view') === 'signs';
   const asked = params.get('spell') ?? SAMPLES[0][0];
   const [trail, setTrail] = useState({ list: [asked], at: 0 });
@@ -129,7 +130,7 @@ function Stand() {
   }, []);
   useEffect(() => show(asked), [asked, show]);
 
-  const set = (patch: Record<string, string | null>) => {
+  const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(patch)) {
       if (value) next.set(key, value);
@@ -164,36 +165,30 @@ function Stand() {
   }, [overlay.isOpen]);
 
   return (
-    <GlyphStyleContext.Provider value={{ will, reaction }}>
+    <SignSetContext.Provider value={set}>
       <div className={styles.stand}>
         {/* `bare` hides the bar so the popup gets the same room as on the site. */}
         {!params.has('bare') && (
           <div className={styles.choice}>
             <Choice
-              label="Попап"
-              options={LAYOUTS}
-              value={signs ? null : layout}
+              label="Описание"
+              options={VIEWS}
+              value={signs ? null : view}
               onPick={(value) => {
                 setOpen(true);
-                set({ layout: value, view: null });
+                update({ text: value, view: null });
               }}
             />
             <Choice
-              label="Воля"
-              options={WILL}
-              value={will}
-              onPick={(value) => set({ will: value })}
-            />
-            <Choice
-              label="Реакция"
-              options={REACTION}
-              value={reaction}
-              onPick={(value) => set({ reaction: value })}
+              label="Знаки"
+              options={SETS}
+              value={set}
+              onPick={(value) => update({ set: value })}
             />
             <button
               type="button"
               aria-pressed={signs}
-              onClick={() => set({ view: signs ? null : 'signs' })}
+              onClick={() => update({ view: signs ? null : 'signs' })}
             >
               Все знаки
             </button>
@@ -214,7 +209,7 @@ function Stand() {
           </div>
         )}
         {signs ? (
-          <Signs will={will} reaction={reaction} />
+          <Signs chosen={set} />
         ) : (
           <div className={styles.page}>
             <button type="button" onClick={() => setOpen(true)}>
@@ -228,10 +223,10 @@ function Stand() {
                 <DetailLinkContext.Provider value={links}>
                   {spell ? (
                     <SpellCard
-                      key={`${id}-${layout}`}
+                      key={id}
                       spell={spell}
                       parts={parts}
-                      layout={layout}
+                      view={view}
                       onBack={trail.at > 0 ? step(-1) : undefined}
                       onForward={trail.at < trail.list.length - 1 ? step(1) : undefined}
                       onClose={() => setOpen(false)}
@@ -247,7 +242,7 @@ function Stand() {
         <GlobalDetailModal />
         <DiceWidget />
       </div>
-    </GlyphStyleContext.Provider>
+    </SignSetContext.Provider>
   );
 }
 

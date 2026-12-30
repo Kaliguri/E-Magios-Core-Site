@@ -74,7 +74,7 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  padding: 1rem;
+  padding: 0.75rem;
   background: #000000a6;
 }
 
@@ -95,19 +95,24 @@
   text-align: left;
 }
 
+.signs thead th {
+  padding-bottom: 0.5rem;
+}
+
 .signs tr[aria-selected='true'] th {
   color: #f5f4f2;
   font-weight: 700;
 }
 
 .signs td {
-  height: 4.75rem;
+  height: 5.5rem;
   padding-right: 3rem;
   font-size: 2.75rem;
   white-space: nowrap;
 }
 
-.signs td.small {
+.signs .small td {
+  height: 3.5rem;
   font-size: 1.05rem;
 }
 

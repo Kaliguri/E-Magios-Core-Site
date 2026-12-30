@@ -22,6 +22,8 @@ describe('readSpell', () => {
       'Критический успех',
       'Повышение уровня',
     ]);
+    expect(m.blocks.map((b) => b.kind)).toEqual(['story', 'text', 'check', 'boost', 'boost']);
+    expect(m.blocks[2].failureMatters).toBe(false);
     expect(m.blocks[2].success).toMatch(/^Все существа/);
     expect(m.blocks[2].failure).toMatch(/^Цели успевают/);
     expect(m.blocks[2].ref).toContain('бонус-к-попаданию');
