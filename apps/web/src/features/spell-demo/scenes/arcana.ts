@@ -15,7 +15,7 @@ import {
   prelude,
   tetherLight,
 } from '../fx';
-import { clamp01, lerp, easeIn, easeOut, seg, windowed } from '../timing';
+import { easeBack, clamp01, lerp, easeIn, easeOut, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
 function arcaneShield(): SpellScene {
@@ -148,24 +148,22 @@ function arcaneSlash(): SpellScene {
       const edge = (at: number) => from + seg(t, at, at + time) * reach;
       prelude(k, [-5.5, y], CELLS.small);
       k.strip(from, -1, reach, 3, windowed(t, -0.3, 3.6, 0.3), seg(t, -0.3, 0.3));
-      // The impulse ploughs the floor: tiles sink and glow behind the edge.
+      // The floor is cleaved: a dark gash along the middle, slabs tilt up on both sides.
+      const last = (x: number) => {
+        const passed = waves.filter((at) => edge(at) > x);
+        return passed.length ? passed[passed.length - 1] + ((x - from) / reach) * time : 99;
+      };
       k.tint = (x, ty) => {
         if (x < from || x > from + reach || Math.abs(ty - y) > 1.5) return null;
-        const passed = waves.filter((at) => edge(at) > x);
-        if (!passed.length) return null;
-        return [
-          color,
-          0.65 * decay(t, passed[passed.length - 1] + ((x - from) / reach) * time, 1.6),
-        ];
+        const u = decay(t, last(x), 2.6);
+        return Math.abs(ty - y) < 0.5 ? ['#0d0718', 0.9 * Math.min(1, u * 2)] : [color, 0.35 * u];
       };
-      k.lift = (x, ty) =>
-        waves.reduce((v, at) => {
-          const d = edge(at) - x;
-          const live = t > at && t < at + time + 0.25 && Math.abs(ty - y) < 1.6 && x < from + reach;
-          return (
-            v + (live && d > -0.6 && d < 1.2 ? Math.sin(((d + 0.6) / 1.8) * Math.PI) * 0.3 : 0)
-          );
-        }, 0);
+      k.lift = (x, ty) => {
+        const side = Math.abs(ty - y);
+        if (x < from || x > from + reach || side < 0.5 || side > 1.5) return 0;
+        const at = last(x);
+        return 0.42 * easeBack(clamp01((t - at) / 0.18)) * decay(t, at + 0.5, 1.6);
+      };
       k.mage([-5.5, y]);
       const hit = (p: Pt, at: number) => at + ((p[0] - from) / reach) * time;
       foes.forEach((p) => {
@@ -181,39 +179,47 @@ function arcaneSlash(): SpellScene {
         const open = seg(t, born, at);
         const alpha = open * (1 - seg(t, at + time, at + time + 0.2));
         if (alpha <= 0) return;
-        const wide = 0.1 + seg(t, at - 0.1, at + 0.15) * 1.5;
-        const x = edge(at) + 0.2;
-        k.lamp(x, y, 0.8, color, alpha * 1.6);
-        glow(k, [x, y, 0.8], 2.6, color, alpha * 0.6);
-        // Crescent wall as wide as the whole strip, with two echoes behind it.
-        for (let j = 2; j >= 0; j--) {
-          const wall = (v: number, top: boolean): P3 => {
-            const bow = 1 - v * v;
-            return [
-              x - v * v * 1.1 - j * 0.45 * wide,
-              y + v * wide,
-              top ? 2.1 * open * Math.sqrt(bow) : 0,
-            ];
-          };
-          const line = Array.from({ length: 15 }, (_, q) => (q / 14) * 2 - 1);
-          k.add(x + y + 1 - j * 0.2, () => {
-            k.ctx.globalAlpha = alpha * (0.42 - j * 0.12);
-            k.poly(
-              [
-                ...line.map((v) => k.p(...wall(v, true))),
-                ...line.reverse().map((v) => k.p(...wall(v, false))),
-              ],
-              color,
-            );
-          });
+        const x = edge(at) - 0.4;
+        const tall = 3.4;
+        k.lamp(x + 1, y, 1, color, alpha * 1.3);
+        // A blade of light standing on edge: thin slit first, then a flying crescent.
+        const width = 0.12 + seg(t, at - 0.08, at + 0.1);
+        const drawn = seg(t, born, at - 0.08, easeIn);
+        const side = (v: number, bulge: number): Pt =>
+          k.p(x + bulge * width * Math.sin(v * Math.PI), y, tall * (1 - v * drawn));
+        const line = Array.from({ length: 21 }, (_, q) => q / 20);
+        const blade = (outer: number, inner: number) => [
+          ...line.map((v) => side(v, outer)),
+          ...[...line].reverse().map((v) => side(v, inner)),
+        ];
+        const moving = seg(t, at, at + 0.1);
+        k.add(x + y + 1.4, () => {
+          const { ctx } = k;
+          for (let j = 3; j >= 1; j--) {
+            ctx.save();
+            ctx.translate(-j * 0.42 * moving, -j * 0.21 * moving);
+            ctx.globalAlpha = alpha * moving * (0.34 - j * 0.08);
+            k.poly(blade(1.5, 0.9), color);
+            ctx.restore();
+          }
+          ctx.globalAlpha = alpha;
+          k.poly(blade(1.62, 0.5), color);
+          k.poly(blade(1.6, 1.02), '#f4efff');
+        });
+        glow(k, [x + 0.9, y, 1.5], 2, color, alpha * 0.45);
+        // Bright edges of the gash right behind the blade.
+        const head = edge(at);
+        for (const dy of [-0.5, 0.5]) {
           beam(
             k,
-            Array.from({ length: 15 }, (_, q) => wall((q / 14) * 2 - 1, true)),
+            [
+              [from, y + dy, 0.02],
+              [head, y + dy, 0.02],
+            ],
             color,
-            0.13 - j * 0.03,
-            alpha * (1 - j * 0.3),
-            x + y + 1.1 - j * 0.2,
-            j === 0,
+            0.07,
+            alpha,
+            -350,
           );
         }
       });

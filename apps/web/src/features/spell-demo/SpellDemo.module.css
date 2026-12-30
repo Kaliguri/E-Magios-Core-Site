@@ -58,7 +58,7 @@
 .outcome {
   display: flex;
   gap: 0.4rem;
-  padding: 0.7rem 0.9rem 0;
+  padding: 0.7rem 0.9rem;
 }
 
 .outcome button {

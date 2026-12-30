@@ -41,6 +41,8 @@ export interface RenderOptions {
   borrowed?: SpellInfo;
   crit?: boolean;
   labels?: LabelMode;
+  /** The name plate is not needed where the page already has a heading. */
+  title?: boolean;
 }
 
 /**
@@ -53,7 +55,7 @@ export function renderScene(
   scene: SpellScene,
   spell: SpellInfo,
   time: number,
-  { borrowed, crit = false, labels = 'feed' }: RenderOptions = {},
+  { borrowed, crit = false, labels = 'feed', title = true }: RenderOptions = {},
 ) {
   const t = time - sceneLead(scene);
   const own = extractDice(spell.description);
@@ -81,7 +83,8 @@ export function renderScene(
   }
   scene.draw(stage, t);
   stage.flush();
-  stage.title(spell.name, spell.actions ?? 0, willCost(spell.resources), Boolean(scene.reaction));
+  if (title)
+    stage.title(spell.name, spell.actions ?? 0, willCost(spell.resources), Boolean(scene.reaction));
   stage.hud();
 
   // Loop seam: dip to the background instead of a hard cut.
