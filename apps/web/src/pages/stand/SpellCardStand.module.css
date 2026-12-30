@@ -1,117 +1,129 @@
 .stand {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   color: #f5f4f2;
   font-family: 'Onest Variable', Onest, system-ui, sans-serif;
   background: #0c0a09;
 }
 
+/* On the site the dice button stays under an open popup. */
+.stand > button[aria-label='Открыть броски кубов'] {
+  display: none;
+}
+
 /* The choice bar belongs to the stand, not to the future site. */
 .choice {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.35rem 1.25rem;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 1rem;
-  background: #f5a524;
+  padding: 0.4rem 1rem;
   color: #1c1207;
+  font-size: 0.85rem;
+  background: #f5a524;
 }
 
 .group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.25rem;
   align-items: center;
 }
 
 .group span {
-  margin-left: 0.6rem;
+  margin-right: 0.2rem;
 }
 
 .choice button,
 .choice select {
-  padding: 0.35rem 0.8rem;
+  padding: 0.15rem 0.55rem;
   color: #1c1207;
   background: #ffffff50;
   border: 1px solid #1c120740;
-  border-radius: 0.5rem;
+  border-radius: 0.4rem;
   cursor: pointer;
 }
 
 .choice button[aria-pressed='true'] {
   color: #f5f4f2;
-  font-weight: 600;
   background: #1c1207;
 }
 
-.window {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  margin: 0.75rem;
-  overflow: hidden;
-  background: #12100e;
-  border: 1px solid #2a2522;
-  border-radius: 1rem;
-}
-
-.bar {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid #2a2522;
-}
-
-.bar button {
+.page {
+  position: relative;
   display: grid;
+  flex: 1;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  color: #f5f4f2;
-  font-size: 1.1rem;
-  background: none;
-  border: 1px solid #35302b;
+  min-height: 0;
+}
+
+.page > button {
+  padding: 0.6rem 1.1rem;
+  color: #fff;
+  background: #047857;
+  border: 0;
   border-radius: 0.5rem;
   cursor: pointer;
 }
 
-.bar button:hover:not(:disabled) {
-  border-color: #10b981;
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 1rem;
+  background: #000000a6;
 }
 
-.bar button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.path {
-  margin-left: 0.7rem;
-  color: #b0a9a3;
-}
-
-.path i {
-  margin: 0 0.25rem;
-  opacity: 0.5;
-}
-
-.bar .close {
-  margin-left: auto;
-}
-
-.body {
+.signs {
   flex: 1;
-  padding: clamp(1rem, 2.4vw, 2.25rem);
+  padding: 2rem;
   overflow-y: auto;
 }
 
+.signs table {
+  border-collapse: collapse;
+}
+
+.signs th {
+  padding-right: 2.5rem;
+  color: #a8a29e;
+  font-weight: 400;
+  text-align: left;
+}
+
+.signs tr[aria-selected='true'] th {
+  color: #f5f4f2;
+  font-weight: 700;
+}
+
+.signs td {
+  height: 4.75rem;
+  padding-right: 3rem;
+  font-size: 2.75rem;
+  white-space: nowrap;
+}
+
+.signs td.small {
+  font-size: 1.05rem;
+}
+
+.signs td svg {
+  margin-right: 0.8em;
+  vertical-align: middle;
+}
+
 @media (max-width: 700px) {
-  .window {
-    margin: 0;
-    border: 0;
-    border-radius: 0;
+  .overlay {
+    padding: 0;
+  }
+}
+
+@media (min-width: 1000px) and (max-height: 780px) {
+  .overlay {
+    padding: 0.6rem;
   }
 }

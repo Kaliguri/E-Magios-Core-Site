@@ -15,10 +15,16 @@ describe('readSpell', () => {
     const m = read('огненный-шар');
     expect([m.actions, m.will, m.hit, m.apply]).toEqual([3, 1, 0, null]);
     expect(m.damage).toEqual({ dice: '4d6', crit: '8d6' });
-    expect(m.image).toMatch(/^В ладони/);
-    expect(m.rules[0].success).toMatch(/^Все существа/);
-    expect(m.rules[0].failure).toMatch(/^Цели успевают/);
-    expect(m.scaling).toMatch(/^За каждый/);
+    expect(m.blocks.map((b) => b.title)).toEqual([
+      null,
+      null,
+      'Попадание',
+      'Критический успех',
+      'Повышение уровня',
+    ]);
+    expect(m.blocks[2].success).toMatch(/^Все существа/);
+    expect(m.blocks[2].failure).toMatch(/^Цели успевают/);
+    expect(m.blocks[2].ref).toContain('бонус-к-попаданию');
   });
 
   it('takes damage, not the number of targets, for Chain Lightning', () => {
@@ -30,12 +36,22 @@ describe('readSpell', () => {
     expect([m.parent, m.title]).toEqual(['Жнец МК1', 'Приказ: Убить']);
   });
 
+  it('keeps the order of the description', () => {
+    const titles = read('водяная-клетка').blocks.map((b) => b.title);
+    expect(titles.slice(2)).toEqual([
+      'Попадание',
+      'Наложение',
+      null,
+      null,
+      'Критический успех',
+      'Повышение уровня',
+    ]);
+  });
+
   it('loses no text of any spell', () => {
     for (const spell of spells) {
       const m = readSpell(spell);
-      const kept = [m.image, ...m.body, ...m.rules.map((r) => r.html), m.crit, m.scaling]
-        .map(text)
-        .join('').length;
+      const kept = m.blocks.map((b) => text(b.html)).join('').length;
       const labels = (spell.description ?? '').split(/\n{2,}/).length * 45;
       expect(text(spell.description).length - kept, spell.id).toBeLessThanOrEqual(labels);
     }

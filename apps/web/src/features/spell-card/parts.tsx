@@ -1,62 +1,89 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Spell } from '@/entities/compendium/types';
 import { useDice, type RollType } from '@/features/dice';
 import { renderScene, sceneLead } from '@/features/spell-demo/render';
 import type { SpellScene } from '@/features/spell-demo/types';
-import { HtmlBlock, LinkedValue, formatBonus } from '@/widgets/entity/links';
-import type { Rule, SpellModel } from './model';
+import { ActionSign, ReactionSign, WillSign, actionWords } from '@/shared/glyphs/Glyphs';
+import {
+  EntityRefLink,
+  HtmlBlock,
+  LinkedValue,
+  extractDbLinkRef,
+  formatBonus,
+  useDetailLinks,
+} from '@/widgets/entity/links';
+import linkStyles from '@/widgets/db-table/DetailModal.module.css';
+import type { Block, Fact, SpellModel } from './model';
 import styles from './SpellCard.module.css';
 
-/** Price of the spell in the same signs as in the demo. */
-export function Cost({ model }: { model: SpellModel }) {
-  const { actions, will, reaction } = model;
-  if (!actions && !will) return null;
-  const unit = reaction ? 'реакция' : actions === 1 ? 'действие' : 'действия';
-  const text = [actions && `${actions} ${unit}`, will && `${will} Воля`].filter(Boolean).join(', ');
+/** A spell of the card: the spell itself or one part of a combo or a device. */
+export interface Part {
+  spell: Spell;
+  model: SpellModel;
+}
+
+/** One of the five zones of the card. */
+export function Zone({
+  title,
+  extra,
+  className,
+  children,
+}: {
+  title: string;
+  extra?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className={styles.cost}>
-      <span aria-hidden="true" className={styles.pips}>
-        {Array.from({ length: actions }, (_, j) => (
-          <i key={j} className={reaction ? styles.reaction : styles.action} />
-        ))}
-        {Array.from({ length: will }, (_, j) => (
-          <i key={`w${j}`} className={styles.will} />
-        ))}
-      </span>
-      {text}
-    </div>
+    <section className={[styles.zone, className].filter(Boolean).join(' ')}>
+      <div className={styles.zoneHead}>
+        <h2>{title}</h2>
+        {extra}
+      </div>
+      {children}
+    </section>
   );
 }
 
-export function Heading({ model }: { model: SpellModel }) {
+/** Price of the spell in signs only, as next to a name in a rulebook. */
+export function Cost({ model }: { model: SpellModel }) {
+  const { actions, will, reaction } = model;
+  if (!actions && !will && !reaction) return null;
   return (
-    <header className={styles.heading}>
-      {model.parent && <p className={styles.parent}>{model.parent}</p>}
-      <h1>{model.title}</h1>
-      <div className={styles.meta}>
-        {model.schools.length > 0 && (
-          <span className={styles.school}>
-            <LinkedValue value={model.schools} entityType="schools" />
-          </span>
-        )}
-        {model.types.length > 0 && (
-          <span className={styles.types}>
-            <LinkedValue value={model.types} entityType="action-types" />
-          </span>
-        )}
-      </div>
-    </header>
+    <span className={styles.cost}>
+      {reaction ? <ReactionSign /> : actions > 0 && <ActionSign count={actions} />}
+      {will > 0 && <WillSign count={will} />}
+    </span>
+  );
+}
+
+function FactValue({ value = [], link, sign }: Fact) {
+  const text = [value].flat();
+  return (
+    <>
+      {sign?.kind === 'action' && <ActionSign count={sign.count} />}
+      {sign?.kind === 'will' && <WillSign count={sign.count} />}
+      {sign?.kind === 'reaction' && <ReactionSign />}
+      <span>
+        {sign?.kind === 'reaction' && 'Реакция'}
+        {sign?.kind === 'action' && `${actionWords(sign.count)} `}
+        {sign?.kind === 'will' && `${sign.count} `}
+        {link ? <LinkedValue value={text} entityType={link} /> : text.join(', ')}
+      </span>
+    </>
   );
 }
 
 export function Facts({ model }: { model: SpellModel }) {
   return (
     <dl className={styles.facts}>
-      {model.facts.map(({ label, value, link }) => (
-        <div key={label} className={label === 'Урон' ? styles.main : undefined}>
-          <dt>{label}</dt>
+      {model.facts.map((fact) => (
+        <div key={fact.label}>
+          <dt>
+            {fact.term ? <EntityRefLink name={fact.label} entityType={fact.term} /> : fact.label}
+          </dt>
           <dd>
-            {link ? <LinkedValue value={value} entityType={link} /> : [value].flat().join(', ')}
+            <FactValue {...fact} />
           </dd>
         </div>
       ))}
@@ -65,130 +92,127 @@ export function Facts({ model }: { model: SpellModel }) {
 }
 
 /** Quick rolls; every button names the dice it throws. */
-export function Rolls({ spell, model }: { spell: Spell; model: SpellModel }) {
+export function Rolls({ spell, model }: Part) {
   const dice = useDice();
-  const check = (label: string, type: RollType, bonus: number | null) => (
-    <button
-      type="button"
-      onClick={() =>
-        dice.roll({
-          expression: bonus ? `1d12${formatBonus(bonus)}` : '1d12',
-          rollType: type,
-          label: `${spell.name}: ${label}`,
-          spellId: spell.id,
-        })
-      }
-    >
-      {label} <b>{bonus === null ? 'd12' : `d12 ${formatBonus(bonus)}`}</b>
-    </button>
-  );
-  const damage = (label: string, expression: string, className: string) => (
-    <button
-      type="button"
-      className={className}
-      onClick={() =>
-        dice.roll({
-          expression,
-          label: `${spell.name}: ${label}`,
-          spellId: spell.id,
-          applyCharacterBonus: false,
-        })
-      }
-    >
-      {label} <b>{expression}</b>
-    </button>
-  );
+  const check = (label: string, rollType: RollType, bonus: number | null) => {
+    const expression = bonus ? `1d12${formatBonus(bonus)}` : '1d12';
+    return { label, dice: expression.slice(1), roll: { expression, rollType } };
+  };
+  const damage = (label: string, expression: string) => ({
+    label,
+    dice: expression,
+    roll: { expression, applyCharacterBonus: false },
+  });
+  const buttons = [
+    check('Аркана', 'arcana', null),
+    model.hit !== null && check('Попадание', 'hit', model.hit),
+    model.apply !== null && check('Наложение', 'apply', model.apply),
+    model.damage && damage('Урон', model.damage.dice),
+    model.damage &&
+      model.damage.crit !== model.damage.dice &&
+      damage('Крит. урон', model.damage.crit),
+  ].filter((button) => button !== null && button !== false);
   return (
-    <div className={styles.rolls} role="group" aria-label="Броски">
-      {check('Аркана', 'arcana', null)}
-      {model.hit !== null && check('Попадание', 'hit', model.hit)}
-      {model.apply !== null && check('Наложение', 'apply', model.apply)}
-      {model.damage && damage('Урон', model.damage.dice, styles.damage)}
-      {model.damage &&
-        model.damage.crit !== model.damage.dice &&
-        damage('Крит', model.damage.crit, styles.critRoll)}
-    </div>
-  );
-}
-
-function RuleBlock({ rule, name }: { rule: Rule; name: string }) {
-  return (
-    <section className={styles.rule}>
-      <h3>
-        {rule.title}
-        {rule.bonus !== null && <span>{formatBonus(rule.bonus)}</span>}
-      </h3>
-      {rule.success ? (
-        <div className={styles.outcomes}>
-          <div className={styles.success}>
-            <h4>Успех</h4>
-            <HtmlBlock html={rule.success} rollLabel={name} className={styles.html} />
-          </div>
-          <div className={styles.failure}>
-            <h4>Провал</h4>
-            <HtmlBlock html={rule.failure ?? ''} rollLabel={name} className={styles.html} />
-          </div>
-        </div>
-      ) : (
-        <HtmlBlock html={rule.html} rollLabel={name} className={styles.html} />
-      )}
-    </section>
-  );
-}
-
-export function Story({ spell, model }: { spell: Spell; model: SpellModel }) {
-  return (
-    <div className={styles.story}>
-      {model.image && (
-        <HtmlBlock html={model.image} className={[styles.html, styles.image].join(' ')} />
-      )}
-      {model.body.length > 0 && (
-        <HtmlBlock html={model.body.join('\n\n')} rollLabel={spell.name} className={styles.html} />
-      )}
-    </div>
-  );
-}
-
-export function Rules({ spell, model }: { spell: Spell; model: SpellModel }) {
-  return (
-    <div className={styles.rules}>
-      {model.rules.map((rule, j) => (
-        <RuleBlock key={j} rule={rule} name={spell.name} />
+    <div className={styles.rolls} role="group" aria-label={`Броски: ${model.title}`}>
+      {buttons.map(({ label, dice: shown, roll }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={() =>
+            dice.roll({ ...roll, label: `${spell.name}: ${label}`, spellId: spell.id })
+          }
+        >
+          {label} <b>{shown}</b>
+        </button>
       ))}
-      {model.crit && (
-        <section className={[styles.rule, styles.crit].join(' ')}>
-          <h3>Критический успех</h3>
-          <HtmlBlock html={model.crit} rollLabel={spell.name} className={styles.html} />
-        </section>
-      )}
-      {model.scaling && (
-        <section className={styles.rule}>
-          <h3>С ростом уровня</h3>
-          <HtmlBlock html={model.scaling} rollLabel={spell.name} className={styles.html} />
-        </section>
-      )}
     </div>
   );
 }
 
-const frameTimes = (scene: SpellScene) => [
-  -0.45,
-  scene.poster * 0.55,
+function BlockTitle({ block }: { block: Block }) {
+  const { onNavigateTo } = useDetailLinks();
+  const ref = extractDbLinkRef(block.ref);
+  return (
+    <h3>
+      {ref && onNavigateTo ? (
+        <button type="button" className={linkStyles.inlineLink} onClick={() => onNavigateTo(ref)}>
+          {block.title}
+        </button>
+      ) : (
+        block.title
+      )}
+      {block.bonus !== null && <span>{formatBonus(block.bonus)}</span>}
+    </h3>
+  );
+}
+
+/** Description in its own order: paragraphs, then checks with both outcomes. */
+export function Description({ spell, model }: Part) {
+  return (
+    <>
+      {model.blocks.map((block, j) => (
+        <div key={j} className={styles.block}>
+          {block.title && <BlockTitle block={block} />}
+          {block.success ? (
+            <dl className={styles.outcomes}>
+              <dt>Успех</dt>
+              <dd>
+                <HtmlBlock html={block.success} rollLabel={spell.name} className={styles.html} />
+              </dd>
+              <dt>Провал</dt>
+              <dd>
+                <HtmlBlock
+                  html={block.failure ?? ''}
+                  rollLabel={spell.name}
+                  className={styles.html}
+                />
+              </dd>
+            </dl>
+          ) : (
+            <HtmlBlock html={block.html} rollLabel={spell.name} className={styles.html} />
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
+const BRIEF = ['Триггер', 'Дистанция', 'Цель', 'Длительность'];
+
+/** A part of a combo or a device, printed in full inside the card of the whole. */
+export function PartDescription({ spell, model }: Part) {
+  const { onNavigateTo } = useDetailLinks();
+  const brief = model.facts.filter((fact) => BRIEF.includes(fact.label));
+  return (
+    <div className={styles.part}>
+      <h3>
+        <button
+          type="button"
+          className={linkStyles.inlineLink}
+          onClick={() => onNavigateTo?.({ entityType: 'spells', id: spell.id })}
+        >
+          {model.title}
+        </button>
+        <Cost model={model} />
+      </h3>
+      {brief.length > 0 && (
+        <p className={styles.brief}>
+          {brief.map((fact) => `${fact.label}: ${[fact.value ?? []].flat().join(', ')}`).join('. ')}
+        </p>
+      )}
+      <Description spell={spell} model={model} />
+    </div>
+  );
+}
+
+/** Moments of the demo that stand in for illustrations until those are drawn. */
+export const frameTimes = (scene: SpellScene) => [
   scene.poster,
   Math.min(scene.length - 0.7, scene.poster + 1.5),
+  scene.poster * 0.55,
 ];
 
-function Still({
-  scene,
-  spell,
-  at,
-  onPick,
-}: {
-  scene: SpellScene;
-  spell: Spell;
-  at: number;
-  onPick: () => void;
-}) {
+export function Still({ scene, spell, at }: { scene: SpellScene; spell: Spell; at: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -200,28 +224,5 @@ function Still({
     paint();
     void document.fonts?.load('800 40px "Onest Variable"', spell.name).then(paint);
   }, [scene, spell, at]);
-  return (
-    <button type="button" onClick={onPick} aria-label="Показать этот момент в видео">
-      <canvas ref={ref} width={640} height={360} />
-    </button>
-  );
-}
-
-/** Key moments of the demo; a click moves the player there. */
-export function Frames({
-  scene,
-  spell,
-  onPick,
-}: {
-  scene: SpellScene;
-  spell: Spell;
-  onPick: (at: number) => void;
-}) {
-  return (
-    <div className={styles.frames}>
-      {frameTimes(scene).map((at) => (
-        <Still key={at} scene={scene} spell={spell} at={at} onPick={() => onPick(at)} />
-      ))}
-    </div>
-  );
+  return <canvas ref={ref} width={1280} height={720} />;
 }

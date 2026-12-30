@@ -66,7 +66,7 @@ export function LinkedValue({
   );
 }
 
-function extractDbLinkRef(raw: string | null): EntityRef | null {
+export function extractDbLinkRef(raw: string | null): EntityRef | null {
   if (!raw) return null;
   const patterns: Array<[RegExp, CompendiumEntityKey]> = [
     [/showSpellPage\(['"]([^'"]+)['"]\)/, 'spells'],

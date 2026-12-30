@@ -2,17 +2,26 @@ import type { Spell } from '@/entities/compendium/types';
 import { critDoubles, doubleDice, extractDice } from '@/features/spell-demo/dice';
 import { willCost } from '@/features/spell-demo/render';
 
+type LinkType = 'basics' | 'combat' | 'schools' | 'action-types' | 'actions';
+
 export interface Fact {
   label: string;
-  value: string | string[];
+  /** Collection where the label itself is explained. */
+  term?: LinkType;
+  value?: string | string[];
   /** Collection the value links into. */
-  link?: 'basics' | 'combat' | 'schools' | 'action-types' | 'actions';
+  link?: LinkType;
+  /** Price shown as a sign before the value. */
+  sign?: { kind: 'action' | 'reaction' | 'will'; count: number };
 }
 
-export interface Rule {
-  title: string;
+/** A paragraph of the description; rolls and bonuses have a title. */
+export interface Block {
+  title: string | null;
+  /** Legacy `onclick` of the link in the title. */
+  ref: string | null;
   bonus: number | null;
-  /** Split outcome; `html` is used when the text has no clear success and failure. */
+  /** Split outcome; `html` keeps the whole text for blocks without one. */
   success?: string;
   failure?: string;
   html: string;
@@ -22,19 +31,13 @@ export interface SpellModel {
   title: string;
   /** Device or combo the spell belongs to. */
   parent: string | null;
-  schools: string[];
   color: string;
-  types: string[];
   actions: number;
   will: number;
   reaction: boolean;
   facts: Fact[];
-  /** Opening picture of the spell, without rules. */
-  image: string | null;
-  body: string[];
-  rules: Rule[];
-  crit: string | null;
-  scaling: string | null;
+  /** The description in its own order. */
+  blocks: Block[];
   damage: { dice: string; crit: string } | null;
   hit: number | null;
   apply: number | null;
@@ -76,61 +79,61 @@ function afterLabel(html: string): string {
   return html;
 }
 
-function rule(title: string, html: string): Rule {
-  const text = afterLabel(html);
-  const bonus = plain(html).match(/^[^:]*\(([+-]?\d+)\)/)?.[1];
+const TITLES: [RegExp, string][] = [
+  [/^Бросок на Попадание/, 'Попадание'],
+  [/^Бросок на Наложение/, 'Наложение'],
+  [/^Всплеск:/, 'Всплеск'],
+  [/^Критический Успех/, 'Критический успех'],
+  [/^Повышение Уровня/, 'Повышение уровня'],
+  [/^Бонус Фирменного Заклинания/, 'Бонус фирменного заклинания'],
+];
+
+function readBlock(html: string): Block {
+  const label = plain(html).match(/^[^:.]*:/)?.[0] ?? '';
+  const known = TITLES.find(([pattern]) => pattern.test(label));
+  if (!known) return { title: null, ref: null, bonus: null, html };
+  const text = upper(afterLabel(html));
+  const bonus = label.match(/\(([+-]?\d+)\)/)?.[1];
+  // "Критический Успех (попадание в стену)" keeps its condition.
+  const condition = label.match(/\(([^)\d]+)\)/)?.[1];
   const split = text.match(
-    /^При успехе,?\s+([\s\S]*?[.!])\s*При (?:провале|промахе),?\s+([\s\S]*)$/,
+    /^При успехе,?\s+([\s\S]*?[.!])\s*При (?:провале|промахе),?\s+([\s\S]*)$/i,
   );
   return {
-    title,
+    title: condition ? `${known[1]}: ${condition}` : known[1],
+    ref: html.match(/^\s*<a[^>]*onclick="([^"]+)"/)?.[1] ?? null,
     bonus: bonus === undefined ? null : Number(bonus),
     ...(split ? { success: upper(split[1]), failure: upper(split[2]) } : {}),
     html: text,
   };
 }
 
+const count = (value?: string) => Number(value?.match(/\d+/)?.[0] ?? 0);
+
 /** Breaks the description into the parts a player looks for at the table. */
 export function readSpell(spell: Spell): SpellModel {
+  const extra = spell as { actionType?: string; trigger?: string };
   const [title, ...rest] = spell.name.split(' — ').reverse();
+  const schools = list(spell.school);
+  const blocks = (spell.description ?? '')
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter((part) => plain(part))
+    .map(readBlock);
+  const bonusOf = (name: string) => blocks.find((block) => block.title === name)?.bonus ?? null;
   const model: SpellModel = {
     title,
     parent: rest.length ? rest.reverse().join(' — ') : null,
-    schools: list(spell.school),
-    color: SCHOOL_COLORS[list(spell.school)[0]] ?? '#10b981',
-    types: list(spell.type),
+    color: SCHOOL_COLORS[schools[0]] ?? '#10b981',
     actions: spell.actions ?? 0,
     will: willCost(spell.resources),
-    reaction: (spell as { actionType?: string }).actionType === 'Реакция',
+    reaction: extra.actionType === 'Реакция',
     facts: [],
-    image: null,
-    body: [],
-    rules: [],
-    crit: null,
-    scaling: null,
+    blocks,
     damage: null,
-    hit: null,
-    apply: null,
+    hit: bonusOf('Попадание'),
+    apply: bonusOf('Наложение'),
   };
-
-  for (const part of (spell.description ?? '').split(/\n{2,}/).map((p) => p.trim())) {
-    const text = plain(part);
-    if (!text) continue;
-    if (/^Критический Успех/.test(text)) model.crit = upper(afterLabel(part));
-    else if (/^Повышение Уровня/.test(text)) model.scaling = upper(afterLabel(part));
-    else if (/^Бросок на Попадание/.test(text)) model.rules.push(rule('Попадание', part));
-    else if (/^Бросок на Наложение/.test(text)) model.rules.push(rule('Наложение', part));
-    else if (/^Всплеск:/.test(text)) model.rules.push(rule('Всплеск', part));
-    else model.body.push(part);
-  }
-  // The first paragraph is a picture unless it already states rules.
-  const first = model.body[0];
-  if (model.body.length > 1 && first && !/\d|Дистанци|урон/i.test(plain(first))) {
-    model.image = first;
-    model.body = model.body.slice(1);
-  }
-  model.hit = model.rules.find((r) => r.title === 'Попадание')?.bonus ?? null;
-  model.apply = model.rules.find((r) => r.title === 'Наложение')?.bonus ?? null;
 
   const damageType = list(spell.damageType);
   const dice =
@@ -140,17 +143,36 @@ export function readSpell(spell: Spell): SpellModel {
     model.damage = { dice, crit: critDoubles(spell.description) ? doubleDice(dice) : dice };
   }
 
-  const add = (label: string, value?: string | string[], link?: Fact['link']) => {
+  const add = (label: string, value?: string | string[], more?: Partial<Fact>) => {
     const items = list(value);
-    if (items.length) model.facts.push({ label, value: items, link });
+    if (items.length || more?.sign) model.facts.push({ label, value: items, ...more });
   };
-  if (model.damage) add('Урон', [dice, damageType.join(' / ')].filter(Boolean).join(' · '));
-  add('Дистанция', spell.range, 'basics');
-  add('Цель или область', spell.target ? [spell.target] : undefined, 'basics');
-  add('Длительность', spell.duration ? [spell.duration] : undefined);
-  if (spell.concentration === 'Да') {
-    add('Концентрация', spell.maintenance ? [`${spell.maintenance} в ход`] : ['Да']);
+  if (model.actions || model.reaction) {
+    add('Действия', undefined, {
+      sign: { kind: model.reaction ? 'reaction' : 'action', count: model.actions },
+    });
   }
-  add('Уровень', spell.requiredLevel ? `с ${spell.requiredLevel}-го` : undefined);
+  if (spell.resources) {
+    add('Воля', /^Опционально/.test(spell.resources) ? ['по желанию'] : undefined, {
+      term: 'combat',
+      sign: { kind: 'will', count: count(spell.resources) },
+    });
+  }
+  add('Триггер', extra.trigger ? [extra.trigger] : undefined);
+  add('Дистанция', spell.range, { link: 'basics' });
+  add('Цель', spell.target ? [spell.target] : undefined, { link: 'basics' });
+  add('Длительность', spell.duration ? [spell.duration.replace(/\.$/, '')] : undefined);
+  if (spell.concentration === 'Да') {
+    add('Концентрация', ['в ход'], {
+      term: 'actions',
+      sign: { kind: 'action', count: count(spell.maintenance) || 1 },
+    });
+  }
+  const note = spell.damageTypeNote ? ` (${spell.damageTypeNote})` : '';
+  add('Тип урона', damageType.length ? [damageType.join(', ') + note] : undefined);
+  add('Школа', schools, { link: 'schools' });
+  add('Тип', spell.type, { link: 'action-types' });
+  add('Уровень', spell.requiredLevel ? String(spell.requiredLevel) : undefined);
+  add('Источник', spell.source);
   return model;
 }
