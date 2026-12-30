@@ -1,22 +1,18 @@
-import { REACH, CELLS, type P3, type Pt, type Stage } from '../stage';
+import { CELLS, type P3, type Pt, type Stage } from '../stage';
 import {
-  blend,
   arcPath,
   decay,
   beam,
   glow,
   orb,
   shot,
-  shard,
   fire,
   embers,
   shock,
   ripple,
   heat,
   blast,
-  sweep,
   rune,
-  afterimages,
   aim,
   prelude,
   tongue,
@@ -24,6 +20,7 @@ import {
 } from '../fx';
 import { clamp01, lerp, easeIn, easeOut, easeBack, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
+import { flameScenes } from './flames';
 
 function fireball(): SpellScene {
   const color = '#ff8a2f';
@@ -165,62 +162,6 @@ function moonRaven(): SpellScene {
       k.tell([-4.5, 0], pass(-5.5), end, 'flame', '{1}', 'каждому под крыльями', wing);
       k.tell(main, boom + 0.05, end, 'hit', '{2}', 'главной цели от взрыва', burst);
       k.tell(near, boom + 0.25, end, 'hit', '{1}', 'остальным во взрыве', burst);
-    },
-  };
-}
-
-function fieryRetribution(): SpellScene {
-  const color = '#ff7a35';
-  const from: Pt = [-1.5, 0.5];
-  const to: Pt = [0.5, -1.5];
-  const dash = 0.15;
-  const land = 0.4;
-  const hit = 0.6;
-  const foes: Pt[] = [
-    [1.5, -2.5],
-    [1.5, -1.5],
-    [0.5, -2.5],
-  ];
-  return {
-    color,
-    board: 12,
-    focus: [0, -0.9],
-    zoom: 1.4,
-    length: 3.8,
-    poster: 0.62,
-    shakes: [{ at: hit, power: 0.14 }],
-    draw(k, t) {
-      k.lift = ripple(t, foes[0], 1.6, hit, 0.35);
-      k.tint = heat(t, foes[0], 1.3, hit, '#ff9a3c', '#7a2416');
-      prelude(k, from, REACH.small);
-      const u = seg(t, dash, land, easeOut);
-      const at = blend(from, to, u);
-      if (t > dash) afterimages(k, from, at, color, decay(t, land, 0.5));
-      for (let j = 0; j < 7; j++) {
-        const lit = u > j / 7 ? decay(t, dash + j * 0.03, 2.6) : 0;
-        fire(k, ...blend(from, to, (j + 0.3) / 7), Math.min(1, lit * 2) * 0.55, j);
-      }
-      k.mage(at);
-      foes.forEach((p, j) => {
-        k.foe(p, { hits: [hit + j * 0.03] });
-        k.hurt(p, hit + j * 0.06, '{1}', { z: [2.2, 1.6, 1.7][j] });
-      });
-      // Halberd of flame.
-      const ready = seg(t, -0.8, -0.1, easeOut) * (1 - seg(t, 1.6, 2));
-      const turn = lerp(-2.6, 0.5, seg(t, land + 0.02, hit + 0.1, easeOut));
-      const tip = (d: number, z = 0.55): P3 => [
-        at[0] + Math.cos(turn) * d,
-        at[1] + Math.sin(turn) * d,
-        z,
-      ];
-      const edge = tip(1.5 * ready);
-      beam(k, [tip(0.2), tip(1.6 * ready)], '#ffb347', 0.1, ready);
-      shard(k, edge, tip(1.9 * ready), 0.55 * ready, color);
-      glow(k, edge, 1.1, color, ready * 0.7);
-      k.lamp(...edge, color, ready);
-      sweep(k, to, 0.5, 2.1, -2.7, 3.4, land + 0.05, color, 0.7);
-      sweep(k, to, 0.5, 1.6, -2.6, 3.1, land + 0.09, '#ffc14d', 0.5);
-      blast(k, foes[0], 1, hit, color, 16);
     },
   };
 }
@@ -492,6 +433,6 @@ export const fireScenes: Record<string, () => SpellScene> = {
   'огненный-шар': fireball,
   'огненный-ворон-селены': moonRaven,
   'огненная-стена': fireWall,
-  'огненная-кара': fieryRetribution,
   'вихрь-из-меток-пламени-вихрь-меток': markWhirl,
+  ...flameScenes,
 };
