@@ -854,3 +854,63 @@ export function bubbles(k: Stage, [x, y]: Pt, level: number, alpha: number, seed
     });
   }
 }
+
+/** Whirlwind standing at a point: rings widen with height, torn pieces fly between them. */
+export function funnel(
+  k: Stage,
+  [x, y]: Pt,
+  {
+    low,
+    high,
+    tall,
+    color,
+    alpha,
+    rings = 8,
+    scraps = 16,
+  }: {
+    /** Radius at the ground. */
+    low: number;
+    /** Radius at the top. */
+    high: number;
+    tall: number;
+    color: string;
+    alpha: number;
+    rings?: number;
+    scraps?: number;
+  },
+) {
+  if (alpha <= 0) return;
+  const { t } = k;
+  const at = (u: number, a: number, r: number): P3 => [
+    x + Math.cos(a) * r + Math.sin(t * 1.4 + u * 3) * 0.12 * tall * u,
+    y + Math.sin(a) * r - Math.sin(t * 1.4 + u * 3) * 0.12 * tall * u,
+    0.1 + u * tall,
+  ];
+  const width = Math.max(0.06, tall * 0.028);
+  for (let j = 0; j < rings; j++) {
+    const u = j / (rings - 1);
+    const r = lerp(low, high, u ** 1.4) * (1 + Math.sin(t * 2 + j) * 0.05);
+    const a = -t * (6.5 - u * 2.5) + j * 1.3;
+    for (const half of [0, 1]) {
+      const line = Array.from({ length: 13 }, (_, q) => at(u, a + half * 3.3 + (q / 12) * 2.5, r));
+      const mid = line[6];
+      const front = mid[0] + mid[1] > x + y;
+      beam(
+        k,
+        line,
+        j % 2 ? '#e2f8fd' : color,
+        width,
+        alpha * 0.75,
+        x + y + (front ? high + 0.6 : -0.6),
+        false,
+      );
+    }
+  }
+  for (let j = 0; j < scraps; j++) {
+    const u = phase(t * 0.45 + hash(j, 141));
+    const r = lerp(low, high, u ** 1.4) * 1.08;
+    const p = at(u, hash(j, 142) * 7 - t * 5, r);
+    const s = (0.1 + hash(j, 143) * 0.16) * Math.max(1, tall / 4);
+    k.box(...p, s, s, j % 3 ? '#8a9095' : '#8a6a44', { alpha: alpha * Math.sin(Math.PI * u) });
+  }
+}

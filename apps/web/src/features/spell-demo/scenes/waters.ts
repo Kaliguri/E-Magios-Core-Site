@@ -18,7 +18,8 @@ import {
   sweep,
   tetherLight,
 } from '../fx';
-import { CELLS, TEAM, type P3, type Pt, type Stage } from '../stage';
+import { tree } from '../props';
+import { CELLS, TEAM, type P3, type Pt } from '../stage';
 import { clamp01, easeOut, hash, lerp, seg, thrust, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
@@ -610,14 +611,6 @@ function waterWalk(): SpellScene {
   };
 }
 
-/** Tree made of blocks. */
-function tree(k: Stage, [x, y]: Pt, lit: number) {
-  k.box(x, y, 0, 0.6, 1.7, '#7a5636');
-  k.box(x, y, 1.6, 1.9, 0.75, '#4c8a4a', { depth: 0.1 });
-  k.box(x, y, 2.3, 1.2, 0.7, '#62a558', { depth: 0.2 });
-  glow(k, [x, y, 1.4], 1.7, '#8fd14f', lit * 0.5);
-}
-
 function mergeNature(): SpellScene {
   const mage: Pt = [0.5, 0.5];
   const wood: Pt = [-0.5, -3.5];
@@ -665,7 +658,7 @@ function mergeNature(): SpellScene {
       rune(k, [...mage, 0.03], 2.6, t * 0.8, color, chant);
       const lit = (j: number) =>
         windowed(t, go + 0.7, gone + 0.6, 0.3) + (j === 0 ? seg(t, found, found + 0.4) : 0);
-      tree(k, wood, lit(0));
+      tree(k, wood, { lit: lit(0) });
       k.block(...rock, 0, 1.6, '#77707e');
       k.block(rock[0] + 1, rock[1], 0, 0.8, '#6d655c');
       k.block(rock[0], rock[1] + 1, 0, 0.9, '#6d655c');

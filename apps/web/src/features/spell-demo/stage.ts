@@ -184,7 +184,7 @@ export class Stage {
   /** Right end of the name plate with its cost; 0 when the plate is hidden. */
   private titleEnd = 0;
   /** Text keeps its size on screen whatever the camera does. */
-  private readonly ui: number;
+  readonly ui: number;
   private readonly texture: number;
   private readonly labels: LabelMode;
   readonly crit: boolean;

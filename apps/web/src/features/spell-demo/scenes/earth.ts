@@ -14,6 +14,7 @@ import {
 } from '../fx';
 import { clamp01, lerp, easeIn, easeOut, easeBack, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
+import { terrainScenes } from './terrain';
 
 function earthPrison(): SpellScene {
   const color = '#d9a860';
@@ -250,4 +251,5 @@ export const earthScenes: Record<string, () => SpellScene> = {
   твердыня: stronghold,
   'управление-скалой': rockControl,
   'разрушение-в-защиту': ruinToShield,
+  ...terrainScenes,
 };
