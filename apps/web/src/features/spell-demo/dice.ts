@@ -29,3 +29,15 @@ export function fillDice(text: string, dice: DiceSource): string {
       (borrowed ? dice.borrowed : dice.own)[Number(index) - 1] ?? '?',
   );
 }
+
+/** Critical success doubles both the number of dice and the numeric bonus. */
+export const doubleDice = (formula: string): string =>
+  formula.replace(
+    /(\d+)d(\d+)(?:([+-])(\d+))?/,
+    (_all, count: string, sides: string, sign?: string, bonus?: string) =>
+      `${Number(count) * 2}d${sides}${sign ? sign + Number(bonus) * 2 : ''}`,
+  );
+
+/** Whether the spell's own crit text says that its dice are doubled. */
+export const critDoubles = (description = '') =>
+  /Критический Успех[^:]{0,60}:[^\n]*удва/i.test(description.replace(/<[^>]+>/g, ''));

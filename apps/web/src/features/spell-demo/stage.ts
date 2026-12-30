@@ -9,6 +9,13 @@ export type P3 = [number, number, number];
 /** Rulebook distance categories in cells; areas use the lower bound of their category. */
 export const REACH = { near: 1, small: 3, medium: 8, smallArea: 2, mediumArea: 4 };
 
+/**
+ * The rulebook gives distances in feet (near 5-10, small 10-30, medium 30-90);
+ * a cell is five feet. Areas are drawn smaller than their full radius, which
+ * equals the whole distance of the category.
+ */
+export const CELLS = { near: 2, small: 6, medium: 18, smallArea: 4, mediumArea: 8 };
+
 export const TEAM = {
   mage: '#f0a63a',
   pal: '#7fbf78',
@@ -105,6 +112,38 @@ export interface Frame {
   /** Words for the damage plate, e.g. "урон огнём". */
   damage: string;
   dice?: DiceSource;
+  /** Critical success: scenes show their stronger version. */
+  crit?: boolean;
+  /** Where results are written: a list in the corner or one plate per group of targets. */
+  labels?: LabelMode;
+  /** Closest zoom of the scene, the board texture is painted for it. */
+  maxZoom?: number;
+}
+
+export type LabelMode = 'feed' | 'group';
+export type Icon = 'hit' | 'flame' | 'lock' | 'shield' | 'heart' | 'stone' | 'wave';
+
+export interface Turn {
+  at: number;
+  label: string;
+  /** Actions paid on this turn. */
+  actions: number;
+}
+
+interface Note {
+  at: number;
+  until: number;
+  icon: Icon;
+  value: string;
+  text: string;
+  color: string;
+}
+
+/** Part of the board raised by a spell: stone walls, a wave. */
+export interface Column {
+  h: number;
+  color: string;
+  alpha?: number;
 }
 
 /** Painted resting boards by framing; a handful is enough for one screen of demos. */
@@ -123,9 +162,20 @@ export class Stage {
   private captions: Caption[] = [];
   private covers: { x: number; y: number; alpha: number }[] = [];
   private plates: Plate[] = [];
+  private notes: Note[] = [];
+  private turns: Turn[] = [];
+  /** Text keeps its size on screen whatever the camera does. */
+  private readonly ui: number;
+  private readonly texture: number;
+  private readonly labels: LabelMode;
+  readonly crit: boolean;
 
   /** Height of a tile: explosions make the board jump. */
   lift: (x: number, y: number) => number = () => 0;
+  /** Tiles raised into walls and waves; they stay exactly on the grid. */
+  column: (x: number, y: number) => Column | null = () => null;
+  /** When set, captions are shown once per role and leave at this moment. */
+  introUntil: number | null = null;
   /** Colour poured over a tile: heat, frost, a curse. */
   tint: (x: number, y: number) => [string, number] | null = () => null;
 
@@ -148,6 +198,10 @@ export class Stage {
     ctx.translate(8, 5);
     ctx.scale(frame.zoom, frame.zoom);
     ctx.translate(-fx, -fy);
+    this.ui = 1 / frame.zoom;
+    this.texture = px * (frame.maxZoom ?? frame.zoom);
+    this.labels = frame.labels ?? 'feed';
+    this.crit = frame.crit ?? false;
     const w = 8 / frame.zoom;
     this.view = { x: fx, y: fy, w, h: 5 / frame.zoom };
   }
@@ -204,18 +258,32 @@ export class Stage {
    * themselves, so they stay still when damage appears; damage goes around them.
    */
   private layout() {
-    const captions = this.captions.map((c) => this.caption(c)).filter((c) => c.alpha > 0.01);
+    const roles = new Set<string>();
+    const captions = this.captions
+      .filter((c) => {
+        if (this.introUntil === null) return true;
+        const first = !roles.has(c.name);
+        roles.add(c.name);
+        c.alpha *= clamp01((this.introUntil - this.t) / 0.3);
+        return first;
+      })
+      .map((c) => this.caption(c))
+      .filter((c) => c.alpha > 0.01);
+    for (const q of [...captions, ...this.plates]) {
+      q.w *= this.ui;
+      q.h *= this.ui;
+    }
     const place = (list: Plate[], taken: Plate[]) => {
       list.sort((a, b) => (b.y - a.y) * -a.way || a.x - b.x);
       for (const plate of list) {
         for (let tries = 0; tries < 12; tries++) {
           const hit = taken.find(
             (q) =>
-              Math.abs(q.x - plate.x) < (q.w + plate.w) / 2 + 0.06 &&
-              Math.abs(q.y - plate.y) < (q.h + plate.h) / 2 + 0.04,
+              Math.abs(q.x - plate.x) < (q.w + plate.w) / 2 + 0.06 * this.ui &&
+              Math.abs(q.y - plate.y) < (q.h + plate.h) / 2 + 0.04 * this.ui,
           );
           if (!hit) break;
-          plate.y = hit.y + plate.way * ((hit.h + plate.h) / 2 + 0.05);
+          plate.y = hit.y + plate.way * ((hit.h + plate.h) / 2 + 0.05 * this.ui);
         }
         taken.push(plate);
       }
@@ -235,69 +303,86 @@ export class Stage {
         const { ctx } = this;
         ctx.globalAlpha = q.alpha;
         ctx.translate(q.x, q.y);
-        if (q.scale) ctx.scale(q.scale, q.scale);
+        const size = this.ui * (q.scale ?? 1);
+        ctx.scale(size, size);
         q.draw();
       });
     }
   }
 
   /** Visits the tiles that fall into the frame; boards may be 64 cells wide. */
-  private eachTile(visit: (x: number, y: number, deep: number) => void) {
+  private eachTile(visit: (x: number, y: number, deep: number) => void, all = false) {
     const n = this.half;
     const { x: vx, y: vy, w, h } = this.view;
     for (let x = -n; x < n; x++) {
       for (let y = -n; y < n; y++) {
         const deep = x === n - 1 || y === n - 1 ? DEPTH : SEAM;
         const [sx, sy] = this.p(x + 0.5, y + 0.5);
-        if (Math.abs(sx - vx) > w + 1) continue;
-        if (sy - vy > h + 1 || vy - sy > h + 1 + deep) continue;
+        const near = Math.abs(sx - vx) < w + 1 && Math.abs(sy - vy) < h + 2.5;
+        if (!all && !near) continue;
         visit(x, y, deep);
       }
     }
   }
 
   /**
-   * The resting board is painted once per framing and reused; only tiles that are
+   * The resting board is painted once per size and reused; only tiles that are
    * lit, tinted or moving are drawn again on top of it.
    */
   private tiles() {
     const board = this.restingBoard();
     if (board) {
-      const { x, y, w } = this.view;
-      this.add(-2000, () =>
-        this.ctx.drawImage(board, x - w, y - (w * 10) / 16, w * 2, (w * 18) / 16),
-      );
+      const w = this.half * 2 * S;
+      this.add(-2000, () => this.ctx.drawImage(board, -w, -w / 2, w * 2, w + DEPTH));
     }
     this.eachTile((x, y, deep) => {
       const mx = x + 0.5;
       const my = y + 0.5;
-      const z = this.lift(mx, my);
+      const column = this.column(mx, my);
+      const h = column?.h ?? 0;
+      const z = this.lift(mx, my) + h;
       const extra = this.tint(mx, my);
       const rest = TILE[(((x + y) % 2) + 2) % 2];
-      let color = this.lit(rest, mx, my, z);
+      const base = column ? mix(rest, column.color, h / 0.3) : rest;
+      let color = this.lit(base, mx, my, z);
       if (extra) color = mix(color, extra[0], extra[1]);
       if (board && color === rest && Math.abs(z) < 0.002) return;
-      this.add(x + y - 1000, () => this.tile(x, y, deep, z, color));
+      // Raised tiles are objects: they hide what stands behind them.
+      const depth = h > 0.2 ? mx + my + 0.05 : x + y - 1000;
+      this.add(depth, () => {
+        this.ctx.globalAlpha = column?.alpha ?? 1;
+        this.tile(x, y, deep, z, color);
+      });
+    });
+  }
+
+  /** Loose block in the look of the board; (x, y) is the centre of its cell. */
+  block(x: number, y: number, z: number, h: number, color: string, alpha = 1) {
+    if (h <= 0.01 || alpha <= 0) return;
+    this.add(x + y + 0.08, () => {
+      this.ctx.globalAlpha = alpha;
+      this.ctx.translate(0, -z * S);
+      this.tile(x - 0.5, y - 0.5, 0, h, this.lit(color, x, y, z + h, 0.7));
     });
   }
 
   private restingBoard(): HTMLCanvasElement | null {
-    const { x, y, w } = this.view;
-    const width = Math.round(this.unit * 16);
-    const key = [width, this.half, x.toFixed(3), y.toFixed(3), w.toFixed(3)].join('|');
+    const w = this.half * 2 * S;
+    const scale = Math.min(Math.ceil(this.texture / 10) * 10, 4096 / (w * 2));
+    const key = `${this.half}|${scale}`;
     const known = boards.get(key);
     if (known) return known;
     const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = Math.round((width * 9) / 16);
+    canvas.width = Math.round(w * 2 * scale);
+    canvas.height = Math.round((w + DEPTH) * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    const scale = width / (w * 2);
-    ctx.setTransform(scale, 0, 0, scale, (w - x) * scale, ((w * 10) / 16 - y) * scale);
-    this.eachTile((tx, ty, deep) =>
-      this.tile(tx, ty, deep, 0, TILE[(((tx + ty) % 2) + 2) % 2], ctx),
+    ctx.setTransform(scale, 0, 0, scale, w * scale, (w / 2) * scale);
+    this.eachTile(
+      (tx, ty, deep) => this.tile(tx, ty, deep, 0, TILE[(((tx + ty) % 2) + 2) % 2], ctx),
+      true,
     );
-    if (boards.size >= 12) boards.delete(boards.keys().next().value!);
+    if (boards.size >= 6) boards.delete(boards.keys().next().value!);
     boards.set(key, canvas);
     return canvas;
   }
@@ -321,7 +406,7 @@ export class Stage {
         g.addColorStop(0, shade(color, tone));
         g.addColorStop(1, BACK);
         ctx.fillStyle = g;
-      } else ctx.fillStyle = shade(color, tone - 0.2);
+      } else ctx.fillStyle = shade(color, z > 0.2 ? tone * 0.75 : tone - 0.2);
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(qx, qy);
@@ -393,7 +478,8 @@ export class Stage {
 
   /** Round area; `grow` 0..1 spreads it from the centre. */
   area(at: Pt, r: number, alpha: number, grow = 1, color = this.color) {
-    const now = Math.min(r + 0.3, grow * (r + 1));
+    // The slack keeps diagonal neighbours inside a radius of one cell.
+    const now = Math.min(r + 0.45, grow * (r + 1));
     this.zone((x, y) => Math.hypot(x - at[0], y - at[1]) <= now, r, at, color, alpha);
   }
 
@@ -656,6 +742,7 @@ export class Stage {
       const { ctx } = this;
       ctx.globalAlpha = alpha;
       ctx.translate(...this.p(x, y, 1.95));
+      ctx.scale(this.ui, this.ui);
       const w = this.textWidth(label, 0.37) + 0.6;
       this.poly(
         [
@@ -689,6 +776,248 @@ export class Stage {
     });
   }
 
+  /**
+   * Result of the spell, said once for everybody it touches. In the "feed" mode it
+   * goes to the list in the corner, in the "group" mode to one plate over `point`.
+   */
+  tell(
+    point: Pt,
+    at: number,
+    until: number,
+    icon: Icon,
+    value: string,
+    text: string,
+    color = this.color,
+  ) {
+    if (this.t < at || this.t > until) return;
+    if (this.labels === 'feed') {
+      this.notes.push({ at, until, icon, value, text, color });
+      return;
+    }
+    const alpha = Math.min(clamp01((this.t - at) / 0.15), clamp01((until - this.t) / 0.25));
+    const [sx, sy] = this.p(...point, 1.9);
+    const w = Math.max(this.textWidth(value, 0.5), this.textWidth(text, 0.3)) + 1.2;
+    this.plates.push({
+      x: sx,
+      y: sy,
+      w,
+      h: 0.95,
+      way: -1,
+      alpha,
+      draw: () => this.notePlate({ at, until, icon, value, text, color }, w),
+    });
+  }
+
+  private notePlate({ icon, value, text, color }: Note, w: number) {
+    const { ctx } = this;
+    ctx.fillStyle = '#1d1a1fee';
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -0.47, w, 0.94, 0.12);
+    ctx.fill();
+    this.glyph(icon, -w / 2 + 0.47, 0, 0.3, color);
+    const left = -w / 2 + 0.92;
+    this.text(left + this.textWidth(value, 0.5) / 2, -0.12, value, 0.5, TEAM.ink);
+    this.text(left + this.textWidth(text, 0.3) / 2, 0.27, text, 0.3, TEAM.ink, 0.8);
+  }
+
+  /** Round icon; the same one hangs over the targets and stands next to its text. */
+  private glyph(icon: Icon, x: number, y: number, r: number, color: string) {
+    const { ctx } = this;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r, r);
+    ctx.fillStyle = TEAM.dark;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.14, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = ctx.strokeStyle = TEAM.dark;
+    ctx.lineWidth = 0.22;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (icon === 'hit') {
+      for (let j = 0; j < 16; j++) {
+        const a = (j / 16) * Math.PI * 2;
+        const d = j % 2 ? 0.32 : 0.74;
+        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+      }
+      ctx.fill();
+    } else if (icon === 'flame') {
+      ctx.moveTo(0.05, -0.75);
+      ctx.bezierCurveTo(0.7, -0.1, 0.62, 0.62, 0, 0.66);
+      ctx.bezierCurveTo(-0.66, 0.62, -0.6, 0, -0.28, -0.22);
+      ctx.bezierCurveTo(-0.2, 0.02, 0.1, -0.1, 0.05, -0.75);
+      ctx.fill();
+    } else if (icon === 'lock') {
+      ctx.arc(0, -0.12, 0.32, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillRect(-0.48, -0.12, 0.96, 0.68);
+    } else if (icon === 'shield') {
+      ctx.moveTo(0, -0.66);
+      ctx.lineTo(0.55, -0.42);
+      ctx.quadraticCurveTo(0.55, 0.35, 0, 0.7);
+      ctx.quadraticCurveTo(-0.55, 0.35, -0.55, -0.42);
+      ctx.fill();
+    } else if (icon === 'heart') {
+      ctx.moveTo(0, 0.6);
+      ctx.bezierCurveTo(-1.05, -0.1, -0.5, -0.85, 0, -0.32);
+      ctx.bezierCurveTo(0.5, -0.85, 1.05, -0.1, 0, 0.6);
+      ctx.fill();
+    } else if (icon === 'stone') {
+      ctx.moveTo(0, -0.62);
+      ctx.lineTo(0.58, -0.3);
+      ctx.lineTo(0.58, 0.32);
+      ctx.lineTo(0, 0.64);
+      ctx.lineTo(-0.58, 0.32);
+      ctx.lineTo(-0.58, -0.3);
+      ctx.fill();
+    } else {
+      ctx.moveTo(-0.62, 0.2);
+      ctx.quadraticCurveTo(-0.3, -0.5, 0, 0.05);
+      ctx.quadraticCurveTo(0.3, 0.55, 0.62, -0.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** Icons over a character: what has happened to exactly this one. */
+  badges([x, y]: Pt, list: { icon: Icon; at: number; until: number; color?: string }[], z = 0) {
+    const shown = list.filter((b) => this.t >= b.at && this.t < b.until);
+    if (!shown.length) return;
+    this.add(890 + (x + y) / 100, () => {
+      const { ctx } = this;
+      ctx.translate(...this.p(x, y, 1.02 + z));
+      ctx.scale(this.ui, this.ui);
+      shown.forEach((b, j) => {
+        const pop = easeOut(clamp01((this.t - b.at) / 0.18));
+        ctx.globalAlpha = Math.min(pop, clamp01((b.until - this.t) / 0.25));
+        const step = (j - (shown.length - 1) / 2) * 0.6;
+        this.glyph(b.icon, step, -0.12, 0.25 * (1.5 - pop * 0.5), b.color ?? this.color);
+      });
+    });
+  }
+
+  /** Row of resource units over a character. */
+  units([x, y]: Pt, total: number, filled: number, kind: 'will' | 'health', alpha = 1) {
+    if (alpha <= 0) return;
+    this.add(895 + (x + y) / 100, () => {
+      const { ctx } = this;
+      ctx.translate(...this.p(x, y, 1.15));
+      ctx.scale(this.ui, this.ui);
+      ctx.globalAlpha = alpha;
+      const w = total * 0.36 + 0.2;
+      ctx.fillStyle = '#1d1a1fe0';
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -0.36, w, 0.48, 0.12);
+      ctx.fill();
+      for (let j = 0; j < total; j++) {
+        const cx = (j - (total - 1) / 2) * 0.36;
+        ctx.fillStyle = j < filled ? (kind === 'will' ? TEAM.will : '#ef6b78') : '#ffffff2e';
+        ctx.beginPath();
+        if (kind === 'will') ctx.arc(cx, -0.12, 0.125, 0, 7);
+        else {
+          ctx.moveTo(cx, 0.03);
+          ctx.bezierCurveTo(cx - 0.27, -0.14, cx - 0.13, -0.34, cx, -0.2);
+          ctx.bezierCurveTo(cx + 0.13, -0.34, cx + 0.27, -0.14, cx, 0.03);
+        }
+        ctx.fill();
+      }
+    });
+  }
+
+  /** Turns the spell lives through; the current one is bright. */
+  steps(turns: Turn[]) {
+    this.turns = turns;
+  }
+
+  private pip(kind: 'action' | 'reaction' | 'will', r: number) {
+    const { ctx } = this;
+    if (kind === 'will') {
+      ctx.fillStyle = TEAM.will;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.82, 0, 7);
+      ctx.fill();
+    } else if (kind === 'action') {
+      this.poly(
+        [
+          [0, -r],
+          [r, 0],
+          [0, r],
+          [-r, 0],
+        ],
+        TEAM.ink,
+      );
+    } else {
+      // Reaction: an arrow turning back, as an answer to somebody else's action.
+      ctx.strokeStyle = ctx.fillStyle = TEAM.ink;
+      ctx.lineWidth = r * 0.42;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.85, -0.5, Math.PI * 1.25);
+      ctx.stroke();
+      const [x, y] = [Math.cos(-0.5) * r * 0.85, Math.sin(-0.5) * r * 0.85];
+      this.poly(
+        [
+          [x - r * 0.62, y + r * 0.02],
+          [x + r * 0.55, y + r * 0.22],
+          [x + r * 0.12, y - r * 0.85],
+        ],
+        TEAM.ink,
+      );
+    }
+  }
+
+  /** Turns, results and the mark of a critical success; drawn over the scene. */
+  hud() {
+    const { ctx } = this;
+    ctx.save();
+    ctx.setTransform(this.unit, 0, 0, this.unit, 0, 0);
+    ctx.globalAlpha = 1;
+    if (this.turns.length > 1) {
+      const now = this.turns.reduce((v, turn, j) => (this.t >= turn.at ? j : v), 0);
+      let x = 0.5;
+      this.turns.forEach((turn, j) => {
+        const w = this.textWidth(turn.label, 0.3) + turn.actions * 0.32 + 0.5;
+        ctx.globalAlpha = j === now ? 1 : 0.4;
+        ctx.fillStyle = PLATE;
+        ctx.fillRect(x, 1.42, w, 0.56);
+        ctx.fillStyle = j <= now ? this.color : '#ffffff40';
+        ctx.fillRect(x, 1.94, w, 0.07);
+        const tw = this.textWidth(turn.label, 0.3);
+        this.text(x + 0.18 + tw / 2, 1.7, turn.label, 0.3, TEAM.ink);
+        for (let a = 0; a < turn.actions; a++) {
+          ctx.save();
+          ctx.translate(x + tw + 0.42 + a * 0.32, 1.69);
+          this.pip('action', 0.13);
+          ctx.restore();
+        }
+        x += w + 0.12;
+      });
+    }
+    let y = 0.45;
+    if (this.crit) {
+      const w = this.textWidth('Критический успех', 0.34) + 0.5;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#f2c14e';
+      ctx.fillRect(15.5 - w, y, w, 0.6);
+      this.text(15.5 - w / 2, y + 0.32, 'Критический успех', 0.34, TEAM.dark);
+      y += 0.75;
+    }
+    for (const note of this.notes) {
+      const w = Math.max(this.textWidth(note.value, 0.5), this.textWidth(note.text, 0.3)) + 1.2;
+      const enter = easeOut(clamp01((this.t - note.at) / 0.25));
+      ctx.save();
+      ctx.globalAlpha = Math.min(enter, clamp01((note.until - this.t) / 0.3));
+      ctx.translate(15.5 - w / 2 + (1 - enter) * 1.2, y + 0.47);
+      this.notePlate(note, w);
+      ctx.restore();
+      y += 1.06;
+    }
+    ctx.restore();
+  }
+
   /** Spell name with its cost, fixed to the frame. */
   title(name: string, actions: number, will: number, reaction: boolean) {
     const { ctx } = this;
@@ -708,31 +1037,11 @@ export class Stage {
       this.text(left + this.textWidth(parent, 0.26) / 2, -0.27, parent, 0.26, TEAM.ink, 0.7);
     this.text(left + this.textWidth(title, 0.44) / 2, parent ? 0.2 : 0.02, title, 0.44, TEAM.ink);
     ctx.translate(w / 2 + 0.6, parent ? 0.18 : 0);
-    if (reaction) {
-      const rw = this.textWidth('Реакция', 0.34);
-      this.text(rw / 2 - 0.1, 0.02, 'Реакция', 0.34, this.color);
-      ctx.translate(rw + 0.2, 0);
-    }
-    const shown = reaction ? 0 : actions;
-    for (let j = 0; j < shown + will; j++) {
+    for (let j = 0; j < actions + will; j++) {
       ctx.save();
-      ctx.translate(j * 0.4, 0);
+      ctx.translate(j * 0.46, 0);
       ctx.globalAlpha = 0.3 + 0.7 * seg(this.t, -1.05 + j * 0.2, -0.9 + j * 0.2);
-      if (j >= shown) {
-        ctx.fillStyle = TEAM.will;
-        ctx.beginPath();
-        ctx.arc(0, 0, 0.14, 0, 7);
-        ctx.fill();
-      } else
-        this.poly(
-          [
-            [0, -0.17],
-            [0.17, 0],
-            [0, 0.17],
-            [-0.17, 0],
-          ],
-          TEAM.ink,
-        );
+      this.pip(j >= actions ? 'will' : reaction ? 'reaction' : 'action', reaction ? 0.2 : 0.18);
       ctx.restore();
     }
     ctx.restore();

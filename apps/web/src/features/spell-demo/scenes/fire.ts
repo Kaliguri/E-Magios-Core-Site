@@ -1,4 +1,4 @@
-import { REACH, shade, type P3, type Pt } from '../stage';
+import { REACH, CELLS, type P3, type Pt, type Stage } from '../stage';
 import {
   blend,
   arcPath,
@@ -25,54 +25,60 @@ import type { SpellScene } from '../types';
 
 function fireball(): SpellScene {
   const color = '#ff8a2f';
-  const mage: Pt = [-3.5, 2.5];
-  const to: Pt = [2, -3];
-  const boom = 1.15;
-  const r = REACH.mediumArea;
-  const path = arcPath([...mage, 1.25], [...to, 0.2], 2);
+  const mage: Pt = [-6.5, 6.5];
+  const to: Pt = [3, -3];
+  const boom = 1.3;
+  const r = CELLS.mediumArea;
+  const path = arcPath([...mage, 1.4], [...to, 0.3], 4);
   const foes: Pt[] = [
-    [1.5, -4.5],
-    [0.5, -1.5],
-    [3.5, -1.5],
-    [4.5, -3.5],
+    [1.5, -7.5],
+    [-0.5, -1.5],
+    [5.5, 0.5],
+    [7.5, -5.5],
+    [3.5, -3.5],
   ];
   return {
     color,
-    board: 20,
-    focus: [-0.2, -0.6],
-    zoom: 0.9,
-    length: 5,
-    poster: boom + 0.25,
-    shakes: [{ at: boom, power: 0.16 }],
+    board: 36,
+    focus: [-1, 0.6],
+    zoom: 0.6,
+    camera: [{ at: 0.4, focus: [2, -2.6], zoom: 0.72 }],
+    length: 5.4,
+    crit: true,
+    poster: boom + 0.3,
+    shakes: [{ at: boom, power: 0.22 }],
     draw(k, t) {
-      k.lift = ripple(t, to, r, boom, 0.45);
-      k.tint = heat(t, to, r, boom, '#ff9a3c', '#7a2416', 3.2);
-      prelude(k, mage, REACH.medium);
+      k.introUntil = 0.2;
+      k.lift = ripple(t, to, r, boom, k.crit ? 0.9 : 0.6);
+      k.tint = heat(t, to, r, boom, '#ff9a3c', '#7a2416', 3.6);
+      prelude(k, mage, CELLS.medium);
       k.area(to, r, windowed(t, -0.9, boom + 0.1, 0.25), seg(t, -0.9, -0.2, easeOut), '#ffb03a');
       aim(k, path, seg(t, -0.9, -0.2), windowed(t, -0.9, 0.35, 0.2));
       k.mage(mage);
-      const size = 0.3 * seg(t, -0.8, 0.2, easeOut);
+      const big = k.crit ? 1.05 : 0.7;
+      const size = big * seg(t, -0.8, 0.2, easeOut);
       if (t < 0.3) {
         orb(k, path(0), size, color);
-        k.lamp(...path(0), color, size * 2.6);
+        k.lamp(...path(0), color, size * 2.4);
       }
-      shot(k, path, 0.3, boom, 0.3, color, easeIn);
-      foes.forEach((p, j) => {
-        const hit = boom + 0.1;
-        k.foe(p, { hits: [hit] });
-        k.hurt(p, hit + j * 0.08, '{1}');
+      shot(k, path, 0.3, boom, big, color, easeIn);
+      foes.forEach((p) => {
+        k.foe(p, { hits: [boom + 0.12] });
+        k.badges(p, [{ icon: 'flame', at: boom + 0.15, until: 4.8 }]);
       });
-      k.foe([-2.5, -4.5]);
-      blast(k, to, r, boom, color, 22);
-      for (let j = 0; j < 26; j++) {
+      k.foe([-6.5, -6.5]);
+      blast(k, to, r, boom, color, 30);
+      glow(k, [...to, 1], r * 1.2, '#ffc14d', decay(t, boom, 0.45));
+      for (let j = 0; j < (k.crit ? 54 : 38); j++) {
         const a = hash(j, 1) * 7;
-        const d = 0.3 + Math.sqrt(hash(j, 2)) * r;
+        const d = 0.4 + Math.sqrt(hash(j, 2)) * r;
         const p: Pt = [to[0] + Math.cos(a) * d, to[1] + Math.sin(a) * d];
-        if (foes.some((f) => Math.hypot(f[0] - p[0], f[1] - p[1]) < 0.8)) continue;
-        const at = boom + d * 0.06;
-        const power = seg(t, at, at + 0.25, easeOut) * (1 - seg(t, 3.2, 4.6));
-        fire(k, ...p, power * (0.5 + hash(j, 3) * 0.5), j);
+        if (foes.some((f) => Math.hypot(f[0] - p[0], f[1] - p[1]) < 1)) continue;
+        const at = boom + d * 0.05;
+        const power = seg(t, at, at + 0.25, easeOut) * (1 - seg(t, 3.6, 5));
+        fire(k, ...p, power * (0.75 + hash(j, 3) * 0.55) * (k.crit ? 1.2 : 1), j);
       }
+      k.tell(to, boom + 0.15, 5, 'flame', '{1}', 'урон огнём каждому в области');
     },
   };
 }
@@ -80,101 +86,83 @@ function fireball(): SpellScene {
 function moonRaven(): SpellScene {
   const color = '#ff7a35';
   const launch = 0.2;
-  const boom = 1.35;
-  const y = 0.5;
-  const to: Pt = [3.5, y];
-  const from = -4.3;
-  const ease = (u: number) => u * u;
-  const pass = (x: number) => launch + Math.sqrt((x - from) / (to[0] - from)) * (boom - launch);
-  const side: Pt[] = [
-    [-1.5, -0.5],
-    [0.5, 1.5],
+  const boom = 1.5;
+  const y = 1;
+  const mage: Pt = [-10.5, 0.5];
+  const main: Pt = [3.5, 0.5];
+  const from = -9.5;
+  const r = CELLS.smallArea;
+  const pass = (x: number) => launch + Math.sqrt((x - from) / (main[0] - from)) * (boom - launch);
+  const path: Pt[] = [
+    [-5.5, -0.5],
+    [-3.5, 2.5],
   ];
-  const near: Pt = [4.5, -0.5];
+  const both: Pt = [0.5, 1.5];
+  const near: Pt = [5.5, -2.5];
   return {
     color,
-    board: 20,
-    focus: [0, 0.2],
-    zoom: 1,
-    length: 4.8,
-    poster: 0.95,
-    shakes: [{ at: boom, power: 0.16 }],
+    board: 36,
+    focus: [-3.4, 0.4],
+    zoom: 0.72,
+    camera: [{ at: 0.7, focus: [0, 0.6], zoom: 0.86 }],
+    length: 5.4,
+    crit: true,
+    poster: 1.05,
+    shakes: [{ at: boom, power: 0.2 }],
     draw(k, t) {
-      k.lift = ripple(t, to, REACH.smallArea, boom);
-      k.tint = heat(t, to, REACH.smallArea, boom, '#ff9a3c', '#7a2416', 2.8);
-      prelude(k, [-4.5, y], REACH.medium);
-      k.strip(-4, -1, 6, 3, windowed(t, -0.2, boom, 0.3) * 0.8, seg(t, -0.2, 0.6));
-      k.area(to, REACH.smallArea, windowed(t, 0, boom + 0.1, 0.25), 1, '#ffb03a');
-      k.mage([-4.5, y]);
-      side.forEach((p) => {
+      k.introUntil = 0.2;
+      k.lift = ripple(t, main, r, boom, 0.5);
+      const burn = heat(t, main, r, boom, '#ff9a3c', '#7a2416', 3);
+      // The flight scorches the whole strip under the wings.
+      k.tint = (tx, ty) => {
+        const hot = burn(tx, ty);
+        if (hot) return hot;
+        if (tx < from || tx > main[0] || Math.abs(ty - y) > 3) return null;
+        return t > pass(tx) ? ['#ff7a35', 0.5 * decay(t, pass(tx), 1.4)] : null;
+      };
+      prelude(k, mage, CELLS.medium);
+      k.strip(-9, -2, 13, 6, windowed(t, -0.2, boom, 0.3) * 0.8, seg(t, -0.2, 0.5));
+      k.area(main, r, windowed(t, 0, boom + 0.1, 0.25), 1, '#ffd24a');
+      k.mage(mage);
+      const end = 5;
+      const wing = '#ff9a3c';
+      const burst = '#ffd24a';
+      for (const p of path) {
         k.foe(p, { hits: [pass(p[0])] });
-        k.hurt(p, pass(p[0]), '{1}');
-        fire(
-          k,
-          p[0] + 0.5,
-          p[1] + 0.5,
-          windowed(t, pass(p[0]), pass(p[0]) + 1.6, 0.4) * 0.5,
-          p[0] + 9,
-        );
-      });
-      for (const p of [to, near]) k.foe(p, { hits: [boom] });
-      k.hurt(to, boom, '{2}', { life: 2.2 });
-      k.hurt(near, boom + 0.1, '{1}');
+        k.badges(p, [{ icon: 'flame', at: pass(p[0]), until: end, color: wing }]);
+      }
+      // Those who stand on the path inside the blast are hit twice.
+      for (const p of [main, both]) {
+        k.foe(p, { hits: [pass(p[0]) - 0.02, boom] });
+        k.badges(p, [
+          { icon: 'flame', at: pass(p[0]) - 0.02, until: end, color: wing },
+          { icon: 'hit', at: boom + 0.05, until: end, color: burst },
+        ]);
+      }
+      k.foe(near, { hits: [boom] });
+      k.badges(near, [{ icon: 'hit', at: boom + 0.05, until: end, color: burst }]);
 
       if (t < boom) {
-        const born = seg(t, -0.8, launch, easeOut);
-        const x = lerp(from, to[0], ease(clamp01((t - launch) / (boom - launch))));
-        const flap = Math.sin(t * 12) * 0.32;
-        const z = 1.05;
-        k.lamp(x, y, z, color, born * 1.5);
-        glow(k, [x, y, z], 2.6 * born, color, 0.75);
-        glow(k, [x, y, 0.02], 2.2 * born, color, 0.4, true);
-        for (const [tone, s] of [
-          [color, born],
-          ['#ffd98a', born * 0.58],
-        ] as [string, number][]) {
-          for (const w of [-1, 1]) {
-            const wing: Pt[] = [
-              [0.4, 0],
-              [0.25, 0.7],
-              [-0.1, 1.5],
-              [-0.45, 1.2],
-              [-0.3, 0.95],
-              [-0.7, 0.75],
-              [-0.45, 0.5],
-              [-0.8, 0.3],
-              [-0.35, 0],
-            ];
-            k.add(x + y + 0.9 + w * 0.05, () =>
-              k.poly(
-                wing.map(([a, b]) => k.p(x + a * s, y + b * s * w, z + b * flap * s)),
-                tone,
-              ),
-            );
-          }
-          k.add(x + y + 1, () =>
-            k.poly(
-              [
-                k.p(x + 0.95 * s, y, z),
-                k.p(x + 0.3 * s, y - 0.17 * s, z + 0.1),
-                k.p(x - 1.2 * s, y - 0.25 * s, z),
-                k.p(x - 0.95 * s, y, z),
-                k.p(x - 1.2 * s, y + 0.25 * s, z),
-                k.p(x + 0.3 * s, y + 0.17 * s, z + 0.1),
-              ],
-              shade(tone, 0.12),
-            ),
-          );
-        }
-        embers(k, [x - 0.8, y, z - 0.3], 0.8, '#ffb347', born, 14);
+        const born = seg(t, -0.8, launch, easeOut) * (k.crit ? 1.25 : 1);
+        const x = lerp(from, main[0], clamp01((t - launch) / (boom - launch)) ** 2);
+        raven(k, x, y, 1.6, born * 2, color);
       }
-      blast(k, to, REACH.smallArea, boom, color, 18);
-      for (let j = 0; j < 9; j++) {
+      blast(k, main, r, boom, color, 24);
+      for (let j = 0; j < 22; j++) {
         const a = hash(j, 5) * 7;
-        const d = 0.8 + hash(j, 6) * 1.5;
-        const power = seg(t, boom + 0.1, boom + 0.3) * (1 - seg(t, 3, 4.2));
-        fire(k, to[0] + Math.cos(a) * d, y + Math.sin(a) * d, power * (0.5 + hash(j, 7) * 0.4), j);
+        const d = 0.9 + Math.sqrt(hash(j, 6)) * (r - 1);
+        const power = seg(t, boom + 0.1, boom + 0.3) * (1 - seg(t, 3.4, 4.8));
+        fire(
+          k,
+          main[0] + Math.cos(a) * d,
+          main[1] + Math.sin(a) * d,
+          power * (0.7 + hash(j, 7) * 0.6),
+          j,
+        );
       }
+      k.tell([-4.5, 0], pass(-5.5), end, 'flame', '{1}', 'каждому под крыльями', wing);
+      k.tell(main, boom + 0.05, end, 'hit', '{2}', 'главной цели от взрыва', burst);
+      k.tell(near, boom + 0.25, end, 'hit', '{1}', 'остальным во взрыве', burst);
     },
   };
 }
@@ -237,70 +225,180 @@ function fieryRetribution(): SpellScene {
 
 function markWhirl(): SpellScene {
   const color = '#ff8a3c';
-  const mage: Pt = [-3.5, 2.5];
-  const to: Pt = [2, -3];
+  const mage: Pt = [-6.5, 6.5];
+  const to: Pt = [3, -3];
+  const r = CELLS.mediumArea;
   const foes: Pt[] = [
-    [0.5, -3.5],
-    [2.5, -4.5],
-    [4.5, -2.5],
-    [2.5, -1.5],
+    [-0.5, -4.5],
+    [3.5, -7.5],
+    [6.5, -3.5],
+    [2.5, 0.5],
   ];
   const go = 0.2;
-  const land = (j: number) => 1.15 + j * 0.12;
+  const land = (j: number) => 1.3 + j * 0.12;
   const orbit = (j: number, t: number): P3 => {
     const a = (j / 4) * Math.PI * 2 + t * 3.6;
-    return [mage[0] + Math.cos(a) * 1.05, mage[1] + Math.sin(a) * 1.05, 0.8];
+    return [mage[0] + Math.cos(a) * 1.4, mage[1] + Math.sin(a) * 1.4, 1];
   };
   return {
     color,
-    board: 20,
-    focus: [-0.2, -0.5],
-    zoom: 0.92,
-    length: 4.8,
-    poster: 1.3,
+    board: 36,
+    focus: [-1, 0.6],
+    zoom: 0.6,
+    camera: [{ at: 0.4, focus: [2, -2.6], zoom: 0.72 }],
+    length: 5.4,
+    crit: true,
+    poster: 1.4,
     draw(k, t) {
-      prelude(k, mage, REACH.medium);
-      k.area(to, REACH.mediumArea, windowed(t, -0.3, 3, 0.4) * 0.8, seg(t, -0.3, 0.5));
+      k.introUntil = 0.2;
+      prelude(k, mage, CELLS.medium);
+      k.area(to, r, windowed(t, -0.6, 5, 0.4) * 0.8, seg(t, -0.6, 0.3));
       k.mage(mage);
-      const storm = windowed(t, 0.7, 2.2, 0.35);
-      k.lamp(...to, 0.5, color, storm * 1.6);
+      const storm = windowed(t, 0.8, 2.6, 0.4);
+      k.lamp(...to, 0.5, color, storm * 2.4);
+      // The board itself is stirred by the whirl.
+      k.lift = (x, y) => {
+        const d = Math.hypot(x - to[0], y - to[1]);
+        if (d > r + 0.45 || storm <= 0) return 0;
+        const a = Math.atan2(y - to[1], x - to[0]);
+        return Math.max(0, Math.sin(a * 2 + d * 0.7 - t * 6)) * 0.3 * storm;
+      };
       for (let arm = 0; arm < 4; arm++) {
-        const line = Array.from({ length: 22 }, (_, j): P3 => {
-          const a = (arm / 4) * Math.PI * 2 + t * 3.4 + (j / 21) * 2.6;
-          const d = 0.4 + (j / 21) * 3.4;
-          return [to[0] + Math.cos(a) * d, to[1] + Math.sin(a) * d, 0.12 + (1 - j / 21) * 0.5];
+        const line = Array.from({ length: 30 }, (_, j): P3 => {
+          const a = (arm / 4) * Math.PI * 2 + t * 3 + (j / 29) * 2.8;
+          const d = 0.6 + (j / 29) * (r - 0.6);
+          return [to[0] + Math.cos(a) * d, to[1] + Math.sin(a) * d, 0.35 + (1 - j / 29) * 1.4];
         });
-        beam(k, line, arm % 2 ? '#ffc14d' : color, 0.09, storm * 0.8, to[0] + to[1] - 3);
+        beam(k, line, arm % 2 ? '#ffc14d' : color, 0.2, storm * 0.85, to[0] + to[1] - 6);
       }
-      embers(k, [...to, 0.2], 3.6, '#ffb347', windowed(t, 0.7, 3.4, 0.6), 30);
+      embers(k, [...to, 0.2], r * 0.9, '#ffb347', windowed(t, 0.8, 4, 0.6), 60);
       foes.forEach((p, j) => {
         const at = land(j);
-        const path = arcPath(orbit(j, go), [...p, 0.4], 1.6, j % 2 ? 1.2 : -1.2);
+        const path = arcPath(orbit(j, go), [...p, 0.4], 3.4, j % 2 ? 2.4 : -2.4);
         k.foe(p, { hits: [at] });
-        if (t < go) rune(k, orbit(j, t), 0.3, t * 3, color, seg(t, -1.6, -1.2));
+        if (t < go) rune(k, orbit(j, t), 0.45, t * 3, color, seg(t, -1.6, -1.2));
         else if (t < at) {
           const q = path(seg(t, go, at, easeIn));
-          k.lamp(...q, color, 0.7);
-          glow(k, q, 1, color, 0.6);
-          rune(k, q, 0.32, t * 10, color, 1);
+          k.lamp(...q, color, 0.9);
+          glow(k, q, 1.6, color, 0.6);
+          rune(k, q, 0.55, t * 10, color, 1);
         } else {
           const pulse = 0.75 + Math.sin(t * 5 + j) * 0.25;
-          k.lamp(...p, 0.1, color, 0.35 * pulse);
-          rune(
-            k,
-            [...p, 0.03],
-            0.72 + decay(t, at, 0.25) * 0.6,
-            t,
-            color,
-            pulse * (1 - seg(t, 4.3, 4.7)),
-          );
+          k.lamp(...p, 0.1, color, 0.6 * pulse);
+          rune(k, [...p, 0.03], 1.1 + decay(t, at, 0.25), t, color, pulse * (1 - seg(t, 4.8, 5.2)));
         }
-        shock(k, p, 0.9, at, '#ffc977', 9);
-        k.hurt(p, at, '{1}');
-        k.status(p, 'Огонь −6', at + 1.7, 4.6);
+        shock(k, p, 1.5, at, '#ffc977', 10);
+        k.badges(p, [
+          { icon: 'hit', at, until: 5.1 },
+          { icon: 'flame', at: 2.6, until: 5.1, color: '#ffd24a' },
+        ]);
       });
+      k.tell(to, land(0), 5.1, 'hit', '{1}', 'урон огнём каждому в области');
+      k.tell(to, 2.6, 5.1, 'flame', '−6', 'к Сопротивлению огню, 1 атака', '#ffd24a');
     },
   };
+}
+
+/** Bird of fire seen from above at height `z`; `s` scales its wings, 1.5 cells each at 1. */
+function raven(k: Stage, x: number, y: number, z: number, s: number, color: string) {
+  if (s <= 0.02) return;
+  const flap = Math.sin(k.t * 10) * 0.32 + 0.12;
+  k.lamp(x, y, z, color, s * 0.9);
+  glow(k, [x - 0.3 * s, y, z], 1.7 * s, color, 0.35);
+  // Shadow on the board tells the height.
+  k.add(-400, () => {
+    k.ctx.globalAlpha = 0.45;
+    k.poly(
+      [
+        [0.9, 0],
+        [0.1, 1.5],
+        [-0.6, 0.7],
+        [-1.2, 0],
+        [-0.6, -0.7],
+        [0.1, -1.5],
+      ].map(([a, b]) => k.p(x + a * s, y + b * s)),
+      '#000000',
+    );
+  });
+  const put = (points: Pt[], side: number, lift = 0) =>
+    points.map(([a, b]) => k.p(x + a * s, y + b * s * side, z + (Math.abs(b) * flap + lift) * s));
+  const wing: Pt[] = [
+    [0.3, 0.08],
+    [0.42, 0.55],
+    [0.22, 1.08],
+    [-0.3, 1.55],
+    [-0.28, 1.22],
+    [-0.68, 1.24],
+    [-0.46, 0.92],
+    [-0.88, 0.86],
+    [-0.56, 0.56],
+    [-0.78, 0.4],
+    [-0.4, 0.08],
+  ];
+  const light: Pt[] = [
+    [0.24, 0.1],
+    [0.32, 0.55],
+    [0.12, 1.02],
+    [-0.16, 1.24],
+    [-0.12, 0.8],
+    [-0.2, 0.35],
+  ];
+  const at = x + y + 3;
+  k.add(at, () => {
+    // Tail fan first, then the far wing, the near wing and the body on top.
+    for (const b of [-0.24, 0, 0.24]) {
+      k.poly(
+        put(
+          [
+            [-0.35, b * 0.3],
+            [-1.15, b - 0.11],
+            [-1.35, b * 1.25],
+            [-1.15, b + 0.11],
+          ],
+          1,
+        ),
+        b ? '#d9481a' : '#f06a24',
+      );
+    }
+    for (const side of [-1, 1]) {
+      k.poly(put(wing, side), side < 0 ? '#f57a2c' : '#d9481a');
+      k.poly(put(light, side, 0.02), side < 0 ? '#ffd27a' : '#ffb04a');
+    }
+    k.poly(
+      put(
+        [
+          [0.62, 0],
+          [0.4, 0.17],
+          [-0.1, 0.2],
+          [-0.6, 0.08],
+          [-0.6, -0.08],
+          [-0.1, -0.2],
+          [0.4, -0.17],
+        ],
+        1,
+        0.05,
+      ),
+      '#6e1f0f',
+    );
+    k.poly(
+      put(
+        [
+          [0.98, 0],
+          [0.62, 0.08],
+          [0.62, -0.08],
+        ],
+        1,
+        0.06,
+      ),
+      '#ffe6a8',
+    );
+    const [ex, ey] = k.p(x + 0.5 * s, y + 0.05 * s, z + 0.1 * s);
+    k.ctx.fillStyle = '#ffe6a8';
+    k.ctx.beginPath();
+    k.ctx.arc(ex, ey, 0.045 * s, 0, 7);
+    k.ctx.fill();
+  });
+  embers(k, [x - 1.2 * s, y, z - 0.6], s * 0.8, '#ffb347', 1, 24);
 }
 
 export const fireScenes: Record<string, () => SpellScene> = {

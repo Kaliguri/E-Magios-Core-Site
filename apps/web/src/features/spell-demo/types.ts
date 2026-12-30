@@ -9,6 +9,10 @@ export interface SpellScene {
   focus: Pt;
   /** 1 fits about 10 cells of the diagonal, larger is closer. */
   zoom: number;
+  /** Camera moves after the opening shot: starts at `at`, settles in 0.9 s. */
+  camera?: { at: number; focus: Pt; zoom: number }[];
+  /** The scene has its own version for a critical success. */
+  crit?: boolean;
   /** Seconds before the cast; 1.7 unless the scene has its own opening. */
   lead?: number;
   /** Seconds after the cast. */

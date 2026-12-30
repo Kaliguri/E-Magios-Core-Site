@@ -3,6 +3,7 @@ import '@fontsource-variable/onest';
 import type { Spell } from '@/entities/compendium/types';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
 import { renderScene, sceneDuration, sceneLead } from './render';
+import type { LabelMode } from './stage';
 import type { SpellInfo, SpellScene } from './types';
 import styles from './SpellDemo.module.css';
 
@@ -10,12 +11,21 @@ const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Canvas player for a spell scene: loops while visible, can be paused and scrubbed. */
-export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInfo }) {
+export function SpellDemo({
+  scene,
+  spell,
+  labels = 'feed',
+}: {
+  scene: SpellScene;
+  spell: SpellInfo;
+  labels?: LabelMode;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [visible, setVisible] = useState(false);
+  const [crit, setCrit] = useState(false);
   const duration = sceneDuration(scene);
   const { name, actions, resources, description, damageType } = spell;
   const { resolve } = useCompendiumOverlay();
@@ -29,9 +39,13 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
     if (!canvas || !ctx) return;
     const time = timeRef.current;
     const info = { name, actions, resources, description, damageType };
-    renderScene(ctx, canvas.width, scene, info, time, borrowed ?? undefined);
+    renderScene(ctx, canvas.width, scene, info, time, {
+      borrowed: borrowed ?? undefined,
+      crit: crit && scene.crit,
+      labels,
+    });
     if (sliderRef.current) sliderRef.current.value = String(time);
-  }, [scene, name, actions, resources, description, damageType, borrowed]);
+  }, [scene, name, actions, resources, description, damageType, borrowed, crit, labels]);
 
   useEffect(() => {
     timeRef.current = prefersReducedMotion() ? sceneLead(scene) + scene.poster : 0;
@@ -45,7 +59,11 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
     return () => {
       alive = false;
     };
-  }, [scene, name, paint]);
+    // Starts over only for another scene, not when the look of the same one changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, name]);
+
+  useEffect(() => paint(), [paint]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,6 +113,24 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
         aria-label={`Демонстрация заклинания «${name}»`}
         onClick={() => setPlaying((p) => !p)}
       />
+      {scene.crit && (
+        <div className={styles.outcome} role="group" aria-label="Исход заклинания">
+          {[false, true].map((value) => (
+            <button
+              key={String(value)}
+              type="button"
+              aria-pressed={crit === value}
+              onClick={() => {
+                setCrit(value);
+                timeRef.current = 0;
+                setPlaying(true);
+              }}
+            >
+              {value ? 'Критический успех' : 'Успех'}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.controls}>
         <button
           type="button"

@@ -1,6 +1,6 @@
-import { REACH, mix, shade, type P3, type Pt, type Stage } from '../stage';
-import { arcPath, decay, beam, orb, shard, dart, embers, shock, debris, prelude } from '../fx';
-import { clamp01, lerp, easeIn, easeOut, seg, windowed, hash, phase } from '../timing';
+import { REACH, CELLS, TEAM, mix, type P3, type Pt } from '../stage';
+import { arcPath, beam, orb, shard, dart, embers, shock, prelude, tetherLight } from '../fx';
+import { clamp01, easeOut, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
 
 function waterCage(): SpellScene {
@@ -54,95 +54,79 @@ function waterCage(): SpellScene {
   };
 }
 
-/** Breaking wave: an extruded profile that moves along the x axis. */
-function surge(
-  k: Stage,
-  x: number,
-  y0: number,
-  y1: number,
-  rise: number,
-  color: string,
-  alpha: number,
-) {
-  if (rise <= 0 || alpha <= 0) return;
-  const profile: Pt[] = [
-    [-1.5, 0],
-    [-1, 0.3],
-    [-0.6, 0.8],
-    [-0.2, 1.25],
-    [0.15, 1.35],
-    [0.4, 1.15],
-    [0.42, 0.9],
-    [0.2, 0.75],
-    [0.05, 0.4],
-    [0.1, 0],
-  ];
-  const wave = (j: number, y: number) =>
-    k.p(x + profile[j][0], y, profile[j][1] * rise * (1 + Math.sin(k.t * 6 + y * 2) * 0.05));
-  k.lamp(x, (y0 + y1) / 2, 0.8, color, 0.7 * alpha);
-  k.add(x + (y0 + y1) / 2 + 0.2, () => {
-    k.ctx.globalAlpha = alpha * 0.9;
-    for (let j = 0; j < profile.length - 1; j++) {
-      const tone = j >= 5 ? shade(color, -0.35) : mix(shade(color, -0.2), '#cfe6ff', j / 6);
-      k.poly([wave(j, y0), wave(j, y1), wave(j + 1, y1), wave(j + 1, y0)], tone);
-    }
-    k.poly(
-      profile.map((_, j) => wave(j, y1)),
-      shade(color, -0.12),
-    );
-  });
-  beam(
-    k,
-    [0, 1, 2, 3, 4].map((j): P3 => [x + 0.3, lerp(y0, y1, j / 4), 1.25 * rise]),
-    '#e8f4ff',
-    0.12,
-    alpha,
-    x + (y0 + y1) / 2 + 0.3,
-  );
-  for (let j = 0; j < 14; j++) {
-    const u = phase(k.t * 1.5 + hash(j, 71));
-    orb(
-      k,
-      [x + 0.35 + u * 0.4, lerp(y0, y1, hash(j, 72)), (1.3 - u * u) * rise],
-      0.05 * (1 - u),
-      '#cfe6ff',
-      alpha,
-    );
-  }
-}
-
 function wave(): SpellScene {
   const color = '#4f9bff';
   const y = 0.5;
-  const second = 2.1;
-  const slam = second + 0.42;
+  const second = 1.7;
+  const third = 3.7;
+  const slam = third + 0.5;
+  const start = -6.5;
   return {
     color,
-    board: 14,
-    focus: [-1, 0.6],
-    zoom: 1.12,
-    length: 4.8,
-    poster: 0.8,
-    shakes: [{ at: slam, power: 0.12 }],
+    board: 26,
+    focus: [-2.9, -0.2],
+    zoom: 0.88,
+    length: 6.4,
+    crit: true,
+    poster: 2.6,
+    shakes: [{ at: slam, power: 0.16 }],
     draw(k, t) {
-      prelude(k, [-5.5, y], REACH.near);
-      const rise = seg(t, -0.6, 0.1, easeOut);
-      const move = seg(t, 0.15, 1.2) * REACH.small;
-      const push = Math.sin(Math.PI * clamp01((t - second) / 0.85));
-      const alive = 1 - seg(t, 4, 4.6);
-      k.strip(-3, 0, 3, 1, windowed(t, -0.1, 1.5, 0.3), seg(t, -0.1, 0.4));
-      k.mage([-5.5, y]);
-      for (let row = -2; row <= 2; row++) {
-        const jolt = row === 0 ? decay(t, slam, 0.3) * 0.08 : 0;
-        k.box(2.5 + jolt, y + row, 0, 0.94, 1.5, '#7b746c');
-      }
-      const x = -4 + move + push * 0.85;
-      k.foe([-2.9 + move + push * 0.85, y], { hits: [slam], z: 0.12 * windowed(t, 0.2, 1.3, 0.2) });
-      surge(k, x, y - 1.4, y + 1.4, rise, color, alive);
-      shock(k, [1.9, y], 1.2, slam, '#a8d2ff', 18);
-      debris(k, [2, y, 0.7], slam, '#7b746c', 10, 1.2);
-      k.hurt([-2.9 + move, y], slam, '{1}');
-      k.status([-5.5, y], 'Концентрация', 0.4, 4.4);
+      k.introUntil = 0.6;
+      k.steps([
+        { at: -9, label: 'Ход 1: каст', actions: 1 },
+        { at: second, label: 'Ход 2: Концентрация', actions: 1 },
+        { at: third, label: 'Ход 3: Концентрация', actions: 1 },
+      ]);
+      const mage: Pt = [-8.5, y];
+      prelude(k, mage, CELLS.near);
+      const rise = seg(t, 0, 0.7, easeOut) * (1 - seg(t, 5.6, 6.1));
+      const move = seg(t, second + 0.1, second + 1.5) * CELLS.small;
+      const push = Math.sin(Math.PI * clamp01((t - third - 0.15) / 0.75));
+      const x = start + move + push;
+      const wall = 2;
+      // The wave is made of the board: five rows of tiles rise and roll on.
+      k.column = (cx, cy) => {
+        if (cx > wall && cx < wall + 1 && Math.abs(cy - y) < 4) return { h: 1.6, color: '#8a8177' };
+        if (Math.abs(cy - y) > 2.6) return null;
+        const d = cx - x;
+        const h = Math.exp(-((d / (d > 0 ? 0.55 : 1.15)) ** 2)) * 1.35 * rise;
+        const edge = 1 - Math.abs(cy - y) * 0.09;
+        return h > 0.04 ? { h: h * edge, color: d > -0.6 ? '#8cc4ff' : color, alpha: 0.95 } : null;
+      };
+      k.lamp(x, y, 1, color, rise * 1.4);
+      const crest = Array.from({ length: 11 }, (_, j): P3 => {
+        const cy = y - 2.5 + (j / 10) * 5;
+        return [
+          x + 0.2,
+          cy,
+          1.38 * rise * (1 - Math.abs(cy - y) * 0.09) + Math.sin(t * 7 + j) * 0.04,
+        ];
+      });
+      beam(k, crest, '#e8f4ff', 0.12, rise, x + y + 0.7);
+      embers(k, [x + 0.4, y, 0.7], 1.8, '#e8f4ff', rise, 16);
+      k.strip(
+        -6,
+        -2,
+        6,
+        5,
+        windowed(t, second - 0.3, second + 1.7, 0.25),
+        seg(t, second - 0.3, second + 0.1),
+      );
+      k.mage(mage);
+      tetherLight(k, mage, [x, y], color, windowed(t, second, 5.6, 0.3));
+      k.foe([start + 1 + move + push * 0.9, y], {
+        hits: [slam],
+        z: 0.15 * windowed(t, second + 0.1, second + 1.5, 0.2),
+      });
+      shock(k, [1.7, y], 2, slam, '#a8d2ff', 22);
+      const foe: Pt = [start + 1 + move, y];
+      k.badges(foe, [
+        { icon: 'wave', at: second + 0.4, until: third },
+        { icon: 'hit', at: slam, until: 5.9 },
+      ]);
+      k.tell([start, y], 0.5, second, 'wave', 'Волна поднята', 'стоит, пока её держат');
+      k.tell(foe, second + 0.2, third, 'wave', 'Сдвиг', 'на Малую Дистанцию вместе с Волной');
+      k.tell(foe, slam, 6, 'hit', '{1}', 'дробящий урон от удара о стену');
     },
   };
 }
@@ -213,56 +197,61 @@ function waterNeedles(): SpellScene {
 
 function healingWater(): SpellScene {
   const color = '#5fd0ff';
-  const mage: Pt = [-1.5, 0.5];
-  const pal: Pt = [0.5, -1.5];
-  const heals = [0.95, 1.4, 1.85];
-  const flow = arcPath([-1.15, 0.15, 0.6], [...pal, 0.55], 0.9);
+  const mage: Pt = [-2.5, 1.5];
+  const pal: Pt = [1.5, -2.5];
+  const sends = [0.2, 1.1, 2];
+  const flight = 0.75;
+  const flow = arcPath([...mage, 1.15], [...pal, 0.7], 1.4);
   return {
     color,
-    board: 12,
-    focus: [-0.4, -0.3],
-    zoom: 1.45,
-    length: 4.2,
+    board: 16,
+    focus: [-0.4, -0.4],
+    zoom: 1.12,
+    length: 4.8,
+    crit: true,
     poster: 1.5,
     draw(k, t) {
-      prelude(k, mage, REACH.small);
-      const done = heals.filter((at) => t >= at).length;
-      const alive = windowed(t, 0.1, 2.3, 0.25);
-      const head = seg(t, 0.1, 0.85, easeOut);
-      const tail = seg(t, 1.9, 2.3, easeIn);
+      k.introUntil = -0.2;
+      prelude(k, mage, CELLS.small);
+      const spent = sends.filter((at) => t >= at).length;
+      const came = sends.filter((at) => t >= at + flight).length;
+      const each = k.crit ? 2 : 1;
+      const wet = windowed(t, 0.9, 4, 0.5);
       k.mage(mage);
-      k.pal(pal, { hp: 0.25 + done * 0.25, tint: [color, windowed(t, 0.9, 3, 0.5) * 0.3] });
-      k.lamp(...pal, 0.5, color, windowed(t, 0.8, 3.4, 0.5) * 0.9);
-      const line = Array.from({ length: 24 }, (_, j): P3 => {
-        const u = lerp(tail, head, j / 23);
-        const q = flow(u);
-        return [q[0], q[1], q[2] + Math.sin(u * 12 - t * 10) * 0.06];
+      k.pal(pal, { tint: [color, wet * 0.3] });
+      k.lamp(...pal, 0.5, color, wet);
+      // One unit of Will leaves the caster, turns into water and arrives as health.
+      const shown = windowed(t, -0.2, 4.6, 0.3);
+      k.units(mage, 6, 6 - spent, 'will', shown);
+      k.units(pal, 7, 1 + came * each, 'health', shown);
+      sends.forEach((at) => {
+        const u = clamp01((t - at) / flight);
+        if (u > 0 && u < 1) {
+          const tail = Array.from({ length: 14 }, (_, j) => flow(Math.max(0, u - (13 - j) * 0.03)));
+          beam(k, tail, color, 0.24, 0.9);
+          const tone = mix(TEAM.will, '#ef6b78', seg(u, 0.55, 1));
+          orb(k, flow(u), 0.2, tone);
+          k.lamp(...flow(u), color, 0.7);
+        }
+        shock(k, pal, 1.2, at + flight, color, 8);
       });
-      beam(k, line, color, 0.2, alive);
-      for (let j = 0; j < 12; j++) {
-        const u = phase(hash(j, 51) + t);
-        if (u < tail || u > head) continue;
-        const q = flow(u);
-        orb(k, [q[0], q[1], q[2] + (hash(j, 52) - 0.5) * 0.5], 0.05, color, alive);
-      }
       for (let j = 0; j < 3; j++) {
         const a = t * 3 + (j / 3) * Math.PI * 2;
-        const ring = Array.from({ length: 10 }, (_, q): P3 => {
-          const b = a + (q / 9) * 1.7;
-          return [pal[0] + Math.cos(b) * 0.62, pal[1] + Math.sin(b) * 0.62, 0.15 + j * 0.25];
+        const ring = Array.from({ length: 12 }, (_, q): P3 => {
+          const b = a + (q / 11) * 1.9;
+          return [pal[0] + Math.cos(b) * 0.72, pal[1] + Math.sin(b) * 0.72, 0.12 + j * 0.27];
         });
-        beam(k, ring, color, 0.06, windowed(t, 0.9, 3, 0.4));
+        beam(k, ring, color, 0.07, wet);
       }
-      embers(k, [...pal, 0.1], 0.6, '#d9f5ff', windowed(t, 0.9, 3.8, 0.5), 10);
-      heals.forEach((at, j) => {
-        shock(k, pal, 0.9, at, color, 5);
-        k.hurt(pal, at, `+${j + 1}`, {
-          kind: 'здоровье',
-          color: '#7fcf78',
-          life: j < 2 ? 0.45 : 1.8,
-        });
-      });
-      k.status(mage, 'Воля 3', -0.8, 3.9, '#6aa9ee');
+      k.tell(
+        pal,
+        sends[0],
+        4.6,
+        'heart',
+        `1 Воля → +${each}`,
+        'здоровье за каждую потраченную',
+        '#ef6b78',
+      );
     },
   };
 }

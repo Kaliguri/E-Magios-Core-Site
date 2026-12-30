@@ -1,6 +1,6 @@
-import { extractDice } from './dice';
-import { Stage } from './stage';
-import { clamp01, hash } from './timing';
+import { critDoubles, doubleDice, extractDice } from './dice';
+import { Stage, type LabelMode, type Pt } from './stage';
+import { clamp01, hash, lerp, seg } from './timing';
 import type { SpellInfo, SpellScene } from './types';
 
 export const sceneLead = (scene: SpellScene) => scene.lead ?? 1.7;
@@ -26,6 +26,23 @@ export function damageWords(type?: string | string[]): string {
   return (first && DAMAGE_WORDS[first]) || 'урон';
 }
 
+function cameraAt(scene: SpellScene, t: number): { focus: Pt; zoom: number } {
+  let { focus, zoom } = scene;
+  for (const key of scene.camera ?? []) {
+    const u = seg(t, key.at, key.at + 0.9);
+    focus = [lerp(focus[0], key.focus[0], u), lerp(focus[1], key.focus[1], u)];
+    zoom = lerp(zoom, key.zoom, u);
+  }
+  return { focus, zoom };
+}
+
+export interface RenderOptions {
+  /** Spell whose dice the scene borrows. */
+  borrowed?: SpellInfo;
+  crit?: boolean;
+  labels?: LabelMode;
+}
+
 /**
  * Renders one frame of a spell scene. Pure in `time`: the same time always gives
  * the same picture, which is what makes scrubbing (and later video export) possible.
@@ -36,19 +53,25 @@ export function renderScene(
   scene: SpellScene,
   spell: SpellInfo,
   time: number,
-  borrowed?: SpellInfo,
+  { borrowed, crit = false, labels = 'feed' }: RenderOptions = {},
 ) {
   const t = time - sceneLead(scene);
+  const own = extractDice(spell.description);
   ctx.save();
   const stage = new Stage(ctx, {
     width,
     time: t,
     board: scene.board,
-    focus: scene.focus,
-    zoom: scene.zoom,
+    ...cameraAt(scene, t),
+    maxZoom: Math.max(scene.zoom, ...(scene.camera ?? []).map((key) => key.zoom)),
+    crit,
+    labels,
     color: scene.color,
     damage: scene.damage ?? damageWords(spell.damageType),
-    dice: { own: extractDice(spell.description), borrowed: extractDice(borrowed?.description) },
+    dice: {
+      own: crit && critDoubles(spell.description) ? own.map(doubleDice) : own,
+      borrowed: extractDice(borrowed?.description),
+    },
   });
   for (const { at, power } of scene.shakes ?? []) {
     if (t < at || t > at + 0.4) continue;
@@ -59,6 +82,7 @@ export function renderScene(
   scene.draw(stage, t);
   stage.flush();
   stage.title(spell.name, spell.actions ?? 0, willCost(spell.resources), Boolean(scene.reaction));
+  stage.hud();
 
   // Loop seam: dip to the background instead of a hard cut.
   const edge = Math.min(time, sceneDuration(scene) - time);

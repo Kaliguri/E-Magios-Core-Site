@@ -220,7 +220,7 @@ export function fire(k: Stage, x: number, y: number, power: number, seed: number
     layers.forEach((color, j) => {
       const s = 1 - j * 0.3;
       const h = tall * (1 - j * 0.27);
-      const w = 0.27 * s * Math.sqrt(power);
+      const w = 0.29 * s * power ** 0.85;
       const edge = (side: number): Pt[] =>
         Array.from({ length: 9 }, (_, q): Pt => {
           const v = q / 8;
@@ -666,4 +666,41 @@ export function prelude(k: Stage, at: Pt, reach = 0, lead = 1.7, z = 0) {
     });
   beam(k, ring(1), k.color, 0.05, alpha * 0.25, at[0] + at[1] - 0.8, false);
   if (u > 0.02) beam(k, ring(u), k.color, 0.09, alpha, at[0] + at[1] - 0.7);
+}
+
+export const STONE = '#9b8262';
+
+/** Block broken into eight equal pieces that fly apart and lie down on the board. */
+export function shatter(k: Stage, [x, y]: Pt, at: number, tall: number) {
+  const age = k.t - at;
+  if (age < 0 || age > 2) return;
+  const fall = Math.min(age, 0.7);
+  for (let j = 0; j < 8; j++) {
+    const sx = j & 1 ? 1 : -1;
+    const sy = j & 2 ? 1 : -1;
+    const upper = j & 4 ? 1 : 0;
+    const v = 1 + hash(j, 61) * 1.4;
+    const z = Math.max(0, upper * tall * 0.5 + (1.4 + upper * 1.2) * fall - 5 * fall * fall);
+    k.box(x + sx * (0.24 + v * fall), y + sy * (0.24 + v * 0.8 * fall), z, 0.44, 0.44, STONE, {
+      alpha: clamp01((2 - age) / 0.5),
+    });
+  }
+  puffs(k, [x, y], 1.3, '#b89a70', clamp01(1 - age / 1.2), 14, 6, 0.6);
+}
+
+/** Dotted thread of concentration between the caster and a maintained spell. */
+export function tetherLight(k: Stage, a: Pt, b: Pt, color: string, alpha: number) {
+  if (alpha <= 0) return;
+  const path = arcPath([...a, 0.9], [...b, 0.8], 0.8);
+  for (let j = 0; j < 14; j++) {
+    const u = phase(j / 14 + k.t * 0.25);
+    const at = path(u);
+    k.add(at[0] + at[1] + 0.9, () => {
+      k.ctx.globalAlpha = alpha * Math.sin(Math.PI * u);
+      k.ctx.fillStyle = color;
+      k.ctx.beginPath();
+      k.ctx.arc(...k.p(...at), 0.06, 0, 7);
+      k.ctx.fill();
+    });
+  }
 }

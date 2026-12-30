@@ -54,3 +54,40 @@
   accent-color: var(--spell);
   cursor: pointer;
 }
+
+.outcome {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem 0;
+}
+
+.outcome button {
+  padding: 0.35rem 0.8rem;
+  color: #a8a29e;
+  font-size: 0.9rem;
+  background: none;
+  border: 1px solid #35302b;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.outcome button:hover {
+  color: #f5f4f2;
+}
+
+.outcome button[aria-pressed='true'] {
+  color: #171310;
+  font-weight: 600;
+  background: var(--spell);
+  border-color: var(--spell);
+}
+
+.outcome button:last-child[aria-pressed='true'] {
+  background: #f2c14e;
+  border-color: #f2c14e;
+}
+
+.outcome button:focus-visible {
+  outline: 2px solid var(--spell);
+  outline-offset: 2px;
+}

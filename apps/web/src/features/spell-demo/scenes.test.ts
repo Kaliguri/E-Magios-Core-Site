@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Spell } from '@/entities/compendium/types';
-import { extractDice, fillDice } from './dice';
+import { critDoubles, doubleDice, extractDice, fillDice } from './dice';
 import { renderScene, sceneDuration, willCost } from './render';
 import { SCENES } from './scenes';
 
@@ -47,7 +47,11 @@ describe('spell scenes', () => {
     const { ctx, problems } = stubContext();
     const duration = sceneDuration(scene);
     for (let time = 0; time <= duration; time += 0.1) {
-      renderScene(ctx, 1600, scene, spell!, time, byId(scene.borrows));
+      const borrowed = byId(scene.borrows);
+      renderScene(ctx, 1600, scene, spell!, time, { borrowed });
+      if (scene.crit) {
+        renderScene(ctx, 1600, scene, spell!, time, { borrowed, crit: true, labels: 'group' });
+      }
     }
     expect([...problems]).toEqual([]);
     expect(duration).toBeGreaterThanOrEqual(3);
@@ -60,6 +64,13 @@ describe('spell scenes', () => {
     const text = 'Наносит 5d6 урона и 1d4+1 потом.\n\nКритический Успех: 9d9.';
     const dice = { own: extractDice(text), borrowed: ['1d6+1'] };
     expect(fillDice('{1} + {2} / {b1}', dice)).toBe('5d6 + 1d4+1 / 1d6+1');
+  });
+
+  it('doubles dice and the bonus on a critical success', () => {
+    expect(doubleDice('4d6')).toBe('8d6');
+    expect(doubleDice('2d6+2')).toBe('4d6+4');
+    expect(critDoubles(byId('огненный-шар')?.description)).toBe(true);
+    expect(critDoubles(byId('щит-арканы')?.description)).toBe(false);
   });
 
   it('parses the Will cost', () => {
