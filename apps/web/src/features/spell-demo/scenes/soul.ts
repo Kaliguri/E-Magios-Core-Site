@@ -1,57 +1,87 @@
-import { REACH, TEAM, type P3, type Pt } from '../stage';
-import { arcPath, beam, glow, orb, heart, prelude } from '../fx';
-import { clamp01, seg, windowed, phase } from '../timing';
+import { arcPath, beam, debris, glow, halo, heart, orb, prelude, shock } from '../fx';
+import { CELLS, mix, type P3, type Pt } from '../stage';
+import { clamp01, easeOut, lerp, phase, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
 function bloodReading(): SpellScene {
   const color = '#ff5470';
-  const mage: Pt = [-0.5, 0.5];
-  const other: Pt = [0.5, -0.5];
-  const top: P3 = [-0.9, -0.9, 2.1];
-  const facts: [string, Pt][] = [
-    ['Вид', [-2.4, 0.6]],
-    ['Возраст', [0.6, -2.4]],
-    ['Пол', [-1.6, 1.4]],
-    ['Сила', [1.4, -1.6]],
+  const mage: Pt = [-1.9, 1.5];
+  const stain: Pt = [-0.5, 0.5];
+  const vision: Pt = [1.4, -1.4];
+  const show = 1;
+  const end = 5.6;
+  // Pool of blood on the floor: a few flat tiles.
+  const drops: [number, number, number][] = [
+    [0, 0, 0.62],
+    [0.42, 0.12, 0.34],
+    [-0.3, 0.34, 0.3],
+    [0.2, -0.45, 0.22],
+    [0.75, 0.35, 0.16],
   ];
   return {
     color,
-    board: 8,
-    focus: [-0.8, -0.8],
-    zoom: 1.4,
-    length: 5.2,
-    poster: 3.4,
+    board: 12,
+    focus: [-0.6, -1.3],
+    zoom: 1.45,
+    length: end + 0.2,
+    single: true,
+    poster: 3,
     draw(k, t) {
-      prelude(k, mage, REACH.near);
-      const open = windowed(t, 0.8, 4.9, 0.4);
+      k.introUntil = 0;
+      prelude(k, mage, CELLS.near);
+      k.mage(mage);
+      drops.forEach(([dx, dy, s]) => {
+        const p = (a: number, b: number) => k.p(stain[0] + dx + a * s, stain[1] + dy + b * s, 0.02);
+        k.add(-410, () =>
+          k.poly([p(-0.5, -0.5), p(0.5, -0.5), p(0.5, 0.5), p(-0.5, 0.5)], '#9c1f36'),
+        );
+      });
+      const open = windowed(t, show, end + 1, 0.5);
       const u = phase(t * 1.1);
       const beat = Math.exp(-(((u - 0.1) * 14) ** 2)) + 0.6 * Math.exp(-(((u - 0.32) * 14) ** 2));
-      k.mage(mage);
-      k.cube(other, TEAM.pal, 'Хозяин крови');
-      const path = arcPath([...other, 0.8], top, 0.3);
-      for (let j = 0; j < 7; j++) {
-        const v = clamp01(seg(t, 0, 0.9) * 1.6 - j * 0.1);
-        orb(k, path(v), (0.13 - j * 0.012) * (1 - open), color, v > 0 ? 1 : 0);
+      const core: P3 = [...vision, 0.95];
+      const path = arcPath([...stain, 0.1], core, 1.1);
+      for (let j = 0; j < 9; j++) {
+        const v = clamp01(seg(t, 0, show) * 1.7 - j * 0.08);
+        orb(k, path(v), 0.17 - j * 0.013, color, v > 0 && v < 1 ? 1 : 0);
       }
-      k.lamp(...top, color, open * (0.9 + beat * 0.8));
-      glow(k, top, 1.6 + beat * 0.5, color, open * (0.4 + beat * 0.35));
-      heart(k, top, 0.4 + beat * 0.08, color, open);
-      // Heartbeat travels outwards along a ring on the board.
+      // The owner is not here: his image grows out of the drop, with a living heart inside.
+      const size = lerp(0.4, 1.5, seg(t, show, show + 0.7, easeOut)) + beat * 0.05;
+      k.glass(...vision, 0.05, size, size * 1.05, color, open);
+      heart(k, core, 0.5 + beat * 0.12, color, open);
+      glow(k, core, 1.9 + beat * 0.6, color, open * (0.45 + beat * 0.35));
+      k.lamp(...core, color, open * (0.8 + beat * 0.8));
       for (const s of [0, 0.5]) {
         const v = phase(t * 1.1 + s);
-        const ring = Array.from({ length: 33 }, (_, j): P3 => {
-          const a = (j / 32) * Math.PI * 2;
-          return [Math.cos(a) * (0.9 + v * 2), Math.sin(a) * (0.9 + v * 2), 0.04];
-        });
-        beam(k, ring, color, 0.05, open * (1 - v) * 0.7, -300, false);
+        halo(k, vision, 0.04, 1 + v * 2.2, color, open * (1 - v) * 0.7, 0.06);
       }
-      facts.forEach(([text, at], j) => {
-        k.hurt(at, 1.4 + j * 0.4, text, {
-          kind: '',
-          life: 4.9 - 1.4 - j * 0.4,
-          z: j < 2 ? 2.3 : 1.35,
-        });
-      });
+      // Veins of light run between the caster, the blood and the image.
+      const pulse = 0.5 + beat * 0.5;
+      beam(
+        k,
+        [
+          [...mage, 0.35],
+          [...stain, 0.05],
+        ],
+        mix(color, '#ffffff', 0.3),
+        0.07,
+        open * pulse,
+        undefined,
+        false,
+      );
+      shock(k, vision, 1.6, show + 0.2, color, 12);
+      debris(k, [...stain, 0.05], 0.05, color, 8, 0.8);
+      k.tell(vision, show + 0.3, end, 'heart', 'Вид, пол, возраст', 'возраст лишь примерный');
+      k.tell(vision, show + 1.1, end, 'bolt', 'Общая сила', 'магическая или физическая');
+      k.tell(
+        vision,
+        show + 1.9,
+        end,
+        'eye',
+        'Намёк Мастера',
+        'проклятие, мутация, искажённый род',
+        '#8d96a3',
+      );
     },
   };
 }
