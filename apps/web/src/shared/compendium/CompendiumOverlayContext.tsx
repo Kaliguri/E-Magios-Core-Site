@@ -120,6 +120,12 @@ export function CompendiumOverlayProvider({ children }: { children: ReactNode })
     [ensureLoaded, openModal],
   );
 
+  // A modal restored after a page reload still needs its collection.
+  const restoredType = modal.isOpen ? modal.current?.entityType : undefined;
+  useEffect(() => {
+    if (restoredType) ensureLoaded(restoredType);
+  }, [restoredType, ensureLoaded]);
+
   // Close the overlay when the user navigates to a different page — a modal
   // lingering across route changes is disorienting. Detail deep-links re-open
   // it from the target page's own effect.

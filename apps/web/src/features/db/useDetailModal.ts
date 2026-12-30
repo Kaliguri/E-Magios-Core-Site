@@ -14,88 +14,71 @@ interface UseDetailModalResult {
   goForward: () => void;
 }
 
+interface ModalState {
+  history: EntityRef[];
+  index: number;
+  isOpen: boolean;
+}
+
+const EMPTY: ModalState = { history: [], index: -1, isOpen: false };
+
+function readSaved(): ModalState {
+  try {
+    const raw = sessionStorage.getItem(DB_MODAL_HISTORY_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<ModalState>) : null;
+    if (!parsed || !Array.isArray(parsed.history) || !parsed.history.length) return EMPTY;
+    const last = parsed.history.length - 1;
+    const index = typeof parsed.index === 'number' ? parsed.index : last;
+    return {
+      history: parsed.history,
+      index: Math.max(0, Math.min(last, index)),
+      isOpen: Boolean(parsed.isOpen),
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+
 export function useDetailModal(): UseDetailModalResult {
-  const [history, setHistory] = useState<EntityRef[]>(() => {
-    try {
-      const raw = sessionStorage.getItem(DB_MODAL_HISTORY_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw) as { history?: EntityRef[] };
-      return Array.isArray(parsed.history) ? parsed.history : [];
-    } catch {
-      return [];
-    }
-  });
-  const [index, setIndex] = useState(() => {
-    try {
-      const raw = sessionStorage.getItem(DB_MODAL_HISTORY_KEY);
-      if (!raw) return -1;
-      const parsed = JSON.parse(raw) as { index?: number };
-      return typeof parsed.index === 'number' ? parsed.index : -1;
-    } catch {
-      return -1;
-    }
-  });
-  const [isOpen, setIsOpen] = useState(() => {
-    try {
-      const raw = sessionStorage.getItem(DB_MODAL_HISTORY_KEY);
-      if (!raw) return false;
-      const parsed = JSON.parse(raw) as { isOpen?: boolean };
-      return Boolean(parsed.isOpen);
-    } catch {
-      return false;
-    }
-  });
+  // History and index live in one state: updated separately they could drift
+  // apart when the same entity was opened twice in one tick.
+  const [state, setState] = useState<ModalState>(readSaved);
+  const { history, index, isOpen } = state;
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(DB_MODAL_HISTORY_KEY, JSON.stringify({ history, index, isOpen }));
+      sessionStorage.setItem(DB_MODAL_HISTORY_KEY, JSON.stringify(state));
     } catch {
       // Session persistence is a convenience; modal state can stay in memory.
     }
-  }, [history, index, isOpen]);
+  }, [state]);
 
-  const open = useCallback(
-    (ref: EntityRef) => {
-      setHistory((prev) => {
-        const next = prev.slice(0, index + 1);
-        const latest = next[next.length - 1];
-        if (latest?.entityType === ref.entityType && latest.id === ref.id) {
-          return next;
-        }
-        return [...next, ref];
-      });
-      setIndex((prev) => {
-        const latest = history[Math.max(0, prev)];
-        if (latest?.entityType === ref.entityType && latest.id === ref.id) {
-          return prev;
-        }
-        return prev + 1;
-      });
-      setIsOpen(true);
-    },
-    [history, index],
-  );
-
-  const close = useCallback(() => {
-    setIsOpen(false);
-  }, []);
-
-  const goBack = useCallback(() => {
-    setIndex((prev) => Math.max(0, prev - 1));
-  }, []);
-
-  const goForward = useCallback(() => {
-    setHistory((prev) => {
-      setIndex((i) => Math.min(prev.length - 1, i + 1));
-      return prev;
+  const open = useCallback((ref: EntityRef) => {
+    setState((prev) => {
+      const latest = prev.history[prev.index];
+      if (latest?.entityType === ref.entityType && latest.id === ref.id) {
+        return { ...prev, isOpen: true };
+      }
+      const next = [...prev.history.slice(0, prev.index + 1), ref];
+      return { history: next, index: next.length - 1, isOpen: true };
     });
   }, []);
 
-  const current = index >= 0 && index < history.length ? history[index] : null;
+  const close = useCallback(() => {
+    setState((prev) => ({ ...prev, isOpen: false }));
+  }, []);
+
+  const goBack = useCallback(() => {
+    setState((prev) => ({ ...prev, index: Math.max(0, prev.index - 1) }));
+  }, []);
+
+  const goForward = useCallback(() => {
+    setState((prev) => ({ ...prev, index: Math.min(prev.history.length - 1, prev.index + 1) }));
+  }, []);
 
   return {
     isOpen,
-    current,
+    current: history[index] ?? null,
     canGoBack: index > 0,
     canGoForward: index < history.length - 1,
     open,

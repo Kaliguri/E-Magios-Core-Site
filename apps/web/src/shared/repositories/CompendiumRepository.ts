@@ -1,5 +1,6 @@
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/shared/firebase/client';
+import { LOCAL_MODE } from '@/shared/config/localMode';
 import type {
   Spell,
   School,
@@ -37,6 +38,13 @@ async function fetchPublished<T>(
   collectionName: string,
   mapper: (raw: Record<string, unknown>) => T,
 ): Promise<T[]> {
+  if (LOCAL_MODE) {
+    const res = await fetch(`${import.meta.env.BASE_URL}data/${collectionName}.json`, {
+      cache: 'no-cache',
+    });
+    if (!res.ok) throw new Error(`Не удалось загрузить ${collectionName} (${res.status})`);
+    return ((await res.json()) as Record<string, unknown>[]).map(mapper);
+  }
   const col = collection(db, collectionName);
   const q = query(col, where('status', '==', 'published'));
   const snap = await getDocs(q);

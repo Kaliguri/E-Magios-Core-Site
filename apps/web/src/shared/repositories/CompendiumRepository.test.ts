@@ -6,6 +6,8 @@ const mockWhere = vi.fn();
 const mockQuery = vi.fn();
 const mockGetDocs = vi.fn();
 
+vi.mock('@/shared/config/localMode', () => ({ LOCAL_MODE: false }));
+
 vi.mock('firebase/firestore', () => ({
   collection: (...args: unknown[]) => mockCollection(...args),
   where: (...args: unknown[]) => mockWhere(...args),

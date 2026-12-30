@@ -1,5 +1,6 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/shared/firebase/client';
+import { LOCAL_MODE } from '@/shared/config/localMode';
 import type { NewsItem, ContentManifest } from '@/entities/content/types';
 import { newsItemFromJson, manifestFromDto } from '@/entities/content/mappers';
 
@@ -17,6 +18,7 @@ export const ContentRepository = {
   },
 
   async getManifest(environment = 'production'): Promise<ContentManifest | null> {
+    if (LOCAL_MODE) return null;
     try {
       const ref = doc(db, 'contentManifest', environment);
       const snap = await getDoc(ref);

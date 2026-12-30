@@ -1,5 +1,6 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '@/shared/firebase/client';
+import { LOCAL_MODE } from '@/shared/config/localMode';
 
 export type TelemetryLevel = 'info' | 'warn' | 'error';
 
@@ -12,6 +13,7 @@ export interface TelemetryEvent {
 }
 
 export async function logTelemetry(event: TelemetryEvent): Promise<void> {
+  if (LOCAL_MODE) return;
   try {
     const user = auth.currentUser;
     await addDoc(collection(db, 'client_telemetry'), {
