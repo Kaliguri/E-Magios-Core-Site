@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Стенд: стиль видео</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0c0a09;
+        --surface: #1c1917;
+        --line: #35302b;
+        --ink: #f5f4f2;
+        --muted: #a8a29e;
+        --accent: #10b981;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 24px 80px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 Onest,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1560px;
+        margin: auto;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 30px;
+      }
+      h2 {
+        margin: 56px 0 8px;
+        font-size: 23px;
+      }
+      h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+      p {
+        max-width: 75ch;
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      a {
+        color: var(--accent);
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        margin: 20px 0;
+        padding: 12px 0;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      .group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .group > span {
+        margin-right: 4px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      button {
+        padding: 7px 14px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      button[aria-pressed='true'] {
+        color: #04150f;
+        font-weight: 600;
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      input[type='range'] {
+        flex: 1;
+        min-width: 160px;
+        accent-color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+        gap: 28px;
+      }
+      .grid.one {
+        grid-template-columns: 1fr;
+      }
+      .plates {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      }
+      figure {
+        margin: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        background: #15120f;
+        border-radius: 10px;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        margin: 12px 0 2px;
+      }
+      .rec {
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .head button {
+        margin-left: auto;
+      }
+      .caption {
+        min-height: 3.1em;
+        margin: 0 0 16px;
+        color: var(--ink);
+        font-size: 18px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 90px;
+        padding: 12px;
+        color: var(--ink);
+        font: inherit;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      #summary {
+        color: var(--ink);
+      }
+      li {
+        margin: 8px 0;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Стиль видео: изометрия</h1>
+      <p>
+        Одно заклинание в четырёх видах, время у всех общее. Ниже варианты плашек. Поле, фигурки и
+        плашки можно перемешать: выбор в строке меняет все три изометрии сразу.
+      </p>
+      <div class="bar">
+        <div class="group" id="spell"><span>Заклинание</span></div>
+        <div class="group" id="figures"><span>Фигурки</span></div>
+        <div class="group" id="plates"><span>Плашки</span></div>
+        <div class="group" style="flex: 1; flex-wrap: nowrap">
+          <button id="play" type="button">Пауза</button>
+          <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Время" />
+        </div>
+      </div>
+      <p class="caption" id="caption"></p>
+      <div class="grid" id="styles"></div>
+
+      <h2>Плашки</h2>
+      <p>
+        Урон, состояние, реплика и название с ценой. Нажми «Показать в видео», чтобы увидеть в деле.
+      </p>
+      <div class="grid plates" id="plate-list"></div>
+
+      <h2>Откуда вдохновение</h2>
+      <ul>
+        <li>
+          <a href="https://store.steampowered.com/app/590380/Into_the_Breach/" target="_blank"
+            >Into the Breach</a
+          >: поле 8 на 8, предупреждение на плитках до удара. Автор говорит, что ради ясности они
+          <a
+            href="https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-"
+            target="_blank"
+            >жертвовали даже крутыми идеями</a
+          >. Отсюда штриховка перед взрывом.
+        </li>
+        <li>
+          <a href="https://store.steampowered.com/app/763890/Wildermyth/" target="_blank"
+            >Wildermyth</a
+          >: плоские бумажные герои на объёмном поле. Отсюда фигурки-картонки.
+        </li>
+        <li>
+          <a href="https://store.steampowered.com/app/780290/Gloomhaven/" target="_blank"
+            >Gloomhaven</a
+          >: настолка, перенесённая на экран целиком. Полезно посмотреть, как поле остаётся
+          читаемым, когда деталей много.
+        </li>
+        <li>
+          <a href="https://rpgbot.net/new-guide-to-dnd-5es-area-of-effect-rules/" target="_blank"
+            >RPGBOT</a
+          >: разбор областей заклинаний на клетках в D&amp;D 5e. Пригодится, когда дойдём до роликов
+          про механики.
+        </li>
+      </ul>
+
+      <h2>Твой выбор</h2>
+      <p id="summary"></p>
+      <textarea
+        id="note"
+        placeholder="Что нравится, что бесит, что взять из другого варианта"
+      ></textarea>
+      <div class="group" style="margin-top: 10px">
+        <button id="copy" type="button">Скопировать выбор</button>
+        <span id="copied" role="status"></span>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
