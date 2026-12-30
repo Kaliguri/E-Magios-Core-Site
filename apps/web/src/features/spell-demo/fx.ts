@@ -726,3 +726,47 @@ export function arrowTo(k: Stage, path: Path, at: number, life = 0.5) {
   const u = (k.t - at + life) / life;
   if (u > 0 && u < 1) arrow(k, path(u), path(Math.min(1, u + 0.03)));
 }
+
+/** Arrow that misses: passes over `b` at the moment `at` and flies further. */
+export function arrowPast(k: Stage, a: P3, b: P3, at: number) {
+  const far = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const gone = far + ((k.t - at) * far) / 0.5;
+  if (gone < 0 || gone > far + 3.5) return;
+  const spot = (s: number): P3 => [
+    lerp(a[0], b[0], s / far),
+    lerp(a[1], b[1], s / far),
+    lerp(a[2], b[2], s / far),
+  ];
+  arrow(k, spot(gone), spot(gone + 0.3), clamp01((far + 3.5 - gone) / 1.5));
+}
+
+/** Bullet of light: a line that runs from the muzzle to the target and fades. */
+export function tracer(k: Stage, a: P3, b: P3, at: number, color: string, width = 0.1) {
+  if (k.t < at) return;
+  const u = clamp01((k.t - at) / 0.12);
+  const head = a.map((v, j) => lerp(v, b[j], u)) as P3;
+  const gone = decay(k.t, at, 0.4);
+  beam(k, [a, head], color, width, gone, Math.max(a[0] + a[1], head[0] + head[1]) + 0.5);
+  glow(k, a, 0.7 + width * 5, '#fff2c8', decay(k.t, at, 0.16));
+  k.lamp(...head, color, gone * 1.2);
+}
+
+/** Circle of light at the height `z`; the far half goes behind whatever stands inside. */
+export function halo(
+  k: Stage,
+  [x, y]: Pt,
+  z: number,
+  r: number,
+  color: string,
+  alpha: number,
+  width = 0.05,
+) {
+  if (alpha <= 0 || r <= 0) return;
+  for (const back of [0, 1]) {
+    const arc = Array.from({ length: 25 }, (_, j): P3 => {
+      const a = -Math.PI / 4 + (back + j / 24) * Math.PI;
+      return [x + Math.cos(a) * r, y + Math.sin(a) * r, z];
+    });
+    beam(k, arc, color, width, alpha, x + y + (back ? -r * 0.7 : r), false);
+  }
+}

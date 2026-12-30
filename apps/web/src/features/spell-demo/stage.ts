@@ -133,7 +133,10 @@ export type Icon =
   | 'speed'
   | 'gear'
   | 'off'
-  | 'hidden';
+  | 'hidden'
+  | 'eye'
+  | 'bolt'
+  | 'voice';
 
 export interface Turn {
   at: number;
@@ -914,6 +917,34 @@ export class Stage {
       ctx.moveTo(0, -0.66);
       ctx.lineTo(0, -0.02);
       ctx.stroke();
+    } else if (icon === 'eye') {
+      ctx.ellipse(0, 0, 0.66, 0.42, 0, 0, 7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 0.2, 0, 7);
+      ctx.fill();
+    } else if (icon === 'bolt') {
+      for (const [x, y] of [
+        [0.2, -0.75],
+        [-0.42, 0.12],
+        [-0.04, 0.12],
+        [-0.2, 0.75],
+        [0.42, -0.14],
+        [0.04, -0.14],
+      ])
+        ctx.lineTo(x, y);
+      ctx.fill();
+    } else if (icon === 'voice') {
+      ctx.moveTo(-0.5, -0.24);
+      ctx.lineTo(-0.28, -0.24);
+      ctx.lineTo(0, -0.5);
+      ctx.lineTo(0, 0.5);
+      ctx.lineTo(-0.28, 0.24);
+      ctx.lineTo(-0.5, 0.24);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0.02, 0, 0.5, -0.8, 0.8);
+      ctx.stroke();
     } else if (icon === 'hidden') {
       ctx.ellipse(0, 0, 0.62, 0.36, 0, 0, 7);
       ctx.moveTo(-0.5, 0.56);
@@ -950,7 +981,7 @@ export class Stage {
     [x, y]: Pt,
     total: number,
     filled: number,
-    kind: 'will' | 'health' | 'action',
+    kind: 'will' | 'health' | 'action' | 'ammo' | 'guard',
     alpha = 1,
     { bonus = 0, z = 1.15 }: { bonus?: number; z?: number } = {},
   ) {
@@ -967,10 +998,30 @@ export class Stage {
       ctx.fill();
       for (let j = 0; j < total; j++) {
         const cx = (j - (total - 1) / 2) * 0.36;
-        const tone = { will: TEAM.will, health: '#ef6b78', action: TEAM.ink }[kind];
+        const tone = {
+          will: TEAM.will,
+          health: '#ef6b78',
+          action: TEAM.ink,
+          ammo: '#ffc65c',
+          guard: this.color,
+        }[kind];
         const lit = kind === 'action' ? j >= total - filled : j < filled;
         ctx.fillStyle = !lit ? '#ffffff2e' : j >= total - bonus ? this.color : tone;
-        if (kind !== 'health') {
+        if (kind === 'ammo') {
+          ctx.beginPath();
+          ctx.moveTo(cx - 0.07, 0.03);
+          ctx.lineTo(cx - 0.07, -0.16);
+          ctx.quadraticCurveTo(cx, -0.38, cx + 0.07, -0.16);
+          ctx.lineTo(cx + 0.07, 0.03);
+          ctx.fill();
+        } else if (kind === 'guard') {
+          ctx.beginPath();
+          ctx.moveTo(cx, -0.29);
+          ctx.lineTo(cx + 0.13, -0.23);
+          ctx.quadraticCurveTo(cx + 0.13, -0.03, cx, 0.05);
+          ctx.quadraticCurveTo(cx - 0.13, -0.03, cx - 0.13, -0.23);
+          ctx.fill();
+        } else if (kind !== 'health') {
           ctx.save();
           ctx.translate(cx - 0.135, -0.255);
           ctx.scale(0.27 / GLYPH_HEIGHT, 0.27 / GLYPH_HEIGHT);

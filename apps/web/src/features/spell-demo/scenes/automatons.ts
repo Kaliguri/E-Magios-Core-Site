@@ -14,6 +14,7 @@ import {
   shock,
   shot,
   sweep,
+  tracer,
 } from '../fx';
 import {
   breakdown,
@@ -26,14 +27,11 @@ import {
   type MachineOptions,
 } from '../machines';
 import { CELLS, TEAM, type Pt, type Stage } from '../stage';
-import { easeIn, easeOut, lerp, seg, windowed } from '../timing';
+import { easeIn, easeOut, lerp, seg, thrust, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
 const color = SPARK;
 const linear = (u: number) => u;
-/** There and back: out by `at`, home by `at + back`. */
-const thrust = (t: number, at: number, out = 0.12, hold = 0.06, back = 0.3) =>
-  seg(t, at - out, at, easeIn) - seg(t, at + hold, at + hold + back);
 
 /** Passive part of every automaton: walks on its own, has few health units, switches off. */
 function automatonType(
@@ -686,16 +684,7 @@ function modernize(): SpellScene {
       const p: Pt = [lerp(mage[0], at[0], u), lerp(mage[1], at[1] + 0.15, u)];
       const kick = t > fire ? Math.max(0, 1 - (t - fire) / 0.3) : 0;
       const muzzle = gun(k, p, [1, 0], kick, 0.55 + u * 0.75 + fly);
-      const gone = t >= fire ? Math.max(0, 1 - (t - fire) / 0.35) : 0;
-      const head = Math.min(1, Math.max(0, (t - fire) / 0.12));
-      beam(
-        k,
-        [muzzle, [lerp(muzzle[0], target[0], head), 0.5, lerp(muzzle[2], 0.45, head)]],
-        color,
-        0.1,
-        gone,
-      );
-      glow(k, muzzle, 1.1, '#fff2c8', gone);
+      tracer(k, muzzle, [...target, 0.45], fire, color);
       shock(k, at, 1.1, fix, color, 12);
       shock(k, target, 0.9, fire + 0.12, color, 10);
       embers(k, [...at, 0.8], 0.6, color, windowed(t, fix, off, 0.3), 10);

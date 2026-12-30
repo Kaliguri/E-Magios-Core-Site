@@ -1,6 +1,6 @@
-import { arcPath, beam, glow, orb, shock, shot, sword } from './fx';
+import { arcPath, beam, embers, glow, halo, orb, shock, shot, sweep, sword } from './fx';
 import { mix, shade, TEAM, type P3, type Pt, type Stage } from './stage';
-import { clamp01, lerp } from './timing';
+import { clamp01, easeOut, lerp, seg } from './timing';
 
 /** Automatons and devices: a steel cube with one large part that tells who it is. */
 
@@ -208,9 +208,9 @@ const BRIGHT = '#b9c6d0';
 const deepAt = ([x, y]: Pt, d: number) => x + y + 0.1 + d;
 
 /** Shield Generator: a backpack with an aerial. */
-export function pack(k: Stage, at: Pt, charge = 1) {
+export function pack(k: Stage, at: Pt, charge = 1, alpha = 1) {
   const [x, y] = at;
-  slab(k, [x - 0.42, y - 0.05, 0.1], [0.3, 0.56], 0.62, STEEL, deepAt(at, 0.2));
+  slab(k, [x - 0.42, y - 0.05, 0.1], [0.3, 0.56], 0.62, STEEL, deepAt(at, 0.2), alpha);
   beam(
     k,
     [
@@ -219,10 +219,10 @@ export function pack(k: Stage, at: Pt, charge = 1) {
     ],
     SPARK,
     0.06,
-    1,
+    alpha,
     deepAt(at, 0.3),
   );
-  orb(k, [x - 0.42, y + 0.1, 1.18], 0.06 + 0.08 * charge, SPARK);
+  orb(k, [x - 0.42, y + 0.1, 1.18], 0.06 + 0.08 * charge, SPARK, alpha);
 }
 
 /** Scout Eye: a lens over the face. Returns the point where its light starts. */
@@ -241,9 +241,11 @@ export function blade(k: Stage, at: Pt, rot = -0.95, alpha = 1) {
 }
 
 /** Solid bar between two points, without the halo of light. */
-function rod(k: Stage, a: P3, b: P3, width: number, color: string, depth: number) {
+function rod(k: Stage, a: P3, b: P3, width: number, color: string, depth: number, alpha = 1) {
+  if (alpha <= 0) return;
   k.add(depth, () => {
     const { ctx } = k;
+    ctx.globalAlpha = alpha;
     ctx.lineCap = 'round';
     ctx.lineWidth = width;
     ctx.strokeStyle = color;
@@ -255,31 +257,31 @@ function rod(k: Stage, a: P3, b: P3, width: number, color: string, depth: number
 }
 
 /** Revolver aimed along `dir` (a unit vector). Returns the muzzle. */
-export function gun(k: Stage, at: Pt, dir: Pt, kick = 0, z = 0.55): P3 {
+export function gun(k: Stage, at: Pt, dir: Pt, kick = 0, z = 0.55, alpha = 1): P3 {
   const point = (d: number, up = 0): P3 => [
     at[0] + dir[0] * (d - kick * 0.15),
     at[1] + dir[1] * (d - kick * 0.15),
     z + up + kick * 0.12 * d,
   ];
   const deep = deepAt(at, dir[0] + dir[1] >= -0.3 ? 0.45 : -0.2);
-  rod(k, point(0.42, -0.02), point(0.46, -0.28), 0.16, DARK, deep);
-  rod(k, point(0.4), point(1.05), 0.17, BRIGHT, deep + 0.001);
-  rod(k, point(0.5), point(0.66), 0.28, STEEL, deep + 0.002);
-  rod(k, point(0.56, 0.02), point(0.6, 0.02), 0.1, SPARK, deep + 0.003);
+  rod(k, point(0.42, -0.02), point(0.46, -0.28), 0.16, DARK, deep, alpha);
+  rod(k, point(0.4), point(1.05), 0.17, BRIGHT, deep + 0.001, alpha);
+  rod(k, point(0.5), point(0.66), 0.28, STEEL, deep + 0.002, alpha);
+  rod(k, point(0.56, 0.02), point(0.6, 0.02), 0.1, SPARK, deep + 0.003, alpha);
   return point(1.08);
 }
 
 /** Prosthetic arm along x: `reach` is how far the fist goes from the body. */
-export function arm(k: Stage, at: Pt, reach = 0.72, tone = SPARK, size = 1) {
+export function arm(k: Stage, at: Pt, reach = 0.72, tone = SPARK, size = 1, alpha = 1) {
   const [x, y] = at;
   const n = Math.max(1, Math.round((reach - 0.3) / 0.3));
   for (let j = 0; j < n; j++) {
     const px = x + lerp(0.25, reach - 0.15, (j + 0.4) / n);
-    slab(k, [px, y + 0.5, 0.2], [0.3, 0.24], 0.26, j % 2 ? DARK : STEEL, px + y + 0.68);
+    slab(k, [px, y + 0.5, 0.2], [0.3, 0.24], 0.26, j % 2 ? DARK : STEEL, px + y + 0.68, alpha);
   }
   const s = 0.42 * size;
-  slab(k, [x + reach, y + 0.5, 0.33 - s / 2], [s, s], s, BRIGHT, x + reach + y + 0.75);
-  glow(k, [x + reach, y + 0.5, 0.33 + s / 2], 0.6 * size, tone, 0.6);
+  slab(k, [x + reach, y + 0.5, 0.33 - s / 2], [s, s], s, BRIGHT, x + reach + y + 0.75, alpha);
+  glow(k, [x + reach, y + 0.5, 0.33 + s / 2], 0.6 * size, tone, 0.6 * alpha);
 }
 
 /** Energy Armour: plates on the visible sides. */
@@ -288,4 +290,55 @@ export function plates(k: Stage, at: Pt, light = 0.35) {
   slab(k, [x + 0.02, y + 0.38, 0.08], [0.6, 0.08], 0.42, STEEL, deepAt(at, 0.2));
   slab(k, [x + 0.38, y + 0.02, 0.08], [0.08, 0.6], 0.42, STEEL, deepAt(at, 0.2));
   k.glass(x, y, 0, 0.95, 0.9, SPARK, light);
+}
+
+/** Blade held out along the board angle `a`. */
+function held(k: Stage, [x, y]: Pt, a: number, z: number) {
+  const [sx, sy] = k.p(Math.cos(a), Math.sin(a));
+  const at: P3 = [x + Math.cos(a) * 0.5, y + Math.sin(a) * 0.5, z];
+  sword(k, at, Math.atan2(sy, sx), 1, 1.45);
+  glow(k, at, 0.7, SPARK, 0.3);
+}
+
+/** One cut: the blade goes from the board angle `a` over `turn` radians at the moment `at`. */
+export interface Cut {
+  at: number;
+  a: number;
+  turn: number;
+  z?: number;
+}
+
+/** Caster's blade that makes the given cuts and returns to rest between them. */
+export function fencer(k: Stage, at: Pt, cuts: Cut[], r = 1.8, rest = 0.9, tone = SPARK) {
+  let a = rest;
+  let z = 0.45;
+  cuts.forEach((cut, j) => {
+    const { t } = k;
+    a = lerp(a, cut.a, seg(t, cut.at - 0.2, cut.at - 0.06));
+    a = lerp(a, cut.a + cut.turn, seg(t, cut.at - 0.06, cut.at + 0.1, easeOut));
+    z = lerp(z, cut.z ?? 0.45, seg(t, cut.at - 0.2, cut.at));
+    const next = cuts[j + 1]?.at ?? Infinity;
+    if (next - cut.at > 0.6) a = lerp(a, rest, seg(t, cut.at + 0.3, cut.at + 0.6));
+    const white = j % 2 ? '#ffffff' : tone;
+    sweep(k, at, cut.z ?? 0.45, r, cut.a, cut.turn, cut.at - 0.06, white, 0.45);
+  });
+  held(k, at, a, z);
+}
+
+/** Protective field of the generator: the cells it covers and light floating over them. */
+export function aura(
+  k: Stage,
+  at: Pt,
+  r: number,
+  alpha: number,
+  { grow = 1, dense = 0, tone = SPARK }: { grow?: number; dense?: number; tone?: string } = {},
+) {
+  if (alpha <= 0) return;
+  k.area(at, r, alpha, grow, tone);
+  const edge = Math.min(r + 0.5, grow * (r + 1));
+  const wide = 0.05 * Math.max(1, r / 5);
+  halo(k, at, 0.35, edge, tone, alpha * (0.35 + dense * 0.4), wide);
+  for (let j = 1; j <= 2; j++)
+    halo(k, at, 0.35 + j * 0.4, edge * (1 - j * 0.06), tone, alpha * dense * 0.7, wide * 1.3);
+  embers(k, [...at, 0], edge * 0.9, tone, alpha * 0.8, 12 + Math.round(dense * 10));
 }

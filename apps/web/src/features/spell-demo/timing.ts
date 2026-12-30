@@ -15,6 +15,10 @@ export const easeInOut: Ease = (u) => u * u * (3 - 2 * u);
 export const seg = (t: number, from: number, to: number, ease: Ease = easeInOut) =>
   ease(clamp01((t - from) / (to - from)));
 
+/** There and back: out by `at`, home by `at + hold + back`. */
+export const thrust = (t: number, at: number, out = 0.12, hold = 0.06, back = 0.3) =>
+  seg(t, at - out, at, easeIn) - seg(t, at + hold, at + hold + back);
+
 /** Fades in over `fade` after `from` and out over `fade` before `to`. */
 export const windowed = (t: number, from: number, to: number, fade = 0.25) =>
   Math.min(clamp01((t - from) / fade), clamp01((to - t) / fade));
