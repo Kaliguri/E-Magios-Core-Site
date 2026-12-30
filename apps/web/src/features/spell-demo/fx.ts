@@ -720,3 +720,9 @@ export function tetherLight(k: Stage, a: Pt, b: Pt, color: string, alpha: number
     });
   }
 }
+
+/** Arrow that flies along a path and lands at the moment `at`. */
+export function arrowTo(k: Stage, path: Path, at: number, life = 0.5) {
+  const u = (k.t - at + life) / life;
+  if (u > 0 && u < 1) arrow(k, path(u), path(Math.min(1, u + 0.03)));
+}

@@ -1,4 +1,4 @@
-import { beam, glow, shock } from './fx';
+import { arcPath, beam, glow, orb, shock, shot, sword } from './fx';
 import { mix, shade, TEAM, type P3, type Pt, type Stage } from './stage';
 import { clamp01, lerp } from './timing';
 
@@ -7,10 +7,6 @@ import { clamp01, lerp } from './timing';
 export const SPARK = '#5fc4ff';
 const STEEL = TEAM.machine;
 const DARK = '#5b6873';
-
-/** `part` is a cube with one large detail, `built` a figure of cubes, `sign` a cube with a mark. */
-export type MachineLook = 'part' | 'built' | 'sign';
-export const LOOK: MachineLook = 'part';
 
 export interface MachineOptions {
   /** Where it looks, along one of the board axes. */
@@ -21,7 +17,6 @@ export interface MachineOptions {
   dx?: number;
   /** 1 works, 0 is switched off: the light goes out and the parts drop. */
   power?: number;
-  look?: MachineLook;
 }
 
 /** Upright plate; (x, y) is the centre, `wx` and `wy` are its sides on the board. */
@@ -47,55 +42,9 @@ export function slab(
   });
 }
 
-type Mark = 'sickle' | 'shield' | 'fist';
-
-/** Mark on the two visible faces of a cube; `u` runs along the face, `v` upwards. */
-const MARKS: Record<Mark, Pt[]> = {
-  sickle: [
-    ...Array.from({ length: 13 }, (_, j): Pt => {
-      const a = -0.5 + (j / 12) * 3.7;
-      return [Math.cos(a) * 0.27, 0.36 + Math.sin(a) * 0.27];
-    }),
-    ...Array.from({ length: 13 }, (_, j): Pt => {
-      const a = 3.2 - (j / 12) * 3.7;
-      return [Math.cos(a) * 0.17 + 0.05, 0.31 + Math.sin(a) * 0.19];
-    }),
-  ],
-  shield: [
-    [-0.24, 0.58],
-    [0, 0.66],
-    [0.24, 0.58],
-    [0.22, 0.3],
-    [0, 0.08],
-    [-0.22, 0.3],
-  ],
-  fist: [
-    [-0.24, 0.12],
-    [0.24, 0.12],
-    [0.24, 0.62],
-    [0.14, 0.62],
-    [0.14, 0.4],
-    [0.05, 0.4],
-    [0.05, 0.62],
-    [-0.05, 0.62],
-    [-0.05, 0.4],
-    [-0.14, 0.4],
-    [-0.14, 0.62],
-    [-0.24, 0.62],
-  ],
-};
-
 /** Body with a glowing slit. Returns the height at which the parts hang. */
-function body(
-  k: Stage,
-  at: Pt,
-  label: string,
-  mark: Mark,
-  size: number,
-  height: number,
-  o: MachineOptions,
-) {
-  const { hits, alpha = 1, name = label, dx = 0, power = 1, look = LOOK } = o;
+function body(k: Stage, at: Pt, label: string, size: number, height: number, o: MachineOptions) {
+  const { hits, alpha = 1, name = label, dx = 0, power = 1 } = o;
   const [x, y] = at;
   const tone = mix(DARK, STEEL, 0.25 + power * 0.75);
   const depth = x + y + 0.1;
@@ -111,32 +60,9 @@ function body(
     beam(k, line, light, wide, alpha, depth + 0.02, power > 0.4);
   };
   k.lamp(x, y, 0.4, SPARK, 0.35 * power * alpha);
-  if (look === 'built') {
-    const w = 0.62 * size;
-    for (const s of [-1, 1])
-      slab(k, [x + s * w * 0.27, y - s * w * 0.27, 0], [0.2, 0.2], 0.4 * height, DARK, depth);
-    slab(k, [x, y, 0.4 * height], [w, w], 0.5 * height, tone, depth + 0.01, alpha);
-    k.cube(at, tone, name, { hits, alpha, dx, z: 0.9 * height, size: 0.52 * size });
-    slit(0.18 * size, 0.9 * height + 0.22 * size, 0.07);
-    return 0.45 * height;
-  }
   k.cube(at, tone, name, { hits, alpha, dx, size, height });
   const r = 0.35 * size;
   const tall = 0.72 * height * size;
-  if (look === 'sign') {
-    const s = size * 1.02;
-    for (const side of [0, 1]) {
-      k.add(depth + 0.02, () => {
-        k.ctx.globalAlpha = alpha;
-        const lift = k.lift(x, y) + (tall - 0.72 * s) / 2;
-        const put = ([u, v]: Pt) =>
-          side ? k.p(x + r, y - u * s, lift + v * s) : k.p(x + u * s, y + r, lift + v * s);
-        k.poly(MARKS[mark].map(put), light);
-      });
-    }
-    glow(k, [x + r, y + r, tall / 2], 1, SPARK, 0.4 * power * alpha);
-    return tall * 0.4;
-  }
   slit(r, tall * 0.68, 0.1);
   return tall * 0.4;
 }
@@ -177,9 +103,9 @@ function sickle(k: Stage, at: P3, rot: number, side: -1 | 1, depth: number, powe
 
 /** Reaper: a small machine with two sickles; `swing` 0..1 carries them through a cut. */
 export function reaper(k: Stage, at: Pt, o: MachineOptions & { swing?: number } = {}) {
-  const { alpha = 1, power = 1, swing = 0, look = LOOK } = o;
-  const hang = body(k, at, 'Жнец', 'sickle', 0.92, look === 'built' ? 0.95 : 1.05, o);
-  if (look === 'sign' || alpha < 0.35) return;
+  const { alpha = 1, power = 1, swing = 0 } = o;
+  const hang = body(k, at, 'Жнец', 0.92, 1.05, o);
+  if (alpha < 0.35) return;
   // Sickles stay to the left and right of the cube on screen, whatever it looks at.
   const turn = Math.sin(clamp01(swing) * Math.PI);
   for (const s of [-1, 1] as const) {
@@ -191,10 +117,8 @@ export function reaper(k: Stage, at: Pt, o: MachineOptions & { swing?: number } 
 
 /** Guard: a tall machine with two shields; `raise` 0..1 closes them in front of it. */
 export function guard(k: Stage, at: Pt, o: MachineOptions & { raise?: number } = {}) {
-  const { face = [1, 0], alpha = 1, power = 1, raise = 0, look = LOOK } = o;
-  const height = look === 'built' ? 1.2 : 1.4;
-  body(k, at, 'Защитник', 'shield', 1.05, height, o);
-  if (look === 'sign') return;
+  const { face = [1, 0], alpha = 1, power = 1, raise = 0 } = o;
+  body(k, at, 'Защитник', 1.05, 1.4, o);
   const side: Pt = [-face[1], face[0]];
   const u = clamp01(raise);
   for (const s of [-1, 1]) {
@@ -238,9 +162,8 @@ export function hand(
   at: Pt,
   o: MachineOptions & { reach?: number; z?: number; open?: number } = {},
 ) {
-  const { face = [1, 0], alpha = 1, power = 1, reach = 0.95, open = 0, look = LOOK } = o;
-  const hang = body(k, at, 'Робот-Рука', 'fist', 1.05, look === 'built' ? 1 : 1.1, o);
-  if (look === 'sign') return;
+  const { face = [1, 0], alpha = 1, power = 1, reach = 0.95, open = 0 } = o;
+  const hang = body(k, at, 'Робот-Рука', 1.05, 1.1, o);
   const z = (o.z ?? 0.16) * power;
   const side: Pt = [-face[1], face[0]];
   const from: P3 = [at[0] + face[0] * 0.4, at[1] + face[1] * 0.4, hang + 0.1];
@@ -271,3 +194,98 @@ export function hand(
 
 /** Sparks of a machine that has just been broken. */
 export const breakdown = (k: Stage, at: Pt, when: number) => shock(k, at, 1.2, when, SPARK, 16);
+
+/** An order of the caster flies to the machine and arrives at the moment `at`. */
+export function order(k: Stage, from: Pt, to: Pt, at: number) {
+  shot(k, arcPath([...from, 1], [...to, 0.8], 1), at - 0.45, at, 0.16, SPARK);
+  shock(k, to, 0.7, at, SPARK, 6);
+}
+
+// ---- devices worn by the caster ------------------------------------------------
+// Every device is one steel part on a cube that stands at `at`.
+
+const BRIGHT = '#b9c6d0';
+const deepAt = ([x, y]: Pt, d: number) => x + y + 0.1 + d;
+
+/** Shield Generator: a backpack with an aerial. */
+export function pack(k: Stage, at: Pt, charge = 1) {
+  const [x, y] = at;
+  slab(k, [x - 0.42, y - 0.05, 0.1], [0.3, 0.56], 0.62, STEEL, deepAt(at, 0.2));
+  beam(
+    k,
+    [
+      [x - 0.42, y + 0.1, 0.7],
+      [x - 0.42, y + 0.1, 1.15],
+    ],
+    SPARK,
+    0.06,
+    1,
+    deepAt(at, 0.3),
+  );
+  orb(k, [x - 0.42, y + 0.1, 1.18], 0.06 + 0.08 * charge, SPARK);
+}
+
+/** Scout Eye: a lens over the face. Returns the point where its light starts. */
+export function lens(k: Stage, at: Pt, power = 1): P3 {
+  const [x, y] = at;
+  slab(k, [x + 0.4, y + 0.02, 0.36], [0.14, 0.4], 0.28, STEEL, deepAt(at, 0.2));
+  orb(k, [x + 0.5, y + 0.05, 0.5], 0.06 + 0.08 * power, SPARK);
+  return [x + 0.5, y + 0.05, 0.5];
+}
+
+/** Ultralight Blade; the angle is on screen. */
+export function blade(k: Stage, at: Pt, rot = -0.95, alpha = 1) {
+  const [x, y] = at;
+  sword(k, [x + 0.5, y + 0.35, 0.45], rot, alpha, 1.45);
+  glow(k, [x + 0.7, y + 0.35, 0.8], 0.6, SPARK, 0.3 * alpha);
+}
+
+/** Solid bar between two points, without the halo of light. */
+function rod(k: Stage, a: P3, b: P3, width: number, color: string, depth: number) {
+  k.add(depth, () => {
+    const { ctx } = k;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(...k.p(...a));
+    ctx.lineTo(...k.p(...b));
+    ctx.stroke();
+  });
+}
+
+/** Revolver aimed along `dir` (a unit vector). Returns the muzzle. */
+export function gun(k: Stage, at: Pt, dir: Pt, kick = 0, z = 0.55): P3 {
+  const point = (d: number, up = 0): P3 => [
+    at[0] + dir[0] * (d - kick * 0.15),
+    at[1] + dir[1] * (d - kick * 0.15),
+    z + up + kick * 0.12 * d,
+  ];
+  const deep = deepAt(at, dir[0] + dir[1] >= -0.3 ? 0.45 : -0.2);
+  rod(k, point(0.42, -0.02), point(0.46, -0.28), 0.16, DARK, deep);
+  rod(k, point(0.4), point(1.05), 0.17, BRIGHT, deep + 0.001);
+  rod(k, point(0.5), point(0.66), 0.28, STEEL, deep + 0.002);
+  rod(k, point(0.56, 0.02), point(0.6, 0.02), 0.1, SPARK, deep + 0.003);
+  return point(1.08);
+}
+
+/** Prosthetic arm along x: `reach` is how far the fist goes from the body. */
+export function arm(k: Stage, at: Pt, reach = 0.72, tone = SPARK, size = 1) {
+  const [x, y] = at;
+  const n = Math.max(1, Math.round((reach - 0.3) / 0.3));
+  for (let j = 0; j < n; j++) {
+    const px = x + lerp(0.25, reach - 0.15, (j + 0.4) / n);
+    slab(k, [px, y + 0.5, 0.2], [0.3, 0.24], 0.26, j % 2 ? DARK : STEEL, px + y + 0.68);
+  }
+  const s = 0.42 * size;
+  slab(k, [x + reach, y + 0.5, 0.33 - s / 2], [s, s], s, BRIGHT, x + reach + y + 0.75);
+  glow(k, [x + reach, y + 0.5, 0.33 + s / 2], 0.6 * size, tone, 0.6);
+}
+
+/** Energy Armour: plates on the visible sides. */
+export function plates(k: Stage, at: Pt, light = 0.35) {
+  const [x, y] = at;
+  slab(k, [x + 0.02, y + 0.38, 0.08], [0.6, 0.08], 0.42, STEEL, deepAt(at, 0.2));
+  slab(k, [x + 0.38, y + 0.02, 0.08], [0.08, 0.6], 0.42, STEEL, deepAt(at, 0.2));
+  k.glass(x, y, 0, 0.95, 0.9, SPARK, light);
+}

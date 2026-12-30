@@ -178,6 +178,8 @@ export class Stage {
   private turns: Turn[] = [];
   /** Top of the row of turns: right under the name plate. */
   private turnsAt = 1.42;
+  /** Right end of the name plate with its cost; 0 when the plate is hidden. */
+  private titleEnd = 0;
   /** Text keeps its size on screen whatever the camera does. */
   private readonly ui: number;
   private readonly texture: number;
@@ -1060,6 +1062,7 @@ export class Stage {
     }
     for (const note of this.notes) {
       const w = Math.max(this.textWidth(note.value, 0.5), this.textWidth(note.text, 0.3)) + 1.2;
+      if (15.5 - w < this.titleEnd && y < top - 0.1) y = top - 0.1;
       // Results step below the row of turns when the two would meet.
       if (15.5 - w < right && y < top + 0.59 && y + 0.94 > top) y = top + 0.7;
       const enter = easeOut(clamp01((this.t - note.at) / 0.25));
@@ -1103,8 +1106,9 @@ export class Stage {
         this.text(x + 0.2, y, '/', 0.36, TEAM.ink, 0.6);
         x += 0.4;
       }
-      this.sign('will', will, x, y, 0.34, lit(actions, will));
+      x += this.sign('will', will, x, y, 0.34, lit(actions, will));
     }
+    this.titleEnd = 0.5 + w / 2 + x;
     ctx.restore();
   }
 }

@@ -8,6 +8,8 @@
 export interface DiceSource {
   own: string[];
   borrowed: string[];
+  /** Formulas named only by the critical part of the description: "{c1}". */
+  crit?: string[];
 }
 
 export const NO_DICE: DiceSource = { own: [], borrowed: [] };
@@ -22,11 +24,24 @@ export function extractDice(description?: string): string[] {
   return [...new Set(base.match(FORMULA) ?? [])];
 }
 
+/** Dice of the critical part, before the level scaling. */
+export function critDice(description = ''): string[] {
+  const part = description
+    .replace(/<[^>]+>/g, '')
+    .split('Повышение Уровня')[0]
+    .split('Критический Успех')
+    .slice(1)
+    .join(' ');
+  return [...new Set(part.match(FORMULA) ?? [])];
+}
+
 export function fillDice(text: string, dice: DiceSource): string {
   return text.replace(
-    /\{(b?)(\d+)\}/g,
-    (_all, borrowed: string, index: string) =>
-      (borrowed ? dice.borrowed : dice.own)[Number(index) - 1] ?? '?',
+    /\{([bc]?)(\d+)\}/g,
+    (_all, from: string, index: string) =>
+      (from === 'b' ? dice.borrowed : from === 'c' ? (dice.crit ?? []) : dice.own)[
+        Number(index) - 1
+      ] ?? '?',
   );
 }
 

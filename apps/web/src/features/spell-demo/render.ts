@@ -1,4 +1,4 @@
-import { critDoubles, doubleDice, extractDice } from './dice';
+import { critDice, critDoubles, doubleDice, extractDice } from './dice';
 import { Stage, type LabelMode, type Pt } from './stage';
 import { clamp01, hash, lerp, seg } from './timing';
 import type { SpellInfo, SpellScene } from './types';
@@ -73,6 +73,7 @@ export function renderScene(
     dice: {
       own: crit && critDoubles(spell.description) ? own.map(doubleDice) : own,
       borrowed: extractDice(borrowed?.description),
+      crit: critDice(spell.description),
     },
   });
   for (const { at, power } of scene.shakes ?? []) {
