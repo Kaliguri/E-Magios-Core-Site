@@ -12,7 +12,6 @@ import {
   formatBonus,
   useDetailLinks,
 } from '@/widgets/entity/links';
-import linkStyles from '@/widgets/db-table/DetailModal.module.css';
 import type { Block, Fact, SpellModel } from './model';
 import styles from './SpellCard.module.css';
 
@@ -52,6 +51,7 @@ export function Cost({ model }: { model: SpellModel }) {
   return (
     <span className={styles.cost}>
       {reaction ? <Sign kind="reaction" /> : actions > 0 && <Sign kind="action" count={actions} />}
+      {will > 0 && (reaction || actions > 0) && <i aria-hidden="true" />}
       {will > 0 && <Sign kind="will" count={will} />}
     </span>
   );
@@ -74,20 +74,20 @@ function FactValue({ value = [], link, sign, group }: Fact) {
 
 /** Looks still being chosen on the stand. */
 export interface CardLook {
-  params: 'tiles' | 'list';
-  rolls: 'dice' | 'rows';
-  nest: 'tabs' | 'stack';
+  /** Where the parts of a combo or a device are switched. */
+  nest: 'side' | 'band' | 'text';
+  /** What stands between actions and Will in the price. */
+  divider: 'slash' | 'dot' | 'bar';
 }
 
-export function Facts({ model, look }: { model: SpellModel; look: CardLook['params'] }) {
+export function Facts({ model }: { model: SpellModel }) {
   return (
-    <dl className={[styles.facts, styles[look]].join(' ')}>
-      {model.facts.map((fact, j) => (
+    <dl className={styles.facts}>
+      {model.facts.map((fact) => (
         <div
           key={fact.label}
           data-group={fact.group}
           data-wide={[fact.value ?? []].flat().join(', ').length > 14 || undefined}
-          data-first={fact.group !== model.facts[j - 1]?.group || undefined}
         >
           <dt>
             {fact.term ? <EntityRefLink name={fact.label} entityType={fact.term} /> : fact.label}
@@ -101,17 +101,8 @@ export function Facts({ model, look }: { model: SpellModel; look: CardLook['para
   );
 }
 
-/** Outline of a die by its number of sides. */
-const DICE: Record<string, string> = {
-  4: 'M10 2l9 16H1z',
-  6: 'M3 3h14v14H3z',
-  8: 'M10 1l8 9-8 9-8-9z',
-  10: 'M10 1l9 8-2 4-7 6-7-6-2-4z',
-  12: 'M10 1l8.6 6.2-3.3 10.1H4.7L1.4 7.2z',
-};
-
 /** Quick rolls; every button names the dice it throws. */
-export function Rolls({ spell, model, look }: Part & { look: CardLook['rolls'] }) {
+export function Rolls({ spell, model }: Part) {
   const dice = useDice();
   const check = (label: string, rollType: RollType, bonus: number | null) => {
     const expression = bonus ? `1d12${formatBonus(bonus)}` : '1d12';
@@ -132,11 +123,7 @@ export function Rolls({ spell, model, look }: Part & { look: CardLook['rolls'] }
       damage('Крит. урон', model.damage.crit),
   ].filter((button) => button !== null && button !== false);
   return (
-    <div
-      className={[styles.rolls, styles[look]].join(' ')}
-      role="group"
-      aria-label={`Броски: ${model.title}`}
-    >
+    <div className={styles.rolls} role="group" aria-label={`Броски: ${model.title}`}>
       {buttons.map(({ label, dice: shown, roll }) => (
         <button
           key={label}
@@ -146,12 +133,7 @@ export function Rolls({ spell, model, look }: Part & { look: CardLook['rolls'] }
           }
         >
           <span>{label}</span>
-          <b>
-            <svg viewBox="0 0 20 20" width="0.95em" height="0.95em" aria-hidden="true">
-              <path d={DICE[shown.match(/d(\d+)/)?.[1] ?? ''] ?? DICE[6]} />
-            </svg>
-            {shown}
-          </b>
+          <b>{shown}</b>
         </button>
       ))}
     </div>
@@ -232,35 +214,6 @@ export function Description({ spell, model }: Part) {
           {items.map((block, j) => item(block, from + j))}
         </div>
       ))}
-    </div>
-  );
-}
-
-const BRIEF = ['Триггер', 'Дистанция', 'Цель', 'Длительность'];
-
-/** A part of a combo or a device, printed in full inside the card of the whole. */
-export function PartDescription({ spell, model, look }: Part & { look: CardLook }) {
-  const { onNavigateTo } = useDetailLinks();
-  const brief = model.facts.filter((fact) => BRIEF.includes(fact.label));
-  return (
-    <div className={styles.part}>
-      <h3>
-        <button
-          type="button"
-          className={linkStyles.inlineLink}
-          onClick={() => onNavigateTo?.({ entityType: 'spells', id: spell.id })}
-        >
-          {model.title}
-        </button>
-        <Cost model={model} />
-      </h3>
-      {brief.length > 0 && (
-        <p className={styles.brief}>
-          {brief.map((fact) => `${fact.label}: ${[fact.value ?? []].flat().join(', ')}`).join('. ')}
-        </p>
-      )}
-      <Description spell={spell} model={model} />
-      {model.actions > 0 && <Rolls spell={spell} model={model} look={look.rolls} />}
     </div>
   );
 }

@@ -17,11 +17,16 @@ import { DetailLinkContext } from '@/widgets/entity/links';
 import styles from './SpellCardStand.module.css';
 
 const LOOKS: { [K in keyof CardLook]: { label: string; options: Record<CardLook[K], string> } } = {
-  params: { label: 'Параметры', options: { tiles: '1. Плитки', list: '2. Список' } },
-  rolls: { label: 'Броски', options: { dice: '1. Кости', rows: '2. Строки' } },
-  nest: { label: 'Составные', options: { tabs: '1. Вкладки', stack: '2. Подряд' } },
+  nest: {
+    label: 'Части',
+    options: { band: '1. Под названием', side: '2. Слева', text: '3. Над описанием' },
+  },
+  divider: {
+    label: 'Разделитель',
+    options: { slash: '1. Слэш', dot: '2. Точка', bar: '3. Черта' },
+  },
 };
-const LOOK_KEYS = ['params', 'rolls', 'nest'] as const;
+const LOOK_KEYS = ['nest', 'divider'] as const;
 
 const SAMPLES = [
   ['огненный-шар', 'Огненный Шар'],
@@ -31,6 +36,7 @@ const SAMPLES = [
   ['жнец-мк1-приказ-убить', 'Жнец, часть устройства'],
   ['вихрь-из-меток-пламени', 'Вихрь из Меток, составное'],
   ['глаз-разведчик-мк1', 'Глаз-Разведчик, шесть частей'],
+  ['трех-контурное-наступательное-усиление', 'Трёхконтурное Усиление, длинные названия'],
   ['антидот', 'Антидот, без видео'],
 ];
 
@@ -62,11 +68,11 @@ function Stand() {
   const overlay = useCompendiumOverlay();
   const { ensureLoaded, openEntity, resolve, resolveByName } = overlay;
   const [params, setParams] = useSearchParams();
-  const look: CardLook = {
-    params: params.get('params') === 'list' ? 'list' : 'tiles',
-    rolls: params.get('rolls') === 'rows' ? 'rows' : 'dice',
-    nest: params.get('nest') === 'stack' ? 'stack' : 'tabs',
+  const read = <K extends keyof CardLook>(key: K, first: CardLook[K]) => {
+    const value = params.get(key) ?? '';
+    return value in LOOKS[key].options ? (value as CardLook[K]) : first;
   };
+  const look: CardLook = { nest: read('nest', 'band'), divider: read('divider', 'slash') };
   const asked = params.get('spell') ?? SAMPLES[0][0];
   const [trail, setTrail] = useState({ list: [asked], at: 0 });
   const [open, setOpen] = useState(true);

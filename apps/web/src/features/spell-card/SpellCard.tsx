@@ -5,11 +5,11 @@ import { SpellDemo } from '@/features/spell-demo/SpellDemo';
 import { useDetailLinks } from '@/widgets/entity/links';
 import linkStyles from '@/widgets/db-table/DetailModal.module.css';
 import { readSpell } from './model';
+import { OVERVIEWS } from './overviews';
 import {
   Cost,
   Description,
   Facts,
-  PartDescription,
   Rolls,
   Still,
   Zone,
@@ -141,71 +141,67 @@ const read = (spell: Spell): Part => ({ spell, model: readSpell(spell) });
 /** Name of a part without the name of the whole. */
 const shortName = (part: Spell, whole: Spell) => part.name.replace(`${whole.name} — `, '');
 
-/** Parts of a combo or a device; a combo is numbered because its parts go in turn. */
+/** The parts of a combo go in turn, so they are numbered. */
+const inTurn = (whole: Spell) => /Комбо/.test(whole.type ?? '');
+
+interface PartsProps {
+  whole: Spell;
+  parts: Spell[];
+  onPick: (id: string) => void;
+}
+
+/** Switches between the overview and the parts of a combo or a device. */
 function PartTabs({
   whole,
   parts,
   active,
+  place,
   onPick,
-}: {
-  whole: Spell;
-  parts: Spell[];
-  active: string;
-  onPick: (id: string) => void;
-}) {
-  // On a phone the open tab may start outside the strip.
-  const current = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }, [active]);
-  const inTurn = /Комбо/.test(whole.type ?? '');
-  // A combo without a text of its own has nothing to show as a whole.
-  const tabs = whole.description ? [whole, ...parts] : parts;
+}: PartsProps & { active: string; place: CardLook['nest'] }) {
   return (
-    <nav className={styles.tabs} aria-label="Части заклинания">
-      {tabs.map((part, j) => (
+    <nav className={[styles.tabs, styles[place]].join(' ')} aria-label="Части заклинания">
+      {[whole, ...parts].map((part, j) => (
         <button
           key={part.id}
-          ref={part.id === active ? current : undefined}
           type="button"
           aria-current={part.id === active || undefined}
           onClick={() => onPick(part.id)}
         >
-          {inTurn && <b>{j + 1}</b>}
-          {part === whole ? 'Общее' : shortName(part, whole)}
-          <Cost model={readSpell(part)} />
+          <span>
+            {j > 0 && inTurn(whole) && <b>{j}</b>}
+            {part === whole ? 'Обзор' : shortName(part, whole)}
+          </span>
+          {part !== whole && <Cost model={readSpell(part)} />}
         </button>
       ))}
     </nav>
   );
 }
 
-/** Contents of a device: every part with its price, a click opens its tab. */
-function PartList({
-  whole,
-  parts,
-  onPick,
-}: {
-  whole: Spell;
-  parts: Spell[];
-  onPick: (id: string) => void;
-}) {
+/** The main page of a combo or a device: the idea of the whole, then of every part. */
+function Overview({ whole, parts, onPick }: PartsProps) {
   return (
-    <ul className={styles.contents}>
-      {parts.map((part) => {
-        const { model } = read(part);
-        const type = model.facts.find((fact) => fact.label === 'Тип')?.value ?? [];
-        return (
+    <>
+      <p className={styles.gist}>{OVERVIEWS[whole.id]}</p>
+      <ul className={styles.contents}>
+        {parts.map((part, j) => (
           <li key={part.id}>
-            <button type="button" className={linkStyles.inlineLink} onClick={() => onPick(part.id)}>
-              {shortName(part, whole)}
-            </button>
-            <Cost model={model} />
-            <span>{[type].flat().join(', ')}</span>
+            <h3>
+              {inTurn(whole) && <b>{j + 1}</b>}
+              <button
+                type="button"
+                className={linkStyles.inlineLink}
+                onClick={() => onPick(part.id)}
+              >
+                {shortName(part, whole)}
+              </button>
+              <Cost model={readSpell(part)} />
+            </h3>
+            <p>{OVERVIEWS[part.id]}</p>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -220,17 +216,23 @@ export function SpellCard({
   onClose,
 }: SpellCardProps) {
   const { onNavigateTo } = useDetailLinks();
-  const tabbed = whole && parts.length > 0 && look.nest === 'tabs' ? whole : null;
-  const [picked, setPicked] = useState<string | null>(null);
-  const asked = tabbed && spell === whole && !whole.description ? parts[0].id : spell.id;
-  const active = picked ?? asked;
+  const tabbed = whole && parts.length > 0 ? whole : null;
+  const [active, setActive] = useState(spell.id);
   const shown = (tabbed && [tabbed, ...parts].find((part) => part.id === active)) || spell;
   const own = read(shown);
-  const stacked = !tabbed && spell === whole ? parts.map(read) : [];
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo(0, 0);
+  }, [shown.id]);
   const { model } = own;
-  const media = useMedia([own, ...stacked].filter((part) => getScene(part.spell.id)));
   // A combo or a device itself is not cast, only its parts are.
-  const cast = shown !== whole || !parts.length;
+  const overview = shown === tabbed;
+  const clips = overview ? [shown, ...parts] : [shown];
+  const media = useMedia(clips.filter((part) => getScene(part.id)).map(read));
+  const tabs = tabbed && (
+    <PartTabs whole={tabbed} parts={parts} active={shown.id} place={look.nest} onPick={setActive} />
+  );
+  const title = overview ? 'Обзор' : tabbed ? `Описание: ${shortName(shown, tabbed)}` : 'Описание';
 
   return (
     <article
@@ -240,6 +242,7 @@ export function SpellCard({
       aria-modal
       aria-labelledby="spell-title"
       data-spell={shown.id}
+      data-divider={look.divider}
     >
       <header className={styles.head}>
         <button type="button" aria-label="Назад" disabled={!onBack} onClick={onBack}>
@@ -267,26 +270,29 @@ export function SpellCard({
           ✕
         </button>
       </header>
-      {tabbed && <PartTabs whole={tabbed} parts={parts} active={active} onPick={setPicked} />}
+      {look.nest === 'band' && tabs}
 
-      <div className={styles.scroll} data-card-scroll key={shown.id}>
+      <div className={styles.scroll} data-card-scroll ref={scroll}>
         <div className={styles.side}>
+          {look.nest === 'side' && tabs && (
+            <Zone title="Части" className={styles.nest}>
+              {tabs}
+            </Zone>
+          )}
           <Zone title="Параметры" className={styles.params}>
-            <Facts model={model} look={look.params} />
+            <Facts model={model} />
           </Zone>
-          {cast && (
+          {!overview && (
             <Zone title="Броски">
-              <Rolls {...own} look={look.rolls} />
+              <Rolls {...own} />
             </Zone>
           )}
         </div>
-        <Zone title="Описание" className={styles.main}>
+        <Zone title={title} className={styles.main}>
+          {look.nest === 'text' && tabs}
           <div className={styles.prose}>
             <Description {...own} />
-            {shown === tabbed && <PartList whole={tabbed} parts={parts} onPick={setPicked} />}
-            {stacked.map((part) => (
-              <PartDescription key={part.spell.id} {...part} look={look} />
-            ))}
+            {tabbed && overview && <Overview whole={tabbed} parts={parts} onPick={setActive} />}
           </div>
         </Zone>
         <div className={styles.media}>
