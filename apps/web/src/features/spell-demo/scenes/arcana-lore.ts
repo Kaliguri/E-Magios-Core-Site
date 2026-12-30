@@ -138,7 +138,7 @@ function arcaneWeapon(): SpellScene {
       );
       k.tell(mage, 0, hits[0], 'gear', 'Любая форма', 'режущий, колющий или дробящий урон');
       if (k.crit) k.tell(foe, hits[0], end, 'hit', '{c1}', 'урон каждого Удара', GOLD);
-      else k.tell(foe, hits[0], end, 'hit', 'Обычный Удар', 'атака Аркановым Оружием');
+      else k.tell(foe, hits[0], end, 'hit', '1d10+1', 'урон каждого Удара');
     },
   };
 }
