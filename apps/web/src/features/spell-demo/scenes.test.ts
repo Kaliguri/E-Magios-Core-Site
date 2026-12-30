@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { Spell } from '@/entities/compendium/types';
+import { extractDice, fillDice } from './dice';
 import { renderScene, sceneDuration, willCost } from './render';
 import { SCENES } from './scenes';
 
@@ -9,18 +10,21 @@ const spells = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/spells.json'), 'utf8'),
 ) as Spell[];
 
-/** Accepts any canvas call; numeric arguments must be finite and radii non-negative. */
+/** Accepts any canvas call; numbers must be finite, radii non-negative, dice resolved. */
 function stubContext() {
-  const problems: string[] = [];
+  const problems = new Set<string>();
   const store: Record<string, unknown> = { globalAlpha: 1 };
   const ctx = new Proxy(store, {
     get(target, prop: string) {
       if (prop in target) return target[prop];
       return (...args: unknown[]) => {
-        if (args.some((a) => typeof a === 'number' && !Number.isFinite(a))) {
-          problems.push(`${prop}(${args.join(', ')})`);
+        if (args.some((a) => typeof a === 'number' && !Number.isFinite(a))) problems.add(prop);
+        if (prop === 'arc' && (args[2] as number) < 0) problems.add('negative radius');
+        if (prop === 'fillText' && /\?$|[{}]/.test(String(args[0]).replace('что я?..', ''))) {
+          if (!String(args[0]).endsWith('друзья?') && args[0] !== 'Друг?') {
+            problems.add(`unresolved dice: ${args[0]}`);
+          }
         }
-        if (prop === 'arc' && (args[2] as number) < 0) problems.push(`arc radius ${args[2]}`);
         if (prop === 'measureText') return { width: 100 };
         if (prop.startsWith('create')) return { addColorStop: () => undefined };
         return undefined;
@@ -30,33 +34,37 @@ function stubContext() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, problems };
 }
 
-// jsdom has no canvas; glow sprites tolerate a missing context.
+// jsdom has no canvas; the stage then paints every tile itself.
 vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+
+const byId = (id?: string) => spells.find((s) => s.id === id);
 
 describe('spell scenes', () => {
   it.each(Object.entries(SCENES))('%s renders at any time', (id, scene) => {
-    const spell = spells.find((s) => s.id === id);
+    const spell = byId(id);
     expect(spell, 'scene id must exist in the compendium').toBeDefined();
 
     const { ctx, problems } = stubContext();
     const duration = sceneDuration(scene);
     for (let time = 0; time <= duration; time += 0.1) {
-      renderScene(ctx, 1600, scene, spell!, time);
+      renderScene(ctx, 1600, scene, spell!, time, byId(scene.borrows));
     }
-    expect(problems).toEqual([]);
+    expect([...problems]).toEqual([]);
     expect(duration).toBeGreaterThanOrEqual(3);
     expect(duration).toBeLessThanOrEqual(15);
+    expect(scene.board).toBeGreaterThanOrEqual(8);
+    expect(scene.board).toBeLessThanOrEqual(64);
   });
 
-  it.each(Object.entries(SCENES))('%s has ordered steps inside the timeline', (_id, scene) => {
-    const times = scene.steps.map((s) => s.at);
-    expect(times).toEqual([...times].sort((a, b) => a - b));
-    expect(times[0]).toBe(-scene.lead);
-    expect(times[times.length - 1]).toBeLessThan(scene.length);
+  it('takes damage dice from the spell description', () => {
+    const text = 'Наносит 5d6 урона и 1d4+1 потом.\n\nКритический Успех: 9d9.';
+    const dice = { own: extractDice(text), borrowed: ['1d6+1'] };
+    expect(fillDice('{1} + {2} / {b1}', dice)).toBe('5d6 + 1d4+1 / 1d6+1');
   });
 
   it('parses the Will cost', () => {
     expect(willCost('Воля (2)')).toBe(2);
+    expect(willCost('Опционально — Воля (1)')).toBe(0);
     expect(willCost(undefined)).toBe(0);
   });
 });

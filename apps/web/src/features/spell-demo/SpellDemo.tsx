@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import '@fontsource-variable/unbounded';
-import { COLS, ROWS } from './kit';
-import { renderScene, sceneDuration } from './render';
+import '@fontsource-variable/onest';
+import type { Spell } from '@/entities/compendium/types';
+import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
+import { renderScene, sceneDuration, sceneLead } from './render';
 import type { SpellInfo, SpellScene } from './types';
 import styles from './SpellDemo.module.css';
 
@@ -15,28 +16,30 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
   const timeRef = useRef(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [visible, setVisible] = useState(false);
-  const [step, setStep] = useState(0);
   const duration = sceneDuration(scene);
-  const { name, actions, resources } = spell;
+  const { name, actions, resources, description, damageType } = spell;
+  const { resolve } = useCompendiumOverlay();
+  const borrowed = scene.borrows
+    ? (resolve({ entityType: 'spells', id: scene.borrows }) as Spell | null)
+    : null;
 
   const paint = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const time = timeRef.current;
-    renderScene(ctx, canvas.width, scene, { name, actions, resources }, time);
+    const info = { name, actions, resources, description, damageType };
+    renderScene(ctx, canvas.width, scene, info, time, borrowed ?? undefined);
     if (sliderRef.current) sliderRef.current.value = String(time);
-    const current = scene.steps.findLastIndex((s) => s.at + scene.lead <= time + 1e-6);
-    setStep(Math.max(0, current));
-  }, [scene, name, actions, resources]);
+  }, [scene, name, actions, resources, description, damageType, borrowed]);
 
   useEffect(() => {
-    timeRef.current = prefersReducedMotion() ? scene.lead + scene.poster : 0;
+    timeRef.current = prefersReducedMotion() ? sceneLead(scene) + scene.poster : 0;
     paint();
     let alive = true;
     // Canvas text does not trigger a repaint when the web font arrives.
     document.fonts
-      ?.load('800 40px "Unbounded Variable"', `${name} 2d6`)
+      ?.load('800 40px "Onest Variable"', `${name} 2d6`)
       .then(() => alive && paint())
       .catch(() => undefined);
     return () => {
@@ -51,7 +54,7 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
       const width = Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1));
       if (!width || width === canvas.width) return;
       canvas.width = width;
-      canvas.height = Math.round((width * ROWS) / COLS);
+      canvas.height = Math.round((width * 9) / 16);
       paint();
     });
     const seen = new IntersectionObserver(([entry]) => setVisible(Boolean(entry?.isIntersecting)), {
@@ -86,8 +89,8 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
       <canvas
         ref={canvasRef}
         className={styles.canvas}
-        width={COLS * 60}
-        height={ROWS * 60}
+        width={960}
+        height={540}
         role="img"
         aria-label={`Демонстрация заклинания «${name}»`}
         onClick={() => setPlaying((p) => !p)}
@@ -119,7 +122,6 @@ export function SpellDemo({ scene, spell }: { scene: SpellScene; spell: SpellInf
           }}
         />
       </div>
-      <figcaption className={styles.caption}>{scene.steps[step]?.text}</figcaption>
     </figure>
   );
 }

@@ -1,299 +1,212 @@
-import { DISTANCE, PALETTE, type Point } from '../kit';
+import { REACH, type P3, type Pt } from '../stage';
 import {
-  RANGE,
-  zoomIn,
-  fixed,
-  mix,
-  curve,
+  blend,
+  arcPath,
   decay,
-  stroke,
-  fill,
+  beam,
+  glow,
+  shard,
   dart,
-  needle,
+  shock,
   chain,
-} from '../props';
+  bands,
+  rift,
+  debris,
+  sword,
+  prelude,
+} from '../fx';
 import { clamp01, lerp, easeIn, easeOut, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
 function arcaneShield(): SpellScene {
-  const color = '#b18cff';
-  const ally: Point = [7.5, 4.5];
-  const [x, y] = ally;
+  const color = '#a78bff';
+  const pal: Pt = [0.5, -0.5];
   const strike = 0.75;
-  const gone = 2;
+  const gone = 2.1;
   return {
     color,
-    lead: 3.4,
-    length: 3.9,
-    caster: [6.5, 5.5],
-    range: { cells: DISTANCE.near, label: 'Близкая дистанция' },
+    board: 8,
+    focus: [0.6, -0.8],
+    zoom: 1.45,
+    lead: 3,
+    length: 3.8,
     reaction: true,
-    poster: strike + 0.05,
-    camera: [
-      { at: -9, x: 8.7, y: 4.8, zoom: 1.6 },
-      { at: -0.95, x: 7.9, y: 4.6, zoom: 2.1 },
-    ],
-    shakes: [{ at: strike, power: 0.22 }],
-    steps: [
-      { at: -3.4, text: 'Союзник стоит на Близкой Дистанции от Заклинателя.' },
-      { at: -2.2, text: 'Триггер: враг проводит Атакующее действие.' },
-      { at: -1.1, text: 'Реакция: Заклинатель отвечает прямо посреди чужого хода.' },
-      { at: 0.05, text: 'Вокруг цели вспыхивает контур: Уклонение (+2) от следующей Атаки.' },
-      { at: strike, text: 'Удар уходит в сторону.' },
-      { at: gone - 0.2, text: 'Щит держится до этой Атаки, потом гаснет.' },
-    ],
+    poster: 0.6,
     draw(k, t) {
-      const approach = seg(t, -2.7, -1.5);
+      const walk = seg(t, -2.7, -1.5);
       const swing = seg(t, strike - 0.18, strike, easeIn);
-      const recoil = seg(t, strike, strike + 0.3, easeOut);
+      const back = seg(t, strike, strike + 0.3, easeOut);
+      const foe = blend([3.5, -3.5], [1.6, -1.6], walk);
+      const at: Pt = [foe[0] - swing * 0.2 + back * 0.5, foe[1] + swing * 0.2 - back * 0.5];
+      prelude(k, [-0.5, 0.5], REACH.near, 3);
+      k.mage([-0.5, 0.5]);
+      k.pal(pal);
+      k.foe(at, { hits: [strike] });
       const raise = seg(t, -1.6, -1.2, easeOut);
-      const ex = lerp(13.5, 9, approach) - swing * 0.35 + recoil * 0.85;
-
-      k.actor('caster', 6.5, 5.5);
-      k.actor('ally', x, y, { mood: t > strike + 0.4 ? 'happy' : 'normal' });
-      k.actor('enemy', ex, y, { hits: [strike], tilt: recoil * 0.2 - swing * 0.2 });
-      const angle = lerp(-2.2, -1.1, raise) - swing * 1.9 + recoil * 2.1;
-      k.blade(ex - 0.32, y - 0.05, angle);
-
-      // Hexagonal ward: two counter-rotating outlines with a spark on every corner.
-      const on = seg(t, 0, 0.25, easeOut);
-      const off = seg(t, gone - 0.2, gone + 0.2);
-      const alpha = on * (1 - off);
+      sword(k, [at[0] - 0.3, at[1] + 0.35, 0.55], lerp(-2.2, -1.1, raise) - swing * 1.9 + back * 2);
+      const on = seg(t, 0, 0.25, easeOut) * (1 - seg(t, gone - 0.2, gone));
       const bump = 1 - clamp01(Math.abs(t - strike) / 0.2);
-      const r = lerp(1.6, 0.78, on) + off * 0.5;
-      k.glow(x, y, 1.6 + bump, color, alpha * (0.45 + bump * 0.5));
-      for (const [spin, scale] of [
-        [0.7, 1],
-        [-0.9, 0.86],
-      ] as const) {
-        k.scoped(alpha, (ctx) => {
-          ctx.translate(x, y);
-          ctx.rotate(t * spin);
-          k.neon(color, 0.35);
-          ctx.strokeStyle = scale === 1 ? '#e2d4ff' : color;
-          ctx.fillStyle = `${color}22`;
-          ctx.lineWidth = 0.055;
-          ctx.beginPath();
-          for (let j = 0; j < 6; j++) {
-            const a = (j / 6) * Math.PI * 2;
-            ctx.lineTo(Math.cos(a) * r * scale, Math.sin(a) * r * scale);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-      }
-      for (let j = 0; j < 6; j++) {
-        const a = (j / 6) * Math.PI * 2 + t * 0.7;
-        k.orb(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.05, '#e2d4ff', alpha);
-      }
-
-      k.ring(t - strike, x + 0.7, y, 1.5, '#e2d4ff', 0.45, 0.14);
-      k.burst(t - strike, x + 0.75, y, '#e2d4ff', { n: 34, speed: 6, spread: 2.4, seed: 9 });
-      k.pop(t - strike - 0.05, x + 2.5, y + 0.15, 'Мимо', PALETTE.ink, 0.45);
-      k.burst(t - gone, x, y, color, { n: 22, speed: 2.4, seed: 2 });
-      k.status(x, y - 1.35, 'Уклонение +2', '#e2d4ff', windowed(t, 0.2, gone, 0.15));
+      k.lamp(...pal, 0.5, color, on * (0.7 + bump));
+      k.glass(...pal, 0, 1.05 + bump * 0.1 + (1 - on) * 0.4, 1.1 + bump * 0.1, color, on);
+      glow(k, [...pal, 0.5], 1.6, color, on * 0.35 + bump * 0.5);
+      shock(k, [1.05, -1.05], 0.8, strike, '#d9ccff', 14);
+      debris(k, [...pal, 0.6], gone - 0.15, color, 8, 1);
+      k.status(pal, 'Уклонение +2', 0.2, gone);
+      k.hurt(pal, strike, 'Мимо', { kind: '', life: 1.3 });
     },
   };
 }
 
 function arcaneVolley(): SpellScene {
-  const color = '#b18cff';
-  const [cx, cy]: Point = [2.5, 4.5];
-  const enemies: Point[] = [
-    [8.5, 2.5],
-    [9.5, 4.5],
-    [8.5, 6.5],
+  const color = '#a78bff';
+  const mage: Pt = [-3.5, 2.5];
+  const foes: Pt[] = [
+    [1.5, -3.5],
+    [2.5, -1.5],
+    [3.5, 0.5],
   ];
   const second = 3;
-  const flight = 0.45;
-  // First volley is spread between the enemies, the second one goes into a single target.
+  const flight = 0.5;
   const shots = Array.from({ length: 12 }, (_, j) => ({
     wave: j < 6 ? 0 : 1,
     slot: j % 6,
-    at: (j < 6 ? 0.35 : second) + (j % 6) * 0.13,
+    at: (j < 6 ? 0.3 : second) + (j % 6) * 0.13,
     target: j < 6 ? j % 3 : 1,
   }));
-  const orbit = (slot: number, t: number): Point => {
-    const a = (slot / 6) * Math.PI * 2 + t * 3.4;
-    return [cx + Math.cos(a) * 0.85, cy + Math.sin(a) * 0.85];
+  const orbit = (slot: number, t: number): P3 => {
+    const a = (slot / 6) * Math.PI * 2 + t * 3.2;
+    return [mage[0] + Math.cos(a) * 0.95, mage[1] + Math.sin(a) * 0.95, 0.85];
   };
-  const hitsOf = (target: number) =>
-    shots.filter((s) => s.target === target).map((s) => s.at + flight);
   return {
     color,
-    lead: 2.2,
-    length: 5.8,
-    caster: [cx, cy],
-    range: RANGE.medium,
-    camera: zoomIn(6.6, 4.3, 1.3),
-    poster: 0.95,
-    steps: [
-      { at: -2.2, text: 'Цели на Средней Дистанции, можно несколько сразу.' },
-      { at: -1.1, text: '3 действия и 2 Воли: вокруг Заклинателя кружат аркановые стрелы.' },
-      { at: 0.35, text: 'За ход вылетает до 6 стрел, каждая наносит 1d4 колющего урона.' },
-      { at: 1.8, text: 'Концентрация держит залп: 2 действия в ход, и стрелы собираются снова.' },
-      { at: second, text: 'Стрелы можно распределить между врагами или выпустить все в одного.' },
-    ],
+    board: 16,
+    focus: [-0.2, -0.3],
+    zoom: 1.05,
+    length: 5.6,
+    poster: 1,
     draw(k, t) {
-      k.actor('caster', cx, cy);
-      k.status(cx, cy + 1.35, 'Концентрация', color, windowed(t, 1.8, 5.5));
-      enemies.forEach((p, j) => {
-        const hits = hitsOf(j);
-        k.actor('enemy', ...p, { hits, mood: t > hits[0] ? 'hurt' : 'normal' });
+      prelude(k, mage, REACH.medium);
+      k.mage(mage);
+      k.lamp(...mage, 0.9, color, 0.6);
+      foes.forEach((p, j) => {
+        const mine = shots.filter((s) => s.target === j).map((s) => s.at + flight);
+        k.foe(p, { hits: mine });
+        k.hurt(p, mine[0], j === 1 ? '{1} × 2' : '{1} × 2');
       });
-      shots.forEach(({ wave, slot, at, target }, j) => {
+      k.hurt(foes[1], second + flight, '{1} × 6', { life: 2 });
+      shots.forEach(({ wave, slot, at, target }) => {
         const born = wave ? 1.9 + slot * 0.12 : -0.9 + slot * 0.12;
+        const from = orbit(slot, at);
+        const goal: P3 = [...foes[target], 0.4];
         if (t < at) {
           const show = seg(t, born, born + 0.25);
-          const [x, y] = orbit(slot, t);
-          const a = (slot / 6) * Math.PI * 2 + t * 3.4 + Math.PI / 2;
-          k.trail((past) => orbit(slot, past), t, born, 0.07 * show, color, 0.22);
-          needle(k, x, y, a, 0.42 * show, color, show);
-          return;
+          shard(k, orbit(slot, t), orbit(slot, t + 0.05), 0.3 * show, color, show);
         }
-        const from = orbit(slot, at);
-        const goal = enemies[target];
-        const via: Point = [5.5, 4.5 + (slot - 2.5) * 1.5];
-        dart(k, curve(from, via, goal), t, at, at + flight, color);
-        k.burst(t - at - flight, ...goal, '#e2d4ff', { n: 10, speed: 3.5, seed: j + 1 });
-        const lift = wave ? (slot % 3) * 0.5 - 0.1 : 0;
-        const side = wave ? (slot < 3 ? -0.55 : 0.55) : slot < 3 ? -0.35 : 0.35;
-        k.pop(t - at - flight, goal[0] + side, goal[1] - lift, '1d4', '#e2d4ff', 0.4);
+        dart(k, arcPath(from, goal, 0.7, (slot - 2.5) * 0.45), at, at + flight, 0.36, color);
+        if (t > at + flight) shock(k, foes[target], 0.6, at + flight, '#d9ccff', 5);
       });
+      k.status(mage, 'Концентрация', 1.8, 5.3);
     },
   };
 }
 
 function arcaneSlash(): SpellScene {
-  const color = '#a98bff';
-  const y = 4.5;
+  const color = '#a78bff';
   const go = 0.55;
-  const stop = 0.95;
-  const start = 4.1;
-  const end = 7;
-  const reach = (x: number) => go + ((x - start) / (end - start)) * (stop - go);
+  const stop = 1;
+  const y = 0.5;
+  const reach = (x: number) => go + ((x + 2) / 3.4) * (stop - go);
   return {
     color,
-    lead: 2.2,
-    length: 3.9,
-    caster: [3.5, y],
-    range: RANGE.small,
-    camera: zoomIn(5.6, 4.3, 1.9),
-    poster: 0.78,
-    shakes: [{ at: go + 0.1, power: 0.25 }],
-    steps: [
-      { at: -2.2, text: 'Бьёт по линии перед Заклинателем на Малую Дистанцию.' },
-      { at: -1.1, text: '2 действия: рука медленно опускается и вспарывает воздух.' },
-      { at: 0, text: 'Разрез на миг замирает…' },
-      { at: go, text: '…и летит вперёд: 2d6 режущего урона всем на линии.' },
-      { at: 2, text: 'Кто стоит дальше Малой Дистанции, вне опасности.' },
-    ],
+    board: 12,
+    focus: [-0.3, 0.3],
+    zoom: 1.3,
+    length: 3.6,
+    poster: 0.8,
+    shakes: [{ at: go + 0.1, power: 0.08 }],
     draw(k, t) {
-      k.strip(4, 4, 3, 1, color, windowed(t, -0.2, 2.4, 0.3), seg(t, -0.2, 0.5));
-      k.actor('caster', 3.5, y);
-      for (const x of [5.5, 6.5]) {
-        const hit = reach(x);
-        k.actor('enemy', x, y, { hits: [hit], mood: t > hit ? 'hurt' : 'normal' });
-      }
-      k.actor('enemy', 8.5, y);
-
-      // The rift: a thin vertical slit that swells into a flying crescent.
+      prelude(k, [-2.5, y], REACH.small);
+      k.strip(-2, 0, 3, 1, windowed(t, -0.2, 2.6, 0.3), seg(t, -0.2, 0.4));
+      k.mage([-2.5, y]);
+      for (const x of [-0.5, 0.5]) k.foe([x, y], { hits: [reach(x)] });
+      k.foe([2.5, y]);
       const open = seg(t, -0.7, 0.35);
       const fly = seg(t, go, stop);
-      const fade = 1 - seg(t, stop, stop + 0.25);
-      const x = lerp(start, end + 0.3, fly);
-      const h = lerp(0.15, 1.05, open) * (1 + fly * 0.35);
-      const w = 0.05 + fly * 0.42 + Math.sin(t * 40) * 0.01;
-      if (t > go)
-        k.trail((p) => [lerp(start, end + 0.3, seg(p, go, stop)), y], t, go, 0.5, color, 0.3);
-      k.glow(x, y, 1.6, color, open * fade * 0.7);
-      for (const [tint, scale] of [
-        [color, 1],
-        ['#ffffff', 0.55],
-      ] as const) {
-        fill(
-          k,
-          tint,
-          (ctx) => {
-            ctx.moveTo(x - 0.05, y - h * scale);
-            ctx.quadraticCurveTo(x + w * 2 * scale, y, x - 0.05, y + h * scale);
-            ctx.quadraticCurveTo(x + w * 0.5 * scale - 0.05, y, x - 0.05, y - h * scale);
-          },
-          { alpha: open * fade, glow: 0.4 },
-        );
+      const alpha = open * (1 - seg(t, stop, stop + 0.25));
+      const x = lerp(-1.9, 1.3, fly);
+      const tall = lerp(0.2, 1.5, open);
+      k.lamp(x, y, 0.6, color, alpha * 1.1);
+      glow(k, [x, y, 0.7], 1.5, color, alpha * 0.7);
+      // Upright crescent facing the flight.
+      for (let j = 3; j >= 0; j--) {
+        const back = j * 0.16 * fly;
+        const edge = Array.from({ length: 13 }, (_, q): P3 => {
+          const v = (q / 12) * Math.PI;
+          return [x - back + Math.sin(v) * 0.42 * (0.2 + fly), y, tall * (0.5 - Math.cos(v) * 0.5)];
+        });
+        beam(k, edge, color, 0.15 - j * 0.02, alpha * (1 - j * 0.27), x + y + 0.6, j === 0);
       }
-      // The cut it leaves in the air.
-      stroke(
+      beam(
         k,
-        '#e2d4ff',
-        (ctx) => {
-          ctx.moveTo(start, y);
-          ctx.lineTo(lerp(start, end, fly), y);
-        },
-        { width: 0.05, alpha: decay(t, go, 1.4) },
+        [
+          [-2, y, 0.03],
+          [lerp(-2, 1, fly), y, 0.03],
+        ],
+        color,
+        0.07,
+        decay(t, go, 1.8),
+        -20,
       );
-      [5.5, 6.5].forEach((ex, j) => {
-        k.burst(t - reach(ex), ex, y, '#e2d4ff', { n: 24, speed: 5, spread: 2, seed: j + 4 });
-        k.pop(t - reach(ex), ex + (j ? 0.45 : -0.35), y, '2d6', '#e2d4ff', 0.42);
-      });
+      for (const p of [-0.5, 0.5]) {
+        shock(k, [p, y], 0.7, reach(p), '#d9ccff', 7);
+        k.hurt([p, y], reach(p), '{1}', { z: p > 0 ? 1.55 : 2 });
+      }
     },
   };
 }
 
 function arcaneChains(): SpellScene {
-  const color = '#c3a6ff';
-  const [x, y]: Point = [7.5, 4.5];
-  const caught = 0.5;
-  const anchors = Array.from({ length: 6 }, (_, j): Point => {
-    const a = (j / 6) * Math.PI * 2 + 0.4;
-    return [x + Math.cos(a) * 1.9, y + Math.sin(a) * 1.5];
-  });
+  const color = '#a78bff';
+  const foe: Pt = [0.5, -0.5];
+  const caught = 0.75;
+  const end = 4.7;
+  const roots: Pt[] = [
+    [-0.75, -1.35],
+    [1.35, -1.75],
+    [1.8, 0.2],
+    [0.1, 0.95],
+  ];
   return {
     color,
-    lead: 2.2,
-    length: 4.8,
-    caster: [6.5, 5.5],
-    range: RANGE.near,
-    camera: fixed(7.3, 4.6, 2.1),
-    poster: 0.62,
-    shakes: [{ at: caught, power: 0.14 }],
-    steps: [
-      { at: -2.2, text: 'Цель стоит вплотную, на Близкой Дистанции.' },
-      { at: -1.1, text: '2 действия, дальше Концентрация.' },
-      { at: 0.1, text: 'Из земли и воздуха вырываются сияющие цепи.' },
-      { at: caught, text: 'Попадание и Наложение: цель Обездвижена.' },
-      {
-        at: 2.2,
-        text: 'Цель рвётся, а Заклинатель каждый ход бросает Наложение, чтобы удержать её.',
-      },
-    ],
+    board: 12,
+    focus: [0.2, -0.3],
+    zoom: 1.15,
+    length: 5,
+    poster: 1.1,
     draw(k, t) {
-      const pull = t > 1.4 ? Math.sin(t * 13) * 0.06 * windowed(t, 1.4, 4.4, 0.5) : 0;
-      const hold = seg(t, caught, caught + 0.15);
-      k.actor('caster', 6.5, 5.5);
-      k.actor('enemy', x + pull, y, { hits: [caught], mood: hold > 0.5 ? 'hurt' : 'normal' });
-      anchors.forEach((a, j) => {
-        const from = 0.05 + j * 0.04;
-        const out = seg(t, from, caught, easeIn);
-        const tip = mix(a, [x + pull, y], out * 0.88);
-        k.glow(...a, 0.55, color, seg(t, from - 0.1, from + 0.1) * 0.8);
-        k.ring(t - from, ...a, 0.5, color, 0.4, 0.07);
-        if (t > from) chain(k, a, tip, color);
-        k.burst(t - from, ...a, color, { n: 8, speed: 2, seed: j + 20 });
-      });
-      // Two loops tighten around the body.
-      for (const tilt of [-0.5, 0.5]) {
-        stroke(
+      const alive = 1 - seg(t, end - 0.3, end);
+      const tight = seg(t, caught - 0.25, caught);
+      prelude(k, [-0.5, 0.5], REACH.near);
+      k.mage([-0.5, 0.5]);
+      const pull = Math.sin(t * 9) * 0.07 * windowed(t, 1.8, 4, 0.3);
+      k.foe(foe, { hits: [caught], dx: pull });
+      k.lamp(...foe, 0.4, color, tight * alive * 0.9);
+      k.spot(foe, windowed(t, 0, end, 0.2));
+      roots.forEach((q, j) => {
+        const at = j * 0.07;
+        rift(k, q, seg(t, at, at + 0.15) * alive, color);
+        chain(
           k,
-          '#efe6ff',
-          (ctx) =>
-            ctx.ellipse(x + pull, y, lerp(0.9, 0.46, hold), lerp(0.5, 0.2, hold), tilt, 0, 7),
-          { width: 0.07, alpha: hold },
+          [...q, 0],
+          [...foe, 0.38],
+          seg(t, at + 0.1, at + 0.45) * alive,
+          0.3 * (1 - tight),
+          color,
         );
-      }
-      k.ring(t - caught, x, y, 1.1, color, 0.45);
-      k.status(x, y - 1.05, 'Обездвиженность', color, windowed(t, caught + 0.1, 4.5, 0.2));
+      });
+      bands(k, foe, tight * alive, color);
+      shock(k, foe, 0.9, caught, color, 8);
+      k.status(foe, 'Обездвиженность', caught + 0.1, end);
     },
   };
 }

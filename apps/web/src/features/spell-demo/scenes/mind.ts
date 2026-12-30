@@ -1,358 +1,305 @@
-import { DISTANCE, PALETTE, type Point } from '../kit';
-import { RANGE, zoomIn, curve, decay, stroke, fill, heart } from '../props';
+import { REACH, TEAM, type P3, type Pt, type Stage } from '../stage';
+import {
+  blend,
+  arcPath,
+  decay,
+  beam,
+  glow,
+  orb,
+  shard,
+  shock,
+  ripple,
+  blast,
+  debris,
+  sword,
+  heart,
+  prelude,
+} from '../fx';
 import { clamp01, lerp, easeIn, easeOut, easeInOut, seg, windowed, hash, phase } from '../timing';
 import type { SpellScene } from '../types';
 
 function command(): SpellScene {
-  const color = '#c77dff';
-  const target: Point = [9.5, 4.5];
-  const [x, y] = target;
-  const caught = 1.2;
+  const color = '#c07bff';
+  const mage: Pt = [-3.5, 2.5];
+  const foe: Pt = [2.5, -2.5];
+  const caught = 1.1;
   const drop = 2;
-  const free = 3.2;
+  const free = 3.3;
   return {
     color,
-    lead: 2.2,
-    length: 5.4,
-    caster: [3.5, 4.5],
-    range: { cells: DISTANCE.medium, label: 'Средняя дистанция' },
-    poster: caught + 0.35,
-    camera: [
-      { at: -9, x: 8, y: 4.5, zoom: 1 },
-      { at: -0.95, x: 6.5, y: 4.4, zoom: 1.65 },
-    ],
-    steps: [
-      { at: -2.2, text: 'Одна цель на Средней Дистанции, и она должна слышать Заклинателя.' },
-      { at: -1.1, text: '2 действия. За 2 Воли можно применить и как Реакцию.' },
-      { at: 0.25, text: 'Приказ произносится вслух. Бросок на Попадание не нужен.' },
-      { at: caught, text: 'Наложение: чужая воля заглушает мысли цели.' },
-      { at: drop, text: 'Цель исполняет одно простое действие, например бросает оружие.' },
-      { at: free, text: 'Эффект мгновенный: дальше цель снова владеет собой.' },
-    ],
+    board: 16,
+    focus: [-0.3, -0.2],
+    zoom: 1.08,
+    length: 5,
+    poster: 1.7,
     draw(k, t) {
-      const held = seg(t, caught - 0.1, caught + 0.2) - seg(t, free - 0.2, free + 0.2);
-
-      // Voice waves travelling to the target.
-      for (let j = 0; j < 5; j++) {
-        const u = clamp01((t - 0.3 - j * 0.14) / 0.75);
+      prelude(k, mage, REACH.medium);
+      const held = windowed(t, caught, free, 0.2);
+      k.spot(foe, windowed(t, -0.6, free, 0.2));
+      k.mage(mage);
+      k.foe(foe, { tint: [color, held * 0.7], hits: [caught] });
+      k.lamp(...foe, 0.5, color, held);
+      glow(k, [...foe, 0.4], 1.3, color, held * 0.5);
+      // The voice: arcs travelling to the target.
+      for (let j = 0; j < 4; j++) {
+        const u = clamp01((t - 0.2 - j * 0.15) / 0.75);
         if (u <= 0 || u >= 1) continue;
-        k.scoped(Math.sin(Math.PI * u) * 0.9, (ctx) => {
-          k.neon(color, 0.3);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 0.08;
-          ctx.beginPath();
-          ctx.arc(lerp(3.7, x - 0.8, u), y, 0.35 + u * 0.35, -0.8, 0.8);
-          ctx.stroke();
+        const p = blend(mage, foe, 0.1 + u * 0.82);
+        const r = 0.28 + u * 0.2;
+        const ring = Array.from({ length: 9 }, (_, q): P3 => {
+          const v = (q / 8 - 0.5) * 2;
+          const bow = (1 - v * v) * 0.16;
+          return [p[0] + v * r * 0.7 + bow, p[1] + v * r * 0.7 - bow, 0.6 + v * r * 0.5];
         });
+        beam(k, ring, color, 0.09, Math.sin(Math.PI * u));
+        k.lamp(...p, 0.6, color, 0.3 * Math.sin(Math.PI * u));
       }
-
-      k.actor('caster', 3.5, 4.5);
-
-      const fall = seg(t, drop, drop + 0.45, easeIn);
-      const slide = seg(t, drop + 0.45, drop + 1, easeOut);
-      k.blade(
-        x - 0.4 - fall * 0.35 - slide * 0.7,
-        y + 0.05 + fall * 0.95,
-        lerp(-1.9, 0, fall) + slide * 2.6,
+      thought(
+        k,
+        foe,
+        seg(t, caught, caught + 0.2, easeOut) * (1 - seg(t, free - 0.2, free)),
+        '#9b52dc',
       );
-      k.burst(t - drop - 0.45, x - 0.75, y + 1, PALETTE.ink, { n: 10, speed: 2, seed: 5 });
-
-      k.glow(x, y, 1.3, color, held * 0.4);
-      k.actor('enemy', x, y, { hits: [caught] });
-      k.actor('enemy', x, y, { color, alpha: held, mood: 'closed' });
-      k.ring(t - caught, x, y, 1.3, color, 0.5);
-
-      // Crown of sparks circling the controlled head.
-      for (let j = 0; j < 6; j++) {
-        const a = (j / 6) * Math.PI * 2 + t * 3.2;
-        k.orb(x + Math.cos(a) * 0.62, y - 0.42 + Math.sin(a) * 0.17, 0.035, '#ecd0ff', held);
-      }
-
-      k.bubble(3.5, 4.5, 'Брось оружие!', color, windowed(t, 0.27, 2.3, 0.12));
-      k.bubble(x, y, 'Эй, что я?..', PALETTE.enemy, windowed(t, free + 0.3, 5, 0.12));
+      const fall = seg(t, drop, drop + 0.4, easeIn);
+      sword(
+        k,
+        [
+          lerp(2.1, 1.7, fall),
+          lerp(-2.1, -1.5, fall),
+          lerp(0.5, 0.06, fall) + Math.sin(Math.PI * fall) * 0.35,
+        ],
+        lerp(-1.9, 0.35, fall),
+      );
+      k.say(mage, 'Брось оружие!', 0.15, 2.4);
+      k.say(foe, 'Эй, что я?..', free + 0.1, 4.8, '#e2604f');
     },
   };
 }
 
+/** Thought cloud with the order inside: a sword and an arrow down. */
+function thought(k: Stage, [x, y]: Pt, u: number, color: string) {
+  if (u <= 0) return;
+  k.add(1050, () => {
+    const { ctx } = k;
+    ctx.translate(...k.p(x, y, 1.25));
+    ctx.scale(u, u);
+    const puff = (cx: number, cy: number, w: number, h: number) => {
+      ctx.fillStyle = TEAM.ink;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.07;
+      ctx.beginPath();
+      for (let j = 0; j < 48; j++) {
+        const a = (j / 48) * Math.PI * 2;
+        const r = 1 + Math.abs(Math.sin(a * 4)) * 0.13;
+        ctx.lineTo(cx + Math.cos(a) * w * r, cy + Math.sin(a) * h * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    puff(0.22, -0.05, 0.07, 0.07);
+    puff(0.38, -0.26, 0.12, 0.11);
+    puff(0.9, -0.95, 0.82, 0.52);
+    ctx.strokeStyle = '#7f8d96';
+    ctx.lineWidth = 0.1;
+    ctx.beginPath();
+    ctx.moveTo(0.6, -1.12);
+    ctx.lineTo(0.6, -0.62);
+    ctx.stroke();
+    ctx.strokeStyle = '#8a6536';
+    ctx.beginPath();
+    ctx.moveTo(0.46, -1.14);
+    ctx.lineTo(0.74, -1.14);
+    ctx.moveTo(0.6, -1.28);
+    ctx.lineTo(0.6, -1.14);
+    ctx.stroke();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.11;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1.2, -1.2);
+    ctx.lineTo(1.2, -0.7);
+    ctx.moveTo(1.02, -0.88);
+    ctx.lineTo(1.2, -0.68);
+    ctx.lineTo(1.38, -0.88);
+    ctx.stroke();
+  });
+}
+
 function infatuation(): SpellScene {
   const color = '#ff7fc4';
-  const [cx, cy]: Point = [3.5, 4.5];
+  const mage: Pt = [-3.5, 2.5];
   const smitten = 1.2;
   return {
     color,
-    lead: 2.2,
-    length: 5.2,
-    caster: [cx, cy],
-    range: RANGE.medium,
-    camera: zoomIn(6.4, 4.2, 1.65),
-    poster: 1.9,
-    steps: [
-      { at: -2.2, text: 'Враг на Средней Дистанции и настроен решительно.' },
-      { at: -1.1, text: '2 действия, Бросок на Попадание не нужен.' },
-      { at: 0.1, text: 'Мягкий шёпот вплетается в сознание цели.' },
-      { at: smitten, text: 'Наложение: Очарование. Заклинатель для неё теперь союзник.' },
-      { at: 2.7, text: 'Навредить ему сознательно она не может.' },
-      { at: 3.8, text: 'Каждый ход Заклинатель повторяет бросок, иначе чары развеются.' },
-    ],
+    board: 16,
+    focus: [-0.3, -0.2],
+    zoom: 1.1,
+    length: 4.9,
+    poster: 1.7,
     draw(k, t) {
+      prelude(k, mage, REACH.medium);
       const love = seg(t, smitten - 0.1, smitten + 0.4);
-      const rush = seg(t, -1.9, -1.2) + seg(t, 1.8, 2.6) * 1.1;
-      const ex = 10 - rush * 0.9;
-      const lane = (j: number) => curve([cx + 0.4, cy], [6, 2.4 + (j % 4) * 1.4], [ex, cy - 0.1]);
-      for (let j = 0; j < 9; j++) {
-        const u = (t - 0.05 - j * 0.1) / 0.95;
+      const walk = seg(t, -1.6, -0.9) * 0.15 + seg(t, 1.9, 2.8) * 0.45;
+      const foe = blend([2.5, -2.5], mage, walk);
+      k.mage(mage);
+      const sway = Math.sin(t * 4) * 0.08 * love;
+      k.foe(foe, { tint: [color, love * 0.6], dx: sway, name: love > 0.5 ? 'Друг?' : undefined });
+      k.lamp(...foe, 0.5, color, love * 0.8);
+      const lane = arcPath([...mage, 0.7], [...blend([2.5, -2.5], mage, 0.15), 0.5], 0.9);
+      for (let j = 0; j < 8; j++) {
+        const u = (t - 0.05 - j * 0.11) / 0.95;
         if (u <= 0 || u >= 1) continue;
-        const [x, y] = lane(j)(easeInOut(u));
-        k.glow(x, y, 0.6, color, 0.5);
+        const q = lane(easeInOut(u));
+        k.lamp(...q, color, 0.25);
         heart(
           k,
-          x,
-          y,
-          0.13 + (j % 3) * 0.04,
+          [q[0], q[1], q[2] + Math.sin(j * 2 + t * 5) * 0.2],
+          0.15 + (j % 3) * 0.04,
           color,
           Math.sin(Math.PI * u) + 0.2,
-          Math.sin(t * 6 + j) * 0.3,
         );
       }
-      k.actor('caster', cx, cy);
-      const sway = Math.sin(t * 4) * 0.14 * love;
-      k.glow(ex, cy, 1.5, color, love * 0.45);
-      k.actor('enemy', ex, cy, { tilt: sway, mood: love > 0.5 ? 'happy' : 'normal' });
-      k.actor('enemy', ex, cy, { color, alpha: love * 0.55, mood: 'happy', tilt: sway });
-      for (const side of [-1, 1])
-        heart(k, ex + side * 0.13 - 0.07, cy - 0.02, 0.09, '#fff0f8', love);
-
-      // The raised sword turns into a bouquet of hearts.
-      const drop = seg(t, smitten + 0.1, smitten + 0.6);
-      k.blade(ex - 0.38, cy + 0.05, lerp(-2, -4.5, drop), 1 - drop);
-      const gift = seg(t, 2, 2.5, easeOut);
-      stroke(
-        k,
-        '#7ddc5a',
-        (ctx) => {
-          for (const side of [-1, 0, 1]) {
-            ctx.moveTo(ex - 0.5, cy + 0.35);
-            ctx.lineTo(ex - 0.62 + side * 0.14, cy - 0.02);
-          }
-        },
-        { width: 0.04, alpha: gift, glow: 0 },
-      );
-      for (const side of [-1, 0, 1]) {
+      const gone = seg(t, smitten + 0.1, smitten + 0.6);
+      sword(k, [foe[0] - 0.4, foe[1] + 0.4, 0.5], lerp(-2, -4.5, gone), 1 - gone);
+      const gift = seg(t, 1.9, 2.4, easeOut);
+      for (const j of [-1, 0, 1]) {
         heart(
           k,
-          ex - 0.62 + side * 0.17,
-          cy - 0.12 - (side ? 0 : 0.1),
-          0.12 * gift,
-          '#ff9ed4',
+          [foe[0] - 0.4 + j * 0.16, foe[1] + 0.45 - j * 0.16, 0.6 + (j ? 0 : 0.12)],
+          0.13 * gift,
+          color,
           gift,
         );
       }
-      for (let j = 0; j < 7; j++) {
-        const u = phase(t * 0.55 + j / 7);
+      for (let j = 0; j < 6; j++) {
+        const u = phase(t * 0.5 + j / 6);
         heart(
           k,
-          ex + (hash(141, j) - 0.5) * 1.1,
-          cy - 0.4 - u * 1.1,
+          [foe[0] + (hash(j, 141) - 0.5), foe[1] + (hash(j, 142) - 0.5), 0.8 + u],
           0.08,
           color,
           love * Math.sin(Math.PI * u),
         );
       }
-      k.ring(t - smitten, ex, cy, 1.4, color, 0.6);
-      k.bubble(cx, cy, 'Мы же друзья?', color, windowed(t, 0.1, 1.7, 0.12));
-      k.bubble(ex, cy - 0.35, 'Лучшие!', color, windowed(t, 2.7, 4.8, 0.15));
-      k.status(ex, cy + 1, 'Очарование', color, windowed(t, smitten + 0.2, 4.9, 0.2));
+      shock(k, blend([2.5, -2.5], mage, 0.15), 1.1, smitten, color, 8);
+      k.say(mage, 'Мы же друзья?', 0.1, 1.6);
+      k.say(foe, 'Лучшие!', 2.9, 4.6);
+      k.status(foe, 'Очарование', smitten + 0.2, 4.7);
     },
   };
 }
 
 function vertigo(): SpellScene {
-  const color = '#b78cff';
-  const [x, y]: Point = [8.5, 5];
-  const hit = 0.5;
-  const lost = 1.5;
-  const orb: Point = [8.5, 2.9];
+  const color = '#a987ff';
+  const mage: Pt = [-3.5, 2.5];
+  const foe: Pt = [2.5, -2.5];
+  const hit = 0.55;
+  const lost = 1.6;
   return {
     color,
-    lead: 2.2,
-    length: 4.4,
-    caster: [2.5, 5],
-    range: RANGE.medium,
-    camera: [...zoomIn(6, 4.3, 1.4), { at: 0.1, x: 6.4, y: 4.2, zoom: 1.6 }],
-    poster: 1,
-    steps: [
-      { at: -2.2, text: 'Вражеский маг удерживает своё заклинание Концентрацией.' },
-      { at: -1.1, text: '2 действия.' },
-      { at: 0.1, text: 'Мир перед глазами цели смазывается в кольца.' },
-      { at: hit, text: 'Попадание: 2d4 ментального урона.' },
-      { at: lost, text: 'Наложение (+1): цель теряет Концентрацию, её заклинание распадается.' },
-    ],
+    board: 16,
+    focus: [-0.3, -0.4],
+    zoom: 1.08,
+    length: 4.2,
+    poster: 1.1,
     draw(k, t) {
+      prelude(k, mage, REACH.medium);
       const spin = windowed(t, 0, 3.6, 0.5);
-      // Tilted rings make the ground around the victim swim.
-      for (let j = 0; j < 7; j++) {
-        const r = 0.5 + j * 0.27 + Math.sin(t * 3 + j) * 0.06;
-        const off = Math.sin(t * 2.6 + j * 0.8) * 0.18 * spin;
-        stroke(
-          k,
-          j % 2 ? color : '#e6d5ff',
-          (ctx) =>
-            ctx.ellipse(
-              x + off,
-              y + 0.1,
-              r,
-              r * 0.72,
-              Math.sin(t * 1.4 + j * 0.5) * 0.6,
-              t * 3 + j,
-              t * 3 + j + 4.6,
-            ),
-          { width: 0.06, alpha: spin * (1 - j / 9), glow: 0.15 },
-        );
+      // The floor around the victim swims.
+      k.lift = (x, y) => {
+        const d = Math.hypot(x - foe[0], y - foe[1]);
+        return d > 3.2 ? 0 : Math.sin(d * 2.4 - t * 6) * 0.12 * spin * (1 - d / 3.2);
+      };
+      for (let arm = 0; arm < 2; arm++) {
+        const line = Array.from({ length: 40 }, (_, j): P3 => {
+          const a = arm * Math.PI + (j / 39) * 8 - t * 4;
+          const d = 0.5 + (j / 39) * 2.1;
+          return [foe[0] + Math.cos(a) * d, foe[1] + Math.sin(a) * d, 0.12];
+        });
+        beam(k, line, color, 0.08, spin * 0.85, -300);
       }
-      stroke(
-        k,
-        color,
-        (ctx) => {
-          for (let j = 0; j <= 50; j++) {
-            const a = j * 0.26 + t * 6;
-            ctx.lineTo(x + Math.cos(a) * j * 0.017, y - 0.95 + Math.sin(a) * j * 0.009);
-          }
-        },
-        { width: 0.05, alpha: spin },
-      );
-      for (let j = 0; j < 3; j++) {
-        const u = clamp01((t - 0.02 - j * 0.12) / 0.45);
-        if (u > 0 && u < 1) k.ring(0.15, lerp(2.9, x, u), 5, 0.5, color, 0.5);
-      }
-
-      k.actor('caster', 2.5, 5);
-      const wobble = Math.sin(t * 4.5) * 0.55 * spin;
-      const ex = x + Math.sin(t * 2.6) * 0.2 * spin;
-      for (const side of [-1, 1]) {
-        k.actor('enemy', ex + side * 0.28 * spin, y, { alpha: spin * 0.25, tilt: wobble, color });
-      }
-      k.actor('enemy', ex, y, {
-        hits: [hit, lost],
-        tilt: wobble,
-        mood: t > hit ? 'hurt' : 'normal',
-      });
-
-      // Enemy spell: a fire orb held by a concentration thread.
-      const kept = 1 - seg(t, lost, lost + 0.15);
-      const shaky = seg(t, hit, lost) * 0.12;
-      const ox = orb[0] + Math.sin(t * 37) * shaky;
-      stroke(
-        k,
-        '#ff8a5c',
-        (ctx) => {
-          ctx.moveTo(ex, y - 0.5);
-          ctx.lineTo(ox, orb[1] + 0.4);
-        },
-        { width: 0.05, alpha: kept * 0.7, dash: [0.12, 0.12], dashOffset: t },
-      );
-      k.orb(ox, orb[1], 0.33 * kept, '#ff8a5c', kept);
-      k.burst(t - lost, ...orb, '#ff8a5c', { n: 34, speed: 3.5, life: 1, gravity: 1.5, seed: 5 });
-      k.ring(t - lost, ...orb, 1, '#ff8a5c', 0.5);
-      k.status(orb[0] - 1.9, orb[1], 'Концентрация', '#ff9f7a', windowed(t, -2, lost + 0.1, 0.2));
-      k.status(
-        orb[0] + 0.2,
-        orb[1],
-        'Концентрация потеряна',
-        color,
-        windowed(t, lost + 0.35, 4.1, 0.2),
-      );
-      k.pop(t - hit, x + 1.2, y + 0.2, '2d4', '#e6d5ff', 0.6);
+      k.lamp(...foe, 0.3, color, spin * 0.9);
+      k.mage(mage);
+      const off = Math.sin(t * 3.2) * 0.35 * spin;
+      for (const s of [-1, 1])
+        k.cube([foe[0] + off * s, foe[1] - off * s], color, '', { alpha: spin * 0.3, name: '' });
+      k.foe(foe, { hits: [hit, lost], dx: Math.sin(t * 5) * 0.1 * spin, name: 'Вражеский маг' });
+      // Enemy spell kept by concentration.
+      const kept = 1 - seg(t, lost, lost + 0.12);
+      const shake = seg(t, hit, lost) * 0.1 * Math.sin(t * 37);
+      const top: P3 = [foe[0] - 0.9 + shake, foe[1] - 0.9, 1.7];
+      orb(k, top, 0.32 * kept, '#ff7a45', kept);
+      beam(k, [[...foe, 0.75], top], '#ff7a45', 0.05, kept * 0.8, undefined, false);
+      k.lamp(...top, '#ff7a45', kept * 0.7);
+      debris(k, top, lost, '#ff7a45', 14, 1.5);
+      k.hurt(foe, hit, '{2}', { life: lost - hit });
+      k.status(foe, 'Концентрация', -1.4, lost, '#ff7a45');
+      k.status(foe, 'Концентрация потеряна', lost + 0.2, 4);
     },
   };
 }
 
 function mindBlast(): SpellScene {
   const color = '#d06bff';
-  const [x, y]: Point = [8.5, 4.5];
-  const hit = 0.45;
+  const mage: Pt = [-3.5, 2.5];
+  const foe: Pt = [2.5, -2.5];
+  const hit = 0.5;
   return {
     color,
-    lead: 2.2,
-    length: 3.2,
-    caster: [2.5, 4.5],
-    range: RANGE.medium,
-    camera: [...zoomIn(5.8, 4.5, 1.45), { at: 0, x: 6.7, y: 4.4, zoom: 1.65 }],
-    poster: 0.6,
-    shakes: [{ at: hit, power: 0.4 }],
-    steps: [
-      { at: -2.2, text: 'Одна цель на Средней Дистанции.' },
-      { at: -1.1, text: '1 действие.' },
-      { at: 0, text: 'Боль собирается точкой прямо в сознании.' },
-      { at: hit, text: 'Попадание: 2d4 ментального урона, мир на миг рвётся на части.' },
-      { at: 1.7, text: 'Критический Успех дополнительно ранит Волю на 1.' },
-    ],
+    board: 16,
+    focus: [-0.3, -0.2],
+    zoom: 1.08,
+    length: 2.9,
+    poster: 0.62,
+    shakes: [{ at: hit, power: 0.14 }],
     draw(k, t) {
-      const torn = decay(t, hit, 1.1);
-      const gather = seg(t, -0.2, hit, easeIn) * (t < hit ? 1 : 0);
-      k.actor('caster', 2.5, 4.5);
-      // Everything around the target implodes first.
-      for (let j = 0; j < 26; j++) {
-        const a = hash(151, j) * 7;
-        const r = 2.4 * (1 - gather) + 0.2;
-        stroke(
+      k.lift = ripple(t, foe, 2.6, hit, 0.35);
+      prelude(k, mage, REACH.medium);
+      const gather = seg(t, -0.3, hit, easeIn) * (t < hit ? 1 : 0);
+      const torn = decay(t, hit, 1);
+      k.mage(mage);
+      for (let j = 0; j < 16; j++) {
+        const a = hash(j, 151) * Math.PI * 2;
+        const d = 2.6 * (1 - gather) + 0.3;
+        const z = 0.3 + hash(j, 152) * 1.3 * (1 - gather);
+        shard(
           k,
-          j % 2 ? color : '#ffffff',
-          (ctx) => {
-            ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-            ctx.lineTo(x + Math.cos(a) * (r + 0.5), y + Math.sin(a) * (r + 0.5));
-          },
-          { width: 0.04, alpha: gather, glow: 0 },
+          [foe[0] + Math.cos(a) * d, foe[1] + Math.sin(a) * d, z + 0.1],
+          [...foe, 0.4],
+          0.2,
+          color,
+          gather,
         );
       }
-      // Split-colour copies of the victim, like a broken picture.
-      const jump = Math.floor(t * 22);
-      const gap = torn * 0.4;
-      k.actor('enemy', x - gap, y + (hash(jump, 1) - 0.5) * gap, {
-        color: '#36e4ff',
-        alpha: torn * 0.65,
-        mood: 'hurt',
+      const jump = Math.floor(t * 18);
+      const gap = torn * 0.45;
+      k.cube([foe[0] - gap, foe[1] + gap], '#36e4ff', '', {
+        alpha: torn * 0.6,
+        z: hash(jump, 1) * gap * 0.5,
+        name: '',
       });
-      k.actor('enemy', x + gap, y + (hash(jump, 2) - 0.5) * gap, {
-        color: '#ff3b8d',
-        alpha: torn * 0.65,
-        mood: 'hurt',
+      k.cube([foe[0] + gap, foe[1] - gap], '#ff3b8d', '', {
+        alpha: torn * 0.6,
+        z: hash(jump, 2) * gap * 0.5,
+        name: '',
       });
-      k.actor('enemy', x, y, { hits: [hit], mood: t > 0.1 ? 'hurt' : 'normal' });
-      for (let j = 0; j < 9; j++) {
-        if (hash(jump, j + 20) > torn) continue;
-        const w = 0.6 + hash(jump, j) * 2.4;
-        const tint = ['#36e4ff', '#ff3b8d', '#ffffff'][j % 3];
-        fill(
-          k,
-          tint,
-          (ctx) => ctx.rect(x - w / 2 + (hash(jump, j + 40) - 0.5), y + (j - 4) * 0.27, w, 0.05),
-          {
-            alpha: 0.6,
-          },
-        );
+      k.foe(foe, { hits: [hit], tint: [color, gather * 0.6] });
+      // Cracks running through the board.
+      for (let j = 0; j < 8; j++) {
+        const a = (j / 8) * Math.PI * 2 + 0.3;
+        const len = (1.2 + hash(j, 153) * 1.6) * easeOut(clamp01((t - hit) / 0.12));
+        const line = Array.from({ length: 6 }, (_, s): P3 => {
+          const d = 0.45 + (s / 5) * len;
+          const b = a + (hash(j, s) - 0.5) * 0.5;
+          return [foe[0] + Math.cos(b) * d, foe[1] + Math.sin(b) * d, 0.05];
+        });
+        beam(k, line, color, 0.07, t > hit ? decay(t, hit, 1.2) : 0, -300);
       }
-      // Cracks in the air.
-      for (let j = 0; j < 9; j++) {
-        const a = (j / 9) * Math.PI * 2 + 0.2;
-        const len = (1.2 + hash(152, j) * 1.3) * easeOut(clamp01((t - hit) / 0.12));
-        stroke(
-          k,
-          '#f3dcff',
-          (ctx) => {
-            for (let s = 0; s <= 5; s++) {
-              const r = 0.35 + (s / 5) * len;
-              const b = a + (hash(j, s) - 0.5) * 0.45;
-              ctx.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r);
-            }
-          },
-          { width: 0.06, alpha: decay(t, hit, 0.9) },
-        );
-      }
-      k.glow(x, y, 0.7 + gather * 0.8, color, gather);
-      k.glow(x, y, 3, color, decay(t, hit, 0.5));
-      k.ring(t - hit, x, y, 2.6, color, 0.5, 0.2);
-      k.fillScreen('#e9c8ff', decay(t, hit, 0.12) * 0.5);
-      k.pop(t - hit - 0.05, x, y - 0.3, '2d4', '#f3dcff', 0.8);
+      k.lamp(...foe, 0.5, color, gather * 0.8);
+      glow(k, [...foe, 0.45], 0.8 + gather, color, gather);
+      blast(k, foe, 1.8, hit, color, 14);
+      k.hurt(foe, hit, '{1}');
     },
   };
 }

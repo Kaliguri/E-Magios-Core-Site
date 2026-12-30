@@ -1,423 +1,304 @@
-import { DISTANCE, PALETTE, type Kit, type Point } from '../kit';
-import { RANGE, zoomIn, mix, curve, decay, stroke, fill, slash, afterimages } from '../props';
+import { REACH, shade, type P3, type Pt } from '../stage';
+import {
+  blend,
+  arcPath,
+  decay,
+  beam,
+  glow,
+  orb,
+  shot,
+  shard,
+  fire,
+  embers,
+  shock,
+  ripple,
+  heat,
+  blast,
+  sweep,
+  rune,
+  afterimages,
+  aim,
+  prelude,
+} from '../fx';
 import { clamp01, lerp, easeIn, easeOut, seg, windowed, hash } from '../timing';
 import type { SpellScene } from '../types';
 
 function fireball(): SpellScene {
-  const color = '#ff6a2b';
-  const hand: Point = [3.35, 4.5];
-  const target: Point = [9.5, 4.5];
-  const radius = 4;
-  const launch = 0.35;
+  const color = '#ff8a2f';
+  const mage: Pt = [-3.5, 2.5];
+  const to: Pt = [2, -3];
   const boom = 1.15;
-  const enemies: Point[] = [
-    [8.5, 3.5],
-    [10.5, 5.5],
-    [11.5, 2.5],
-    [7.5, 6.5],
+  const r = REACH.mediumArea;
+  const path = arcPath([...mage, 1.25], [...to, 0.2], 2);
+  const foes: Pt[] = [
+    [1.5, -4.5],
+    [0.5, -1.5],
+    [3.5, -1.5],
+    [4.5, -3.5],
   ];
-  const path = (t: number): Point => {
-    const u = seg(t, launch, boom, easeIn);
-    return [lerp(hand[0], target[0], u), lerp(hand[1], target[1], u) - Math.sin(Math.PI * u) * 0.7];
-  };
   return {
     color,
-    lead: 2.2,
+    board: 20,
+    focus: [-0.2, -0.6],
+    zoom: 0.9,
     length: 5,
-    caster: [2.5, 4.5],
-    range: { cells: DISTANCE.medium, label: 'Средняя дистанция' },
-    poster: boom + 0.22,
-    shakes: [{ at: boom, power: 0.45 }],
-    steps: [
-      { at: -2.2, text: 'Заклинатель выбирает точку на Средней Дистанции.' },
-      { at: -1.1, text: 'Тратит 3 действия и 1 Волю: в ладони растёт шар пламени.' },
-      { at: launch, text: 'Шар летит к точке, под ударом Средняя Область.' },
-      { at: boom, text: 'Взрыв: все существа в области получают 4d6 урона огнём.' },
-      { at: boom + 1.8, text: 'Враг за краем области не пострадал.' },
-    ],
+    poster: boom + 0.25,
+    shakes: [{ at: boom, power: 0.16 }],
     draw(k, t) {
-      const age = t - boom;
-      k.cells(...target, radius, color, windowed(t, 0, boom + 2.2, 0.4), seg(t, 0, 0.6, easeOut));
-      k.measure(
-        target[0] - radius,
-        target[0] + radius,
-        7.6,
-        'Средняя область',
-        color,
-        windowed(t, 0.2, boom + 0.05, 0.2),
-      );
-      k.embers(...target, radius, '#ffb347', windowed(t, boom, boom + 2.6, 0.6), 60);
-
-      k.actor('caster', 2.5, 4.5);
-      enemies.forEach(([x, y], j) => {
-        const dx = x - target[0];
-        const dy = y - target[1];
-        const d = Math.hypot(dx, dy);
-        const hitAt = boom + d * 0.05;
-        const push = seg(t, hitAt, hitAt + 0.35, easeOut) * 0.35;
-        const ex = x + (dx / d) * push;
-        const ey = y + (dy / d) * push;
-        k.actor('enemy', ex, ey, { hits: [hitAt], mood: t > hitAt ? 'hurt' : 'normal' });
-        k.embers(ex, ey, 0.3, color, windowed(t, hitAt, hitAt + 2.4, 0.5), 10);
-        k.pop(t - hitAt - 0.12, ex, ey, '4d6', '#ffd08a', 0.6 + j * 0.001);
+      k.lift = ripple(t, to, r, boom, 0.45);
+      k.tint = heat(t, to, r, boom, '#ff9a3c', '#7a2416', 3.2);
+      prelude(k, mage, REACH.medium);
+      k.area(to, r, windowed(t, -0.9, boom + 0.1, 0.25), seg(t, -0.9, -0.2, easeOut), '#ffb03a');
+      aim(k, path, seg(t, -0.9, -0.2), windowed(t, -0.9, 0.35, 0.2));
+      k.mage(mage);
+      const size = 0.3 * seg(t, -0.8, 0.2, easeOut);
+      if (t < 0.3) {
+        orb(k, path(0), size, color);
+        k.lamp(...path(0), color, size * 2.6);
+      }
+      shot(k, path, 0.3, boom, 0.3, color, easeIn);
+      foes.forEach((p, j) => {
+        const hit = boom + 0.1;
+        k.foe(p, { hits: [hit] });
+        k.hurt(p, hit + j * 0.08, '{1}');
       });
-      k.actor('enemy', 14.5, 4.5);
-
-      if (t < boom) {
-        const size = 0.36 * seg(t, -0.9, launch, easeOut) + Math.sin(t * 30) * 0.015;
-        if (t > launch) k.trail(path, t, launch, 0.34, color, 0.35);
-        const [x, y] = path(t);
-        k.orb(x, y, size, color);
-      } else {
-        const fade = 1 - clamp01(age / 0.7);
-        k.glow(...target, 2 + easeOut(clamp01(age / 0.25)) * 3.6, color, fade);
-        k.glow(...target, 3 * fade, '#ffe2a8', fade);
-        k.ring(age, ...target, radius + 0.45, '#ffc23d', 0.7, 0.28);
-        k.ring(age - 0.08, ...target, radius * 0.75, color, 0.6, 0.16);
-        k.burst(age, ...target, '#ffb347', { n: 90, speed: 7, life: 1, size: 0.14, seed: 4 });
-        k.fillScreen('#fff1d6', 0.75 * (1 - clamp01(age / 0.14)));
+      k.foe([-2.5, -4.5]);
+      blast(k, to, r, boom, color, 22);
+      for (let j = 0; j < 26; j++) {
+        const a = hash(j, 1) * 7;
+        const d = 0.3 + Math.sqrt(hash(j, 2)) * r;
+        const p: Pt = [to[0] + Math.cos(a) * d, to[1] + Math.sin(a) * d];
+        if (foes.some((f) => Math.hypot(f[0] - p[0], f[1] - p[1]) < 0.8)) continue;
+        const at = boom + d * 0.06;
+        const power = seg(t, at, at + 0.25, easeOut) * (1 - seg(t, 3.2, 4.6));
+        fire(k, ...p, power * (0.5 + hash(j, 3) * 0.5), j);
       }
     },
   };
 }
 
 function moonRaven(): SpellScene {
-  const color = '#ff7a3c';
-  const target: Point = [9.5, 4.5];
-  const launch = 0.25;
+  const color = '#ff7a35';
+  const launch = 0.2;
   const boom = 1.35;
-  const fly = (t: number): Point => [
-    lerp(
-      3.4,
-      target[0],
-      seg(t, launch, boom, (u) => u * u),
-    ),
-    4.5,
+  const y = 0.5;
+  const to: Pt = [3.5, y];
+  const from = -4.3;
+  const ease = (u: number) => u * u;
+  const pass = (x: number) => launch + Math.sqrt((x - from) / (to[0] - from)) * (boom - launch);
+  const side: Pt[] = [
+    [-1.5, -0.5],
+    [0.5, 1.5],
   ];
-  const pass = (x: number) => launch + Math.sqrt((x - 3.4) / (target[0] - 3.4)) * (boom - launch);
-  const path: Point[] = [
-    [5.5, 3.5],
-    [6.5, 5.5],
-  ];
-  const near: Point = [10.5, 5.5];
+  const near: Pt = [4.5, -0.5];
   return {
     color,
-    lead: 2.2,
-    length: 4.9,
-    caster: [2.5, 4.5],
-    range: RANGE.medium,
-    camera: zoomIn(7.3, 4.3, 1.3),
-    poster: 1.05,
-    shakes: [{ at: boom, power: 0.45 }],
-    steps: [
-      { at: -2.2, text: 'Главная цель на Средней Дистанции.' },
-      { at: -1.1, text: '2 действия и 2 Воли: из пламени рождается ворон.' },
-      { at: launch, text: 'Размах крыльев равен Малой Дистанции: всем на пути 1d6 урона огнём.' },
-      { at: boom, text: 'Взрыв: главной цели 6d6, остальным в Малой Области 1d6.' },
-    ],
+    board: 20,
+    focus: [0, 0.2],
+    zoom: 1,
+    length: 4.8,
+    poster: 0.95,
+    shakes: [{ at: boom, power: 0.16 }],
     draw(k, t) {
-      k.strip(3, 3, 6, 3, color, windowed(t, 0, boom + 0.6, 0.3) * 0.7, seg(t, 0, boom));
-      k.cells(...target, 1.6, '#ffc23d', windowed(t, 0.4, boom + 1.6, 0.4), seg(t, 0.4, 0.9));
-      k.actor('caster', 2.5, 4.5);
-      path.forEach((p, j) => {
-        const at = pass(p[0]);
-        k.actor('enemy', ...p, { hits: [at], mood: t > at ? 'hurt' : 'normal' });
-        k.embers(...p, 0.4, color, windowed(t, at, at + 1.6, 0.4), 10);
-        k.pop(t - at, ...p, '1d6', '#ffd08a', 0.45 + j * 0.001);
+      k.lift = ripple(t, to, REACH.smallArea, boom);
+      k.tint = heat(t, to, REACH.smallArea, boom, '#ff9a3c', '#7a2416', 2.8);
+      prelude(k, [-4.5, y], REACH.medium);
+      k.strip(-4, -1, 6, 3, windowed(t, -0.2, boom, 0.3) * 0.8, seg(t, -0.2, 0.6));
+      k.area(to, REACH.smallArea, windowed(t, 0, boom + 0.1, 0.25), 1, '#ffb03a');
+      k.mage([-4.5, y]);
+      side.forEach((p) => {
+        k.foe(p, { hits: [pass(p[0])] });
+        k.hurt(p, pass(p[0]), '{1}');
+        fire(
+          k,
+          p[0] + 0.5,
+          p[1] + 0.5,
+          windowed(t, pass(p[0]), pass(p[0]) + 1.6, 0.4) * 0.5,
+          p[0] + 9,
+        );
       });
-      for (const p of [target, near]) {
-        k.actor('enemy', ...p, { hits: [boom], mood: t > boom ? 'hurt' : 'normal' });
-        k.embers(...p, 0.5, color, windowed(t, boom, boom + 2.4, 0.5), 14);
-      }
+      for (const p of [to, near]) k.foe(p, { hits: [boom] });
+      k.hurt(to, boom, '{2}', { life: 2.2 });
+      k.hurt(near, boom + 0.1, '{1}');
 
       if (t < boom) {
         const born = seg(t, -0.8, launch, easeOut);
-        const [x, y] = t < launch ? [3.4, 4.5] : fly(t);
-        const flap = Math.sin(t * 13) * 0.35;
-        if (t > launch) k.trail(fly, t, launch, 0.55, color, 0.45);
-        k.glow(x, y, 2.4, color, born * 0.7);
-        k.scoped(born, (ctx) => {
-          ctx.translate(x, y);
-          ctx.scale(born, born);
-          for (const [tint, s] of [
-            [color, 1],
-            ['#ffd27a', 0.6],
-          ] as const) {
-            k.neon(color, 0.4);
-            ctx.fillStyle = tint;
-            for (const side of [-1, 1]) {
-              // Wing with ragged flame feathers.
-              ctx.beginPath();
-              ctx.moveTo(0.35 * s, 0);
-              ctx.quadraticCurveTo(0.25 * s, side * 0.8 * s, (-0.15 - flap) * s, side * 1.5 * s);
-              for (let j = 0; j < 4; j++) {
-                const u = 1 - (j + 1) / 5;
-                ctx.lineTo(
-                  (-0.55 - hash(j, 5) * 0.25 - flap * u) * s,
-                  side * 1.5 * u * s + side * 0.1 * s,
-                );
-                ctx.lineTo((-0.2 - flap * u * 0.5) * s, side * 1.35 * u * s);
-              }
-              ctx.lineTo(-0.3 * s, 0);
-              ctx.fill();
-            }
-            ctx.beginPath();
-            ctx.moveTo(0.85 * s, 0);
-            ctx.lineTo(0.45 * s, -0.17 * s);
-            ctx.lineTo(-0.5 * s, -0.12 * s);
-            ctx.lineTo(-1 * s, -0.28 * s);
-            ctx.lineTo(-0.85 * s, 0);
-            ctx.lineTo(-1 * s, 0.28 * s);
-            ctx.lineTo(-0.5 * s, 0.12 * s);
-            ctx.lineTo(0.45 * s, 0.17 * s);
-            ctx.fill();
+        const x = lerp(from, to[0], ease(clamp01((t - launch) / (boom - launch))));
+        const flap = Math.sin(t * 12) * 0.32;
+        const z = 1.05;
+        k.lamp(x, y, z, color, born * 1.5);
+        glow(k, [x, y, z], 2.6 * born, color, 0.75);
+        glow(k, [x, y, 0.02], 2.2 * born, color, 0.4, true);
+        for (const [tone, s] of [
+          [color, born],
+          ['#ffd98a', born * 0.58],
+        ] as [string, number][]) {
+          for (const w of [-1, 1]) {
+            const wing: Pt[] = [
+              [0.4, 0],
+              [0.25, 0.7],
+              [-0.1, 1.5],
+              [-0.45, 1.2],
+              [-0.3, 0.95],
+              [-0.7, 0.75],
+              [-0.45, 0.5],
+              [-0.8, 0.3],
+              [-0.35, 0],
+            ];
+            k.add(x + y + 0.9 + w * 0.05, () =>
+              k.poly(
+                wing.map(([a, b]) => k.p(x + a * s, y + b * s * w, z + b * flap * s)),
+                tone,
+              ),
+            );
           }
-          ctx.fillStyle = PALETTE.dark;
-          ctx.beginPath();
-          ctx.arc(0.45, -0.07, 0.045, 0, 7);
-          ctx.arc(0.45, 0.07, 0.045, 0, 7);
-          ctx.fill();
-        });
-        k.embers(x - 0.5, y, 0.8, '#ffb347', born * 0.9, 24);
+          k.add(x + y + 1, () =>
+            k.poly(
+              [
+                k.p(x + 0.95 * s, y, z),
+                k.p(x + 0.3 * s, y - 0.17 * s, z + 0.1),
+                k.p(x - 1.2 * s, y - 0.25 * s, z),
+                k.p(x - 0.95 * s, y, z),
+                k.p(x - 1.2 * s, y + 0.25 * s, z),
+                k.p(x + 0.3 * s, y + 0.17 * s, z + 0.1),
+              ],
+              shade(tone, 0.12),
+            ),
+          );
+        }
+        embers(k, [x - 0.8, y, z - 0.3], 0.8, '#ffb347', born, 14);
       }
-      const age = t - boom;
-      k.glow(...target, 3.4, color, decay(t, boom, 0.7));
-      k.glow(...target, 1.8, '#ffe2a8', decay(t, boom, 0.5));
-      k.ring(age, ...target, 2.1, '#ffc23d', 0.6, 0.24);
-      k.burst(age, ...target, '#ffb347', { n: 70, speed: 6, life: 1, size: 0.13, seed: 3 });
-      // Black feathers drift down after the blast.
+      blast(k, to, REACH.smallArea, boom, color, 18);
       for (let j = 0; j < 9; j++) {
-        const fall = clamp01(age / 2.2);
-        const px = target[0] + (hash(101, j) - 0.5) * 3 + Math.sin(t * 2 + j) * 0.2;
-        const py = target[1] - 1.3 + hash(102, j) * 0.8 + fall * 1.8;
-        fill(
-          k,
-          j % 2 ? '#ff9a5c' : '#5a3226',
-          (ctx) => {
-            ctx.ellipse(px, py, 0.17, 0.05, Math.sin(t * 2.4 + j) * 1.2, 0, 7);
-          },
-          { alpha: windowed(t, boom + 0.1, boom + 2.4, 0.4) },
-        );
+        const a = hash(j, 5) * 7;
+        const d = 0.8 + hash(j, 6) * 1.5;
+        const power = seg(t, boom + 0.1, boom + 0.3) * (1 - seg(t, 3, 4.2));
+        fire(k, to[0] + Math.cos(a) * d, y + Math.sin(a) * d, power * (0.5 + hash(j, 7) * 0.4), j);
       }
-      k.fillScreen('#fff1d6', decay(t, boom, 0.12) * 0.6);
-      k.pop(age - 0.05, ...target, '6d6', '#ffd08a', 0.9);
-      k.pop(age - 0.1, near[0] + 0.5, near[1] + 0.2, '1d6', '#ffd08a', 0.45);
     },
   };
 }
 
 function fieryRetribution(): SpellScene {
-  const color = '#ff5a36';
-  const from: Point = [3.5, 4.5];
-  const to: Point = [6.5, 4.5];
+  const color = '#ff7a35';
+  const from: Pt = [-1.5, 0.5];
+  const to: Pt = [0.5, -1.5];
   const dash = 0.15;
   const land = 0.4;
   const hit = 0.6;
-  const enemies: Point[] = [
-    [7.5, 4.5],
-    [8.5, 3.5],
-    [7.5, 5.5],
+  const foes: Pt[] = [
+    [1.5, -2.5],
+    [1.5, -1.5],
+    [0.5, -2.5],
   ];
   return {
     color,
-    lead: 2.2,
-    length: 4,
-    caster: from,
-    range: RANGE.small,
-    camera: zoomIn(6.2, 4.2, 1.75),
-    poster: 0.7,
-    shakes: [{ at: hit, power: 0.4 }],
-    steps: [
-      { at: -2.2, text: 'Рывок возможен к точке на Малой Дистанции.' },
-      { at: -1.1, text: '3 действия и 1 Воля: в руках вспыхивает алебарда из чистого пламени.' },
-      { at: dash, text: 'Огненный рывок к цели.' },
-      { at: hit, text: 'Удар по цели и всем рядом с ней: 3d10 урона огнём.' },
-      { at: 1.6, text: 'На каждую цель два Броска на Попадание, берётся лучший.' },
-    ],
+    board: 12,
+    focus: [0, -0.9],
+    zoom: 1.4,
+    length: 3.8,
+    poster: 0.62,
+    shakes: [{ at: hit, power: 0.14 }],
     draw(k, t) {
+      k.lift = ripple(t, foes[0], 1.6, hit, 0.35);
+      k.tint = heat(t, foes[0], 1.3, hit, '#ff9a3c', '#7a2416');
+      prelude(k, from, REACH.small);
       const u = seg(t, dash, land, easeOut);
-      const [x, y] = mix(from, to, u);
-      const swing = seg(t, land + 0.02, hit + 0.12, easeOut);
-
-      // Burning ground along the dash.
-      for (let j = 0; j < 12; j++) {
-        const px = lerp(from[0], to[0], j / 11);
-        if (u < j / 11) continue;
-        const h = (0.35 + Math.sin(t * 14 + j * 2) * 0.1) * decay(t, dash + j * 0.02, 1.9);
-        fill(
-          k,
-          j % 2 ? color : '#ffb347',
-          (ctx) => {
-            ctx.moveTo(px - 0.14, y + 0.42);
-            ctx.quadraticCurveTo(px - 0.1, y + 0.42 - h, px, y + 0.42 - h * 1.7);
-            ctx.quadraticCurveTo(px + 0.12, y + 0.42 - h, px + 0.14, y + 0.42);
-          },
-          { alpha: 0.75, glow: 0.2 },
-        );
+      const at = blend(from, to, u);
+      if (t > dash) afterimages(k, from, at, color, decay(t, land, 0.5));
+      for (let j = 0; j < 7; j++) {
+        const lit = u > j / 7 ? decay(t, dash + j * 0.03, 2.6) : 0;
+        fire(k, ...blend(from, to, (j + 0.3) / 7), Math.min(1, lit * 2) * 0.55, j);
       }
-      if (t > dash && t < land + 0.3)
-        afterimages(k, 'caster', from, [x, y], decay(t, land, 0.3) || 1, color);
-
-      enemies.forEach(([ex, ey], j) => {
-        const at = hit + j * 0.03;
-        k.actor('enemy', ex + seg(t, at, at + 0.3, easeOut) * 0.25, ey, {
-          hits: [at],
-          mood: t > at ? 'hurt' : 'normal',
-        });
-        k.embers(ex + 0.25, ey, 0.4, color, windowed(t, at, at + 2, 0.4), 12);
+      k.mage(at);
+      foes.forEach((p, j) => {
+        k.foe(p, { hits: [hit + j * 0.03] });
+        k.hurt(p, hit + j * 0.06, '{1}', { z: [2.2, 1.6, 1.7][j] });
       });
-      k.actor('caster', x, y);
-
-      // Halberd: shaft, axe head and spike, all of flame.
-      const ready = seg(t, -0.8, -0.1, easeOut) * (1 - seg(t, 2, 2.4));
-      k.scoped(ready, (ctx) => {
-        ctx.translate(x + 0.1, y);
-        ctx.rotate(lerp(-2.2, 1.5, swing));
-        ctx.scale(ready, ready);
-        k.neon(color, 0.45);
-        ctx.strokeStyle = '#ffcf7a';
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 0.09;
-        ctx.beginPath();
-        ctx.moveTo(-0.5, 0);
-        ctx.lineTo(1.45, 0);
-        ctx.stroke();
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0.95, 0);
-        ctx.quadraticCurveTo(0.8, 0.55, 1.05 + Math.sin(t * 20) * 0.04, 0.62);
-        ctx.quadraticCurveTo(1.6, 0.4, 1.35, 0);
-        ctx.lineTo(1.85, 0);
-        ctx.lineTo(1.35, -0.12);
-        ctx.lineTo(1.1, -0.35);
-        ctx.lineTo(1.05, 0);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#ffe2a8';
-        ctx.beginPath();
-        ctx.moveTo(1.08, 0.05);
-        ctx.quadraticCurveTo(1, 0.4, 1.12, 0.45);
-        ctx.quadraticCurveTo(1.4, 0.3, 1.28, 0.05);
-        ctx.fill();
-      });
-      const cut = t - land - 0.05;
-      slash(k, cut, x + 0.1, y, 2.1, -0.1, color, { sweep: 3.2, life: 0.75, width: 0.75 });
-      slash(k, cut - 0.04, x + 0.1, y, 1.7, -0.1, '#ffb347', {
-        sweep: 2.8,
-        life: 0.6,
-        width: 0.45,
-      });
-      k.glow(...enemies[0], 2.6, color, decay(t, hit, 0.6));
-      k.burst(t - hit, ...enemies[0], '#ffb347', {
-        n: 60,
-        speed: 6.5,
-        life: 0.9,
-        size: 0.12,
-        spread: 3.4,
-      });
-      enemies.forEach(([ex, ey], j) =>
-        k.pop(
-          t - hit - j * 0.06,
-          ex + (j === 1 ? 0.7 : j ? 0.5 : 0.2),
-          ey + (j === 2 ? 0.25 : 0),
-          '3d10',
-          '#ffd08a',
-          0.55,
-        ),
-      );
+      // Halberd of flame.
+      const ready = seg(t, -0.8, -0.1, easeOut) * (1 - seg(t, 1.6, 2));
+      const turn = lerp(-2.6, 0.5, seg(t, land + 0.02, hit + 0.1, easeOut));
+      const tip = (d: number, z = 0.55): P3 => [
+        at[0] + Math.cos(turn) * d,
+        at[1] + Math.sin(turn) * d,
+        z,
+      ];
+      const edge = tip(1.5 * ready);
+      beam(k, [tip(0.2), tip(1.6 * ready)], '#ffb347', 0.1, ready);
+      shard(k, edge, tip(1.9 * ready), 0.55 * ready, color);
+      glow(k, edge, 1.1, color, ready * 0.7);
+      k.lamp(...edge, color, ready);
+      sweep(k, to, 0.5, 2.1, -2.7, 3.4, land + 0.05, color, 0.7);
+      sweep(k, to, 0.5, 1.6, -2.6, 3.1, land + 0.09, '#ffc14d', 0.5);
+      blast(k, foes[0], 1, hit, color, 16);
     },
   };
 }
 
 function markWhirl(): SpellScene {
   const color = '#ff8a3c';
-  const [cx, cy]: Point = [2.5, 4.5];
-  const target: Point = [9.5, 4.5];
-  const enemies: Point[] = [
-    [7.5, 3.5],
-    [9.5, 5.5],
-    [10.5, 2.5],
-    [11.5, 5.5],
+  const mage: Pt = [-3.5, 2.5];
+  const to: Pt = [2, -3];
+  const foes: Pt[] = [
+    [0.5, -3.5],
+    [2.5, -4.5],
+    [4.5, -2.5],
+    [2.5, -1.5],
   ];
   const go = 0.2;
   const land = (j: number) => 1.15 + j * 0.12;
-  const orbit = (j: number, t: number): Point => {
-    const a = (j / 4) * Math.PI * 2 + t * 4;
-    return [cx + Math.cos(a) * 0.95, cy + Math.sin(a) * 0.95];
+  const orbit = (j: number, t: number): P3 => {
+    const a = (j / 4) * Math.PI * 2 + t * 3.6;
+    return [mage[0] + Math.cos(a) * 1.05, mage[1] + Math.sin(a) * 1.05, 0.8];
   };
-  /** Fire rune: a ring with a flame triangle inside. */
-  const rune = (k: Kit, x: number, y: number, r: number, spin: number, alpha: number) =>
-    stroke(
-      k,
-      color,
-      (ctx) => {
-        ctx.arc(x, y, r, 0, 7);
-        for (let j = 0; j <= 3; j++) {
-          const a = spin + (j / 3) * Math.PI * 2 - Math.PI / 2;
-          const p: Point = [x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72];
-          if (j) ctx.lineTo(...p);
-          else ctx.moveTo(...p);
-        }
-      },
-      { width: 0.055, alpha, glow: 0.4 },
-    );
   return {
     color,
-    lead: 2.2,
-    length: 5,
-    caster: [cx, cy],
-    range: RANGE.medium,
-    camera: zoomIn(7.4, 4.3, 1.2),
-    poster: 1.4,
-    shakes: [{ at: land(0), power: 0.25 }],
-    steps: [
-      { at: -2.2, text: 'Второй приём комбо: Метки уже подготовлены и кружат вокруг Заклинателя.' },
-      { at: -1.1, text: '2 действия и 1 Воля.' },
-      { at: go, text: 'Вихрь Меток накрывает Среднюю Область.' },
-      { at: land(0), text: 'Попадание: 2d6 урона огнём, и на цели остаётся Метка.' },
-      { at: 2.4, text: 'Наложение: Сопротивление огню ниже на 6 против следующей огненной атаки.' },
-      { at: 3.7, text: 'Дальше комбо можно закончить приёмом «Взрыв Меток».' },
-    ],
+    board: 20,
+    focus: [-0.2, -0.5],
+    zoom: 0.92,
+    length: 4.8,
+    poster: 1.3,
     draw(k, t) {
-      k.cells(...target, 4, color, windowed(t, 0, 2.6, 0.4) * 0.8, seg(t, 0, 0.7));
-      k.actor('caster', cx, cy);
-      // Fire spirals fill the area for a moment.
-      const storm = windowed(t, 0.7, 2.1, 0.35);
-      for (let arm = 0; arm < 5; arm++) {
-        stroke(
-          k,
-          arm % 2 ? '#ffc23d' : color,
-          (ctx) => {
-            for (let j = 0; j <= 24; j++) {
-              const a = (arm / 5) * Math.PI * 2 + t * 4 + (j / 24) * 3;
-              const r = 0.3 + (j / 24) * 3.6;
-              ctx.lineTo(target[0] + Math.cos(a) * r, target[1] + Math.sin(a) * r * 0.95);
-            }
-          },
-          { width: 0.13, alpha: storm * 0.45 },
-        );
+      prelude(k, mage, REACH.medium);
+      k.area(to, REACH.mediumArea, windowed(t, -0.3, 3, 0.4) * 0.8, seg(t, -0.3, 0.5));
+      k.mage(mage);
+      const storm = windowed(t, 0.7, 2.2, 0.35);
+      k.lamp(...to, 0.5, color, storm * 1.6);
+      for (let arm = 0; arm < 4; arm++) {
+        const line = Array.from({ length: 22 }, (_, j): P3 => {
+          const a = (arm / 4) * Math.PI * 2 + t * 3.4 + (j / 21) * 2.6;
+          const d = 0.4 + (j / 21) * 3.4;
+          return [to[0] + Math.cos(a) * d, to[1] + Math.sin(a) * d, 0.12 + (1 - j / 21) * 0.5];
+        });
+        beam(k, line, arm % 2 ? '#ffc14d' : color, 0.09, storm * 0.8, to[0] + to[1] - 3);
       }
-      k.embers(...target, 3.6, '#ffb347', windowed(t, 0.7, 3.4, 0.6), 46);
-      enemies.forEach((p, j) => {
+      embers(k, [...to, 0.2], 3.6, '#ffb347', windowed(t, 0.7, 3.4, 0.6), 30);
+      foes.forEach((p, j) => {
         const at = land(j);
-        k.actor('enemy', ...p, { hits: [at], mood: t > at ? 'hurt' : 'normal' });
-        const path = curve(orbit(j, go), [6, j % 2 ? 8.4 : 0.6], p);
-        if (t < go) {
-          rune(k, ...orbit(j, t), 0.27, t * 3, seg(t, -1.6, -1.2));
-        } else if (t < at) {
-          const pos = (time: number) => path(seg(time, go, at, easeIn));
-          k.trail(pos, t, go, 0.2, color, 0.35);
-          rune(k, ...pos(t), 0.27, t * 12, 1);
+        const path = arcPath(orbit(j, go), [...p, 0.4], 1.6, j % 2 ? 1.2 : -1.2);
+        k.foe(p, { hits: [at] });
+        if (t < go) rune(k, orbit(j, t), 0.3, t * 3, color, seg(t, -1.6, -1.2));
+        else if (t < at) {
+          const q = path(seg(t, go, at, easeIn));
+          k.lamp(...q, color, 0.7);
+          glow(k, q, 1, color, 0.6);
+          rune(k, q, 0.32, t * 10, color, 1);
         } else {
-          const slam = 1 + decay(t, at, 0.25) * 1.6;
-          const pulse = 0.75 + Math.sin(t * 6 + j) * 0.25;
-          rune(k, ...p, 0.52 * slam, t * 1.2, pulse * (1 - seg(t, 4.4, 4.8)));
+          const pulse = 0.75 + Math.sin(t * 5 + j) * 0.25;
+          k.lamp(...p, 0.1, color, 0.35 * pulse);
+          rune(
+            k,
+            [...p, 0.03],
+            0.72 + decay(t, at, 0.25) * 0.6,
+            t,
+            color,
+            pulse * (1 - seg(t, 4.3, 4.7)),
+          );
         }
-        k.glow(...p, 1.5, color, decay(t, at, 0.5));
-        k.burst(t - at, ...p, '#ffb347', { n: 22, speed: 4.5, seed: j + 9 });
-        k.pop(t - at, ...p, '2d6', '#ffd08a', 0.5);
+        shock(k, p, 0.9, at, '#ffc977', 9);
+        k.hurt(p, at, '{1}');
+        k.status(p, 'Огонь −6', at + 1.7, 4.6);
       });
-      k.status(target[0], 7.4, 'Сопротивление огню −6', color, windowed(t, 2.4, 4.7, 0.25));
     },
   };
 }

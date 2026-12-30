@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem 0.9rem 0;
+  padding: 0.6rem 0.9rem;
 }
 
 .play {
@@ -53,13 +53,4 @@
   min-width: 0;
   accent-color: var(--spell);
   cursor: pointer;
-}
-
-/* Two lines are reserved so the page does not jump between steps. */
-.caption {
-  min-height: calc(3em + 1.4rem);
-  padding: 0.5rem 0.9rem 0.9rem;
-  color: #f5f4f2;
-  font-size: 0.95rem;
-  line-height: 1.5;
 }
