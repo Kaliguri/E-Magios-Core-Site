@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Стенд: стиль видео</title>
+    <title>Стенд: свет и плитка</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap"
       rel="stylesheet"
@@ -169,15 +169,16 @@
   </head>
   <body>
     <main>
-      <h1>Стиль видео: изометрия</h1>
+      <h1>Стиль видео, второй круг</h1>
       <p>
-        Одно заклинание в четырёх видах, время у всех общее. Ниже варианты плашек. Поле, фигурки и
-        плашки можно перемешать: выбор в строке меняет все три изометрии сразу.
+        Учтено: простые кубики с подписями, ярлыки, плитка выше, светится только магия. Осталось
+        выбрать, сколько света, какая плитка и какие подписи.
       </p>
       <div class="bar">
         <div class="group" id="spell"><span>Заклинание</span></div>
-        <div class="group" id="figures"><span>Фигурки</span></div>
-        <div class="group" id="plates"><span>Плашки</span></div>
+        <div class="group" id="tiles"><span>Плитка</span></div>
+        <div class="group" id="names"><span>Подписи</span></div>
+        <div class="group" id="eyes"><span>Глазки</span></div>
         <div class="group" style="flex: 1; flex-wrap: nowrap">
           <button id="play" type="button">Пауза</button>
           <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Время" />
@@ -186,29 +187,20 @@
       <p class="caption" id="caption"></p>
       <div class="grid" id="styles"></div>
 
-      <h2>Плашки</h2>
-      <p>
-        Урон, состояние, реплика и название с ценой. Нажми «Показать в видео», чтобы увидеть в деле.
-      </p>
-      <div class="grid plates" id="plate-list"></div>
-
       <h2>Откуда вдохновение</h2>
       <ul>
         <li>
           <a href="https://store.steampowered.com/app/590380/Into_the_Breach/" target="_blank"
             >Into the Breach</a
-          >: поле 8 на 8, предупреждение на плитках до удара. Автор говорит, что ради ясности они
+          >: толстая плитка, поле 8 на 8, предупреждение на плитках до удара. Автор говорит, что
+          ради ясности они
           <a
             href="https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-"
             target="_blank"
             >жертвовали даже крутыми идеями</a
-          >. Отсюда штриховка перед взрывом.
+          >. Отсюда контур области перед взрывом.
         </li>
-        <li>
-          <a href="https://store.steampowered.com/app/763890/Wildermyth/" target="_blank"
-            >Wildermyth</a
-          >: плоские бумажные герои на объёмном поле. Отсюда фигурки-картонки.
-        </li>
+
         <li>
           <a href="https://store.steampowered.com/app/780290/Gloomhaven/" target="_blank"
             >Gloomhaven</a
