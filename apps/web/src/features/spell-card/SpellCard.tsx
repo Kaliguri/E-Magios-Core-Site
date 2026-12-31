@@ -250,6 +250,7 @@ export function SpellCard({ spell, whole, parts, onBack, onForward, onClose }: S
           )}
           <Zone title={overview ? 'Обзор' : 'Описание'}>
             <div className={styles.prose}>
+              {spell.brief && <p className={styles.brief}>{spell.brief}</p>}
               <Description {...own} />
               {whole && overview && <Overview whole={whole} parts={parts} onPick={pick} />}
             </div>

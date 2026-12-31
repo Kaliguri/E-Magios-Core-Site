@@ -331,6 +331,12 @@
   color: var(--card-ink);
 }
 
+.prose > .brief {
+  margin-bottom: 0.8rem;
+  color: var(--card-ink);
+  font-weight: 600;
+}
+
 .prose > :not(:empty) + .gist {
   margin-top: 0.8rem;
 }

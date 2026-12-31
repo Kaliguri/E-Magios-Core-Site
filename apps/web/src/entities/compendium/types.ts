@@ -21,6 +21,8 @@ export interface Spell {
   parentName?: string;
   subSpells?: Spell[];
   signatureBonus?: string;
+  /** One line that tells what the spell is for. */
+  brief?: string;
   description?: string;
 }
 
