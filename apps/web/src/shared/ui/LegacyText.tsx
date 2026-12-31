@@ -11,6 +11,8 @@ export function renderLegacyTextHtml(text: string, block = false): string {
   const normalized = text
     .trim()
     .replace(/\r\n/g, '\n')
+    // A <br> between table tags is moved out of the table by the browser and leaves a blank gap.
+    .replace(/<table[\s\S]*?<\/table>/g, (table) => table.replace(/>\s*\n\s*</g, '><'))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 
   if (!block) return normalized.replace(/\n/g, '<br>');
