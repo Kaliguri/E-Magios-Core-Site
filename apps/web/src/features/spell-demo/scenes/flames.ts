@@ -482,7 +482,7 @@ function blindingFlash(): SpellScene {
         { icon: 'flame', at: hit, until: end },
         { icon: 'hidden', at: hit + 0.3, until: end, color: HOT },
       ]);
-      k.tell(foe, hit, end, 'flame', '{2}', 'урон огнём');
+      k.tell(foe, hit, end, 'flame', '{1}', 'урон огнём');
       k.tell(
         foe,
         hit + 0.3,

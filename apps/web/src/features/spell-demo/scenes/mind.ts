@@ -293,7 +293,7 @@ function vertigo(): SpellScene {
         { icon: 'hit', at: hit, until: end },
         { icon: 'off', at: lost, until: end },
       ]);
-      k.tell(foe, hit, end, 'hit', '{2}', 'ментальный урон');
+      k.tell(foe, hit, end, 'hit', '{1}', 'ментальный урон');
       const spells = k.crit
         ? 'на двух поддерживаемых Заклинаниях'
         : 'на одном поддерживаемом Заклинании';
