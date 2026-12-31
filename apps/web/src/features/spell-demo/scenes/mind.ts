@@ -1,4 +1,4 @@
-import { REACH, TEAM, type P3, type Pt, type Stage } from '../stage';
+import { TEAM, type P3, type Pt, type Stage } from '../stage';
 import {
   blend,
   arcPath,
@@ -7,6 +7,7 @@ import {
   glow,
   orb,
   shard,
+  shot,
   shock,
   ripple,
   blast,
@@ -17,23 +18,30 @@ import {
 } from '../fx';
 import { clamp01, lerp, easeIn, easeOut, easeInOut, seg, windowed, hash, phase } from '../timing';
 import type { SpellScene } from '../types';
+import { thoughtScenes } from './thoughts';
+
+const GOLD = '#f2c14e';
+const GREY = '#8d96a3';
 
 function command(): SpellScene {
   const color = '#c07bff';
-  const mage: Pt = [-3.5, 2.5];
-  const foe: Pt = [2.5, -2.5];
+  const mage: Pt = [-2.5, 2.5];
+  const foe: Pt = [2.5, -1.5];
+  const victim: Pt = [2.5, 1.2];
   const caught = 1.1;
   const drop = 2;
   const free = 3.3;
   return {
     color,
     board: 16,
-    focus: [-0.3, -0.2],
-    zoom: 1.08,
-    length: 5,
+    focus: [-0.8, -1.2],
+    zoom: 1.3,
+    length: 5.2,
+    crit: true,
     poster: 1.7,
     draw(k, t) {
-      prelude(k, mage, REACH.medium);
+      k.introUntil = 0;
+      prelude(k, mage);
       const held = windowed(t, caught, free, 0.2);
       k.spot(foe, windowed(t, -0.6, free, 0.2));
       k.mage(mage);
@@ -57,7 +65,7 @@ function command(): SpellScene {
       thought(
         k,
         foe,
-        seg(t, caught, caught + 0.2, easeOut) * (1 - seg(t, free - 0.2, free)),
+        (k.crit ? 0 : seg(t, caught, caught + 0.2, easeOut)) * (1 - seg(t, free - 0.2, free)),
         '#9b52dc',
       );
       const fall = seg(t, drop, drop + 0.4, easeIn);
@@ -65,13 +73,42 @@ function command(): SpellScene {
         k,
         [
           lerp(2.1, 1.7, fall),
-          lerp(-2.1, -1.5, fall),
+          lerp(-1.1, -0.5, fall),
           lerp(0.5, 0.06, fall) + Math.sin(Math.PI * fall) * 0.35,
         ],
         lerp(-1.9, 0.35, fall),
+        k.crit ? 0 : 1,
       );
-      k.say(mage, 'Брось оружие!', 0.15, 2.4);
-      k.say(foe, 'Эй, что я?..', free + 0.1, 4.8, '#e2604f');
+      if (k.crit) {
+        // A strong order: the target spends a whole spell on its own friend.
+        const gather = seg(t, caught + 0.3, drop, easeIn) * (t < drop ? 1 : 0);
+        orb(k, [foe[0] - 0.2, foe[1] + 0.5, 0.7], 0.32 * gather, '#ff7a45');
+        shot(
+          k,
+          arcPath([foe[0] - 0.2, foe[1] + 0.5, 0.7], [...victim, 0.45], 0.5),
+          drop,
+          drop + 0.35,
+          0.3,
+          '#ff7a45',
+        );
+        k.foe(victim, { hits: [drop + 0.35] });
+        blast(k, victim, 1, drop + 0.35, '#ff7a45', 20);
+        k.badges(victim, [{ icon: 'hit', at: drop + 0.35, until: 5, color: '#ff7a45' }]);
+      }
+      k.say(mage, k.crit ? 'Огненный шар в своего!' : 'Брось оружие!', 0.15, 2.4);
+      k.badges(foe, [{ icon: 'voice', at: caught, until: free }]);
+      const limit = k.crit ? '3 Действия или Реакция (2)' : 'до 2 Действий или Реакция (1)';
+      k.tell(
+        foe,
+        caught + 0.2,
+        5,
+        'voice',
+        k.crit ? 'Большой приказ' : 'Простой приказ',
+        limit,
+        k.crit ? GOLD : color,
+      );
+      k.tell(mage, drop + 0.6, 5, 'gear', '2 Воли', 'чтобы приказать Реакцией (1)', TEAM.will);
+      k.say(foe, 'Эй, что я?..', free + 0.1, 5, '#e2604f');
     },
   };
 }
@@ -128,25 +165,28 @@ function thought(k: Stage, [x, y]: Pt, u: number, color: string) {
 
 function infatuation(): SpellScene {
   const color = '#ff7fc4';
-  const mage: Pt = [-3.5, 2.5];
+  const mage: Pt = [-2.5, 2.5];
+  const friend: Pt = [-0.6, 3.8];
   const smitten = 1.2;
   return {
     color,
     board: 16,
-    focus: [-0.3, -0.2],
-    zoom: 1.1,
-    length: 4.9,
+    focus: [-0.8, -1.2],
+    zoom: 1.3,
+    length: 5.4,
+    crit: true,
     poster: 1.7,
     draw(k, t) {
-      prelude(k, mage, REACH.medium);
+      k.introUntil = 0;
+      prelude(k, mage);
       const love = seg(t, smitten - 0.1, smitten + 0.4);
       const walk = seg(t, -1.6, -0.9) * 0.15 + seg(t, 1.9, 2.8) * 0.45;
-      const foe = blend([2.5, -2.5], mage, walk);
+      const foe = blend([2.5, -1.5], mage, walk);
       k.mage(mage);
       const sway = Math.sin(t * 4) * 0.08 * love;
       k.foe(foe, { tint: [color, love * 0.6], dx: sway, name: love > 0.5 ? 'Друг?' : undefined });
       k.lamp(...foe, 0.5, color, love * 0.8);
-      const lane = arcPath([...mage, 0.7], [...blend([2.5, -2.5], mage, 0.15), 0.5], 0.9);
+      const lane = arcPath([...mage, 0.7], [...blend([2.5, -1.5], mage, 0.15), 0.5], 0.9);
       for (let j = 0; j < 8; j++) {
         const u = (t - 0.05 - j * 0.11) / 0.95;
         if (u <= 0 || u >= 1) continue;
@@ -182,30 +222,39 @@ function infatuation(): SpellScene {
           love * Math.sin(Math.PI * u),
         );
       }
-      shock(k, blend([2.5, -2.5], mage, 0.15), 1.1, smitten, color, 8);
+      shock(k, blend([2.5, -1.5], mage, 0.15), 1.1, smitten, color, 8);
       k.say(mage, 'Мы же друзья?', 0.1, 1.6);
-      k.say(foe, 'Лучшие!', 2.9, 4.6);
-      k.status(foe, 'Очарование', smitten + 0.2, 4.7);
+      k.say(foe, 'Лучшие!', 3, 4.6);
+      if (k.crit) {
+        k.pal(friend);
+        heart(k, [...friend, 1], 0.16 * love, GOLD, love);
+      }
+      k.badges(foe, [{ icon: 'heart', at: smitten + 0.2, until: 2.9 }]);
+      k.tell(foe, smitten + 0.2, 5.2, 'heart', 'Очарование', 'не причинит вреда Заклинателю');
+      if (k.crit) k.tell(foe, 2, 5.2, 'heart', 'И его союзникам', 'до конца сцены', GOLD);
+      else k.tell(foe, 2.4, 5.2, 'gear', 'Бросок каждый ход', 'при провале чары спадут', GREY);
     },
   };
 }
 
 function vertigo(): SpellScene {
   const color = '#a987ff';
-  const mage: Pt = [-3.5, 2.5];
-  const foe: Pt = [2.5, -2.5];
+  const mage: Pt = [-2.5, 2.5];
+  const foe: Pt = [2.5, -1.5];
   const hit = 0.55;
   const lost = 1.6;
   return {
     color,
     board: 16,
-    focus: [-0.3, -0.4],
-    zoom: 1.08,
-    length: 4.2,
+    focus: [-0.8, -1.2],
+    zoom: 1.3,
+    length: 4.6,
+    crit: true,
     poster: 1.1,
     draw(k, t) {
-      prelude(k, mage, REACH.medium);
-      const spin = windowed(t, 0, 3.6, 0.5);
+      k.introUntil = 0;
+      prelude(k, mage);
+      const spin = windowed(t, 0, 4.4, 0.5);
       // The floor around the victim swims.
       k.lift = (x, y) => {
         const d = Math.hypot(x - foe[0], y - foe[1]);
@@ -228,34 +277,49 @@ function vertigo(): SpellScene {
       // Enemy spell kept by concentration.
       const kept = 1 - seg(t, lost, lost + 0.12);
       const shake = seg(t, hit, lost) * 0.1 * Math.sin(t * 37);
-      const top: P3 = [foe[0] - 0.9 + shake, foe[1] - 0.9, 1.7];
+      const top: P3 = [foe[0] - 0.8 + shake, foe[1] + 0.3, 1.6];
+      if (k.crit) {
+        const also: P3 = [foe[0] + 0.9 + shake, foe[1] + 0.1, 1.5];
+        orb(k, also, 0.26 * kept, '#5fd6ff', kept);
+        beam(k, [[...foe, 0.75], also], '#5fd6ff', 0.05, kept * 0.8, undefined, false);
+        debris(k, also, lost, '#5fd6ff', 12, 1.5);
+      }
       orb(k, top, 0.32 * kept, '#ff7a45', kept);
       beam(k, [[...foe, 0.75], top], '#ff7a45', 0.05, kept * 0.8, undefined, false);
       k.lamp(...top, '#ff7a45', kept * 0.7);
       debris(k, top, lost, '#ff7a45', 14, 1.5);
-      k.hurt(foe, hit, '{2}', { life: lost - hit });
-      k.status(foe, 'Концентрация', -1.4, lost, '#ff7a45');
-      k.status(foe, 'Концентрация потеряна', lost + 0.2, 4);
+      const end = 4.4;
+      k.badges(foe, [
+        { icon: 'hit', at: hit, until: end },
+        { icon: 'off', at: lost, until: end },
+      ]);
+      k.tell(foe, hit, end, 'hit', '{2}', 'ментальный урон');
+      const spells = k.crit
+        ? 'на двух поддерживаемых Заклинаниях'
+        : 'на одном поддерживаемом Заклинании';
+      k.tell(foe, lost + 0.1, end, 'off', 'Концентрация сбита', spells, k.crit ? GOLD : color);
     },
   };
 }
 
 function mindBlast(): SpellScene {
   const color = '#d06bff';
-  const mage: Pt = [-3.5, 2.5];
-  const foe: Pt = [2.5, -2.5];
+  const mage: Pt = [-2.5, 2.5];
+  const foe: Pt = [2.5, -1.5];
   const hit = 0.5;
   return {
     color,
     board: 16,
-    focus: [-0.3, -0.2],
-    zoom: 1.08,
-    length: 2.9,
+    focus: [-0.8, -1.2],
+    zoom: 1.3,
+    length: 3.4,
+    crit: true,
     poster: 0.62,
     shakes: [{ at: hit, power: 0.14 }],
     draw(k, t) {
       k.lift = ripple(t, foe, 2.6, hit, 0.35);
-      prelude(k, mage, REACH.medium);
+      k.introUntil = 0;
+      prelude(k, mage);
       const gather = seg(t, -0.3, hit, easeIn) * (t < hit ? 1 : 0);
       const torn = decay(t, hit, 1);
       k.mage(mage);
@@ -298,8 +362,12 @@ function mindBlast(): SpellScene {
       }
       k.lamp(...foe, 0.5, color, gather * 0.8);
       glow(k, [...foe, 0.45], 0.8 + gather, color, gather);
-      blast(k, foe, 1.8, hit, color, 14);
-      k.hurt(foe, hit, '{1}');
+      blast(k, foe, 1.1, hit, color, 14);
+      k.badges(foe, [{ icon: 'hit', at: hit, until: 3.2 }], k.crit ? 0.55 : 0);
+      k.tell(foe, hit, 3.2, 'hit', '{1}', 'ментальный урон');
+      if (!k.crit) return;
+      k.units(foe, 3, t > hit + 0.4 ? 2 : 3, 'will', windowed(t, hit, 3.2, 0.2));
+      k.tell(foe, hit + 0.4, 3.2, 'gear', '−1 Воля', 'сверх урона', TEAM.will);
     },
   };
 }
@@ -309,4 +377,5 @@ export const mindScenes: Record<string, () => SpellScene> = {
   влюбленность: infatuation,
   головокружение: vertigo,
   'взрыв-разума': mindBlast,
+  ...thoughtScenes,
 };
