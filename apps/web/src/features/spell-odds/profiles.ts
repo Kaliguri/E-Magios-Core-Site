@@ -31,7 +31,7 @@ const tick = (label: string, dice: number): Variant => ({
   effect: 'none',
   repeats: 1,
 });
-const hidden: Variant[] = [{}, { label: 'из Невидимости', mul: 2, repeats: 1 }];
+const hidden: Variant[] = [{}, { label: 'из Скрытности', dice: [1, 2], repeats: 1 }];
 const STRIKE = 'усиленный-удар';
 const CONTOUR = 'трех-контурное-наступательное-усиление-';
 const CLIP = 'трехзарядный-магический-револьвер-м1-';
@@ -69,7 +69,7 @@ export const VARIANTS: Record<string, Variant[]> = {
     { label: 'остальные', dice: [1] },
   ],
   поджог: [{ label: 'первый удар' }, tick('горение за ход', 1)],
-  'сверхлегкий-клинок-м1-рассекающая-серия': [{}, { label: 'против Уязвимости', mul: 2 }],
+  'сверхлегкий-клинок-м1-рассекающая-серия': [{}, { label: 'против Уязвимости', dice: [1, 2] }],
   'смертельная-игла': [{ label: 'укол', dice: [1] }, tick('яд за ход', 2)],
   'терновая-клетка': [{ label: 'первый удар' }, tick('шипы за ход', 2)],
   [`${CONTOUR}1-контур-силовое-усиление`]: [
@@ -90,7 +90,7 @@ export const VARIANTS: Record<string, Variant[]> = {
     { label: 'Удар Рукой в этом режиме', hit: 0, repeats: 2, series: true },
   ],
   'удар-парящего-змея-пикирующий-удар-парящего-змея': [{ label: 'с 30 футов', dice: [2] }],
-  'управление-скалой': [{ repeats: 3 }],
+  'управление-скалой': [{ repeats: 3, series: true }],
   'цепь-молний': [{ dice: [2] }],
   'яд-поглотитель': [{ label: 'один яд на цели' }, { label: 'два яда на цели', mul: 2 }],
 };

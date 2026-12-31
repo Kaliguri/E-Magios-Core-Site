@@ -55,7 +55,7 @@ export const FOES: Foe[] = [
 const ARCANA = 2;
 const DIE = 12;
 const CRIT_MARGIN = 10;
-const SPARKS = 2;
+const SPARKS = 1;
 
 export interface Outcome {
   crit: number;
