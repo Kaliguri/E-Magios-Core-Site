@@ -137,7 +137,6 @@ function powerContour(): SpellScene {
     length: end + 0.2,
     crit: true,
     borrows: STRIKE,
-    damage: 'урон удара',
     poster: hit + 0.05,
     shakes: [
       { at: 0.5, power: 0.05 },
@@ -189,7 +188,6 @@ function preciseContour(): SpellScene {
     length: end + 0.2,
     crit: true,
     borrows: STRIKE,
-    damage: 'урон удара',
     poster: 1.9,
     shakes: [{ at: hit, power: 0.12 }],
     draw(k, t) {
@@ -283,7 +281,6 @@ function kineticContour(): SpellScene {
     length: end + 0.2,
     crit: true,
     borrows: STRIKE,
-    damage: 'урон удара',
     poster: hit + 0.35,
     shakes: [
       { at: hit, power: 0.14 },
@@ -379,7 +376,6 @@ function territory(): SpellScene {
     length: end + 0.2,
     single: true,
     borrows: STRIKE,
-    damage: 'урон удара',
     poster: hit + 0.1,
     shakes: [{ at: hit, power: 0.14 }],
     draw(k, t) {

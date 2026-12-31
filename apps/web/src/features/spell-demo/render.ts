@@ -11,21 +11,6 @@ export function willCost(resources?: string): number {
   return Number(resources?.match(/^Воля\s*\((\d+)\)/i)?.[1] ?? 0);
 }
 
-const DAMAGE_WORDS: Record<string, string> = {
-  Огонь: 'урон огнём',
-  Яд: 'урон ядом',
-  Молния: 'урон молнией',
-  Ментальный: 'ментальный урон',
-  Дробящий: 'дробящий урон',
-  Режущий: 'режущий урон',
-  Колющий: 'колющий урон',
-};
-
-export function damageWords(type?: string | string[]): string {
-  const first = Array.isArray(type) ? type[0] : type;
-  return (first && DAMAGE_WORDS[first]) || 'урон';
-}
-
 function cameraAt(scene: SpellScene, t: number): { focus: Pt; zoom: number } {
   let { focus, zoom } = scene;
   for (const key of scene.camera ?? []) {
@@ -69,7 +54,6 @@ export function renderScene(
     crit,
     labels,
     color: scene.color,
-    damage: scene.damage ?? damageWords(spell.damageType),
     dice: {
       own: crit && critDoubles(spell.description) ? own.map(doubleDice) : own,
       borrowed: extractDice(borrowed?.description),

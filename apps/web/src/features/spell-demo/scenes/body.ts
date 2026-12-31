@@ -131,7 +131,6 @@ function swiftRush(): SpellScene {
     length: end + 0.2,
     crit: true,
     borrows: 'усиленный-удар',
-    damage: 'урон удара',
     poster: 0.42,
     shakes: moves.map(({ at }) => ({ at: at + 0.3, power: 0.1 })),
     draw(k, t) {

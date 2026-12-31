@@ -7,16 +7,12 @@ import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayConte
 import { Spinner } from '@/shared/ui';
 import styles from './SpellDemosPage.module.css';
 
-const REWORKED = 'Переделанные';
-
 /** All finished spell demos, grouped by magic school. */
 export function SpellDemosPage() {
   const { ensureLoaded, resolve, openEntity } = useCompendiumOverlay();
   const [params, setParams] = useSearchParams();
   useEffect(() => ensureLoaded('spells'), [ensureLoaded]);
 
-  // Scenes redrawn at the rulebook scale have a critical version or are marked as single.
-  const reworked = params.get('school') === REWORKED;
   const labels = params.get('labels') === 'group' ? 'group' : 'feed';
   const selected = SCHOOLS.find((school) => school.name === params.get('school'))?.name;
   const show = (patch: Record<string, string | undefined>) => {
@@ -32,7 +28,7 @@ export function SpellDemosPage() {
       name,
       items: Object.entries(scenes).flatMap(([id, scene]) => {
         const spell = resolve({ entityType: 'spells', id }) as Spell | null;
-        return spell && (!reworked || scene.crit || scene.single) ? [{ id, scene, spell }] : [];
+        return spell ? [{ id, scene, spell }] : [];
       }),
     }),
   );
@@ -42,14 +38,11 @@ export function SpellDemosPage() {
     <div className={styles.page}>
       <h1>Магия в движении</h1>
       <div className={styles.filter} role="group" aria-label="Школа магии">
-        <button type="button" aria-pressed={reworked} onClick={() => show({ school: REWORKED })}>
-          {REWORKED}
-        </button>
         {[undefined, ...SCHOOLS.map((school) => school.name)].map((name) => (
           <button
             key={name ?? 'all'}
             type="button"
-            aria-pressed={!reworked && name === selected}
+            aria-pressed={name === selected}
             onClick={() => show({ school: name })}
           >
             {name ?? 'Все школы'}

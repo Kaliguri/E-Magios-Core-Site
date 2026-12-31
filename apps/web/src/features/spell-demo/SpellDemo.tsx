@@ -32,7 +32,7 @@ export function SpellDemo({
   const [visible, setVisible] = useState(false);
   const [crit, setCrit] = useState(false);
   const duration = sceneDuration(scene);
-  const { name, actions, resources, description, damageType } = spell;
+  const { name, actions, resources, description } = spell;
   const { resolve } = useCompendiumOverlay();
   const borrowed = scene.borrows
     ? (resolve({ entityType: 'spells', id: scene.borrows }) as Spell | null)
@@ -43,7 +43,7 @@ export function SpellDemo({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const time = timeRef.current;
-    const info = { name, actions, resources, description, damageType };
+    const info = { name, actions, resources, description };
     renderScene(ctx, canvas.width, scene, info, time, {
       borrowed: borrowed ?? undefined,
       crit: crit && scene.crit,
@@ -51,7 +51,7 @@ export function SpellDemo({
       title,
     });
     if (sliderRef.current) sliderRef.current.value = String(time);
-  }, [scene, name, actions, resources, description, damageType, borrowed, crit, labels, title]);
+  }, [scene, name, actions, resources, description, borrowed, crit, labels, title]);
 
   useEffect(() => {
     timeRef.current = prefersReducedMotion() ? sceneLead(scene) + scene.poster : 0;

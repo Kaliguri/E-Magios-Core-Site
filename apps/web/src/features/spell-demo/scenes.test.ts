@@ -61,6 +61,24 @@ describe('spell scenes', () => {
     expect(scene.board).toBeLessThanOrEqual(64);
   });
 
+  it('covers every spell except the headings of composite ones', () => {
+    const missing = spells.filter((s) => !SCENES[s.id]).map((s) => s.id);
+    const lonely = missing.filter((id) => !spells.some((s) => s.id.startsWith(`${id}-`)));
+    expect(lonely).toEqual([]);
+    expect(missing).toHaveLength(12);
+  });
+
+  it.each(Object.entries(SCENES))(
+    '%s shows a critical success only if the rules have it',
+    (id, scene) => {
+      const described = /Критический Успех/i.test(byId(id)?.description ?? '');
+      expect({ crit: !!scene.crit, single: !!scene.single }).toEqual({
+        crit: described,
+        single: !described,
+      });
+    },
+  );
+
   it('takes damage dice from the spell description', () => {
     const text = 'Наносит 5d6 урона и 1d4+1 потом.\n\nКритический Успех: 9d9.';
     const dice = { own: extractDice(text), borrowed: ['1d6+1'] };

@@ -21,8 +21,6 @@ export interface SpellScene {
   length: number;
   /** Id of another spell whose dice the scene also shows ("{b1}"). */
   borrows?: string;
-  /** Words under the damage dice; taken from the spell's damage type by default. */
-  damage?: string;
   /** Frame (relative to the cast) shown when autoplay is off. */
   poster: number;
   /** Camera shakes, relative to the cast; `power` is in canvas units. */
@@ -39,5 +37,4 @@ export interface SpellInfo {
   /** "Реакция" replaces the action sign with the sign of a reaction. */
   actionType?: string;
   description?: string;
-  damageType?: string | string[];
 }

@@ -7,9 +7,6 @@ import { clamp01, easeOut, lerp, seg } from './timing';
 export type Pt = [number, number];
 export type P3 = [number, number, number];
 
-/** Rulebook distance categories in cells; areas use the lower bound of their category. */
-export const REACH = { near: 1, small: 3, medium: 8, smallArea: 2, mediumArea: 4 };
-
 /**
  * The rulebook gives distances in feet (near 5-10, small 10-30, medium 30-90);
  * a cell is five feet. Areas are drawn smaller than their full radius, which
@@ -110,8 +107,6 @@ export interface Frame {
   focus: Pt;
   zoom: number;
   color: string;
-  /** Words for the damage plate, e.g. "урон огнём". */
-  damage: string;
   dice?: DiceSource;
   /** Critical success: scenes show their stronger version. */
   crit?: boolean;
@@ -170,7 +165,6 @@ export class Stage {
   private readonly unit: number;
   private readonly half: number;
   private readonly dice: DiceSource;
-  private readonly kind: string;
   private readonly view: { x: number; y: number; w: number; h: number };
   private queue: { depth: number; run: () => void }[] = [];
   private lamps: Lamp[] = [];
@@ -204,7 +198,6 @@ export class Stage {
   ) {
     this.t = frame.time;
     this.color = frame.color;
-    this.kind = frame.damage;
     this.dice = frame.dice ?? NO_DICE;
     this.half = frame.board / 2;
     this.unit = frame.width / 16;
@@ -703,37 +696,6 @@ export class Stage {
     }
     this.ctx.fillStyle = color;
     this.ctx.fillRect(l, -h / 2, 0.11, h);
-  }
-
-  /** Damage or any other result over a character, `at` is the moment it appears. */
-  hurt(
-    [x, y]: Pt,
-    at: number,
-    dice: string,
-    o: { kind?: string; color?: string; life?: number; z?: number } = {},
-  ) {
-    const { kind = this.kind, color = this.color, life = 1.8, z = 1.75 } = o;
-    const age = this.t - at;
-    if (age < 0 || age > life) return;
-    const alpha = Math.min(clamp01(age / 0.1), clamp01((life - age) / 0.3));
-    this.covers.push({ x, y, alpha });
-    const [sx, sy] = this.p(x, y, z + easeOut(clamp01(age / 0.3)) * 0.12);
-    const w = Math.max(this.textWidth(dice, 0.44), kind ? this.textWidth(kind, 0.23) : 0) + 0.5;
-    const h = kind ? 0.88 : 0.62;
-    this.plates.push({
-      x: sx,
-      y: sy,
-      w: w + 0.15,
-      h,
-      way: -1,
-      alpha,
-      scale: 0.6 + 0.4 * easeOut(clamp01(age / 0.15)),
-      draw: () => {
-        this.tag(w, h, color);
-        this.text(0.06, kind ? -0.15 : 0.02, dice, 0.44, TEAM.ink);
-        if (kind) this.text(0.06, 0.24, kind, 0.23, TEAM.ink, 0.8);
-      },
-    });
   }
 
   /** Condition label at the foot of a character. */
