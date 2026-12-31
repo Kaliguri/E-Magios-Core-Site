@@ -39,7 +39,7 @@ const CLIP = 'трехзарядный-магический-револьвер-�
 export const VARIANTS: Record<string, Variant[]> = {
   'аркановое-оружие': [{ label: 'удар оружием', hit: 0, crit: 'listed', repeats: 2, series: true }],
   'аркановый-залп': [
-    { label: 'шесть стрел в одного', projectiles: 6 },
+    { label: 'семь стрел в одного', projectiles: 7 },
     { label: 'одна стрела', repeats: 1 },
   ],
   'аркановый-разрез': [{ crit: 'again' }],
@@ -89,6 +89,7 @@ export const VARIANTS: Record<string, Variant[]> = {
   'универсальный-протез-руки-м1-режим-атакующий-режим': [
     { label: 'Удар Рукой в этом режиме', hit: 0, repeats: 2, series: true },
   ],
+  'удар-парящего-змея-пикирующий-удар-парящего-змея': [{ label: 'с 30 футов', dice: [2] }],
   'управление-скалой': [{ repeats: 3 }],
   'цепь-молний': [{ dice: [2] }],
   'яд-поглотитель': [{ label: 'один яд на цели' }, { label: 'два яда на цели', mul: 2 }],
