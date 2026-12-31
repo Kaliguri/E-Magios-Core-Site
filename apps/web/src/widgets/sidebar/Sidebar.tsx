@@ -19,6 +19,7 @@ const TOOLS: ToolLink[] = [
   { id: 'character-editor', label: 'Редактор Персонажей', path: '/character-editor', icon: '⚔️' },
   { id: 'db', label: 'База Данных', path: '/db', icon: '📚' },
   { id: 'spell-demos', label: 'Магия в движении', path: '/spell-demos', icon: '✦' },
+  { id: 'spell-odds', label: 'Шансы заклинаний', path: '/spell-odds', icon: '%' },
   { id: 'dashboard', label: 'Дашборд', path: '/dashboard', icon: '📈' },
   { id: 'ops', label: 'Ops Метрики', path: '/ops', icon: '📊', access: 'editor' },
 ];

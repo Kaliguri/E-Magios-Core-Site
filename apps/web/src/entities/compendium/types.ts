@@ -2,6 +2,7 @@ export interface Spell {
   id: string;
   name: string;
   actions?: number;
+  actionType?: string;
   resources?: string;
   range?: string;
   target?: string;
