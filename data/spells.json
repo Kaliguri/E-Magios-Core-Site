@@ -122,7 +122,7 @@
     ],
     "requiredLevel": 1,
     "type": "Поддержка",
-    "description": "Заклинатель направляет тонкий импульс мысли, выдергивая разум цели из Оглушения.\n\nЗаклинатель снимает состояние <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a> с цели на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a>, завершая эффект Оглушения.\n\nЕсли Заклинатель тратит дополнительно 1 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, он может применять Блуждающий Разум как <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакция|</a> (2), когда Оглушение накладывается на него самого или на существо на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель получает бонус +1 к следующему <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a>."
+    "description": "Заклинатель направляет тонкий импульс мысли, выдергивая разум цели из Оглушения.\n\nЗаклинатель снимает состояние <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a> с цели на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a>, завершая эффект Оглушения.\n\nЕсли Заклинатель тратит дополнительно 1 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, он может применять Блуждающий Разум как <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакция</a> (2), когда Оглушение накладывается на него самого или на существо на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель получает бонус +1 к следующему <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a>."
   },
   {
     "id": "великое-обнаружение-магии",
@@ -3060,12 +3060,6 @@
     ],
     "requiredLevel": 1,
     "value": 1
-  },
-  {
-    "id": "яд-берсерка",
-    "name": "Яд Берсерка",
-    "type": "Атака, Контроль",
-    "description": "Заклинатель подготавливает нестабильный яд, который выводит цель из равновесия и провоцирует агрессивные действия. При успешном применении цель теряет тактическую устойчивость, хуже контролирует решения и становится уязвимее к ошибкам в боевом взаимодействии."
   },
   {
     "id": "яд-поглотитель",

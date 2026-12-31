@@ -82,7 +82,7 @@ function useMedia(clips: Part[]) {
         title="Видео"
         extra={
           <button type="button" className={styles.quiet} onClick={() => setLarge('video')}>
-            Крупнее
+            Раскрыть
           </button>
         }
       >

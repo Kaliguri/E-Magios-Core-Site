@@ -204,31 +204,19 @@ function bullBlessing(): SpellScene {
       k.mage(mage);
       const on = seg(t, 0.1, 0.55, easeBack);
       const glowing = clamp01(on);
-      const paw = windowed(t, 1.3, charge, 0.1) * Math.abs(Math.sin(t * 14)) * 0.08;
       const x =
         -1.5 -
-        paw -
         seg(t, 1.7, charge) * 0.25 +
         seg(t, charge, hit, easeIn) * 2.4 -
         seg(t, hit, hit + 0.4) * 0.35;
       k.pal([x, y], { tint: [color, glowing * 0.55], size: 1 + glowing * 0.12 });
       k.lamp(x, y, 0.4, color, glowing * (0.7 + Math.sin(t * 7) * 0.15));
       glow(k, [x, y, 0.4], 1.4, color, glowing * 0.4);
-      const long = k.crit ? 1.5 : 1.15;
-      // Horns on the front corners.
-      for (const s of [-1, 1]) {
-        k.add(x + y + 0.35, () => {
-          const at = (dx: number, dy: number, z: number) => k.p(x + 0.1 + dx, y + s * dy, z);
-          k.ctx.globalAlpha = clamp01(on * 2);
-          const tip = at(-0.15 * s, 0.4 + 0.35 * on * long, 0.7 + 0.5 * on * long);
-          k.poly([at(0, 0.12, 0.8), at(0, 0.42, 0.62), tip], s > 0 ? '#fff3df' : '#d8c7ac');
-        });
-      }
-      // Steam from the nostrils.
+      // Steam on every breath.
       for (let j = 0; j < 6; j++) {
         const u = phase(t * 1.3 + j / 6);
-        const nose: Pt = [x + 0.5 + u * 0.6, y + (j % 2 ? 0.2 : -0.2)];
-        puffs(k, nose, 0.05, '#ffffff', glowing * (1 - u) * 0.55, 1, 300 + j, 0.35);
+        const mouth: Pt = [x + 0.5 + u * 0.6, y + (j % 2 ? 0.2 : -0.2)];
+        puffs(k, mouth, 0.05, '#ffffff', glowing * (1 - u) * 0.55, 1, 300 + j, 0.35);
       }
       const back = seg(t, hit, hit + 0.35, easeOut) * (k.crit ? 1.5 : 1);
       const foe: Pt = [1.5 + back, y];
@@ -236,7 +224,6 @@ function bullBlessing(): SpellScene {
       shock(k, [-1.5, y], 1.3, 0.15, color, 14);
       puffs(k, [-1.7, y], 0.5, '#b89a70', windowed(t, charge, charge + 0.8, 0.25), 8, 5, 0.3);
       blast(k, [1.2, y], k.crit ? 1.1 : 0.8, hit, color, k.crit ? 22 : 14);
-      k.say([x, y], 'Муууу!', 0.75, 1.6);
       k.badges(foe, [{ icon: 'hit', at: hit, until: end }]);
       k.tell(
         [x, y],

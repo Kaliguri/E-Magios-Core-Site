@@ -112,6 +112,7 @@ function TabContent({
         sort={sort}
         onSort={toggleSort}
         onRowClick={(item) => onOpenDetail(item.id)}
+        entityType={config.key}
       />
 
       {config.schema.filters.length > 0 && (

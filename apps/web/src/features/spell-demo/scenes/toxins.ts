@@ -18,7 +18,6 @@ import {
   shard,
   shock,
   shot,
-  sweep,
 } from '../fx';
 import { slab } from '../machines';
 import { die, snore, tree } from '../props';
@@ -26,7 +25,7 @@ import { mix, shade, type Icon, type P3, type Pt } from '../stage';
 import { easeBack, easeIn, easeOut, hash, lerp, phase, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
-/** Poisons that harm: darts, needles, flowers, fits of rage and the sleepy rain. */
+/** Poisons that harm: darts, needles, flowers and the sleepy rain. */
 
 const MAGE: Pt = [-2.5, 2.5];
 const FOE: Pt = [2.5, -1.5];
@@ -424,81 +423,6 @@ function nauseousFlower(): SpellScene {
   };
 }
 
-function berserkPoison(): SpellScene {
-  const color = '#ff5a3c';
-  const hit = 0.6;
-  const blows = [2, 2.7, 3.4];
-  const end = 4.8;
-  const friend: Pt = [3.9, 0.4];
-  return {
-    color,
-    ...VIEW,
-    length: end + 0.2,
-    single: true,
-    poster: blows[1] + 0.05,
-    shakes: blows.map((at) => ({ at, power: 0.1 })),
-    draw(k, t) {
-      k.introUntil = 0;
-      prelude(k, MAGE);
-      k.mage(MAGE);
-      const path = arcPath(HAND, [...FOE, 0.5], 1.2);
-      // The mixture is not stable: it boils on the way.
-      const flight = seg(t, 0, hit, (u) => u);
-      if (t < hit) {
-        const at = path(flight);
-        orb(k, at, 0.24 * seg(t, -0.9, -0.2) * (1 + Math.sin(t * 40) * 0.2), color);
-        puffs(k, [at[0], at[1]], 0.25, '#a4e04a', seg(t, -0.9, -0.2) * 0.8, 5, 12, at[2]);
-      }
-      const rage = seg(t, hit, hit + 0.8);
-      const wild = windowed(t, hit + 0.2, end + 1, 0.4);
-      const jolt = Math.sin(t * 45) * 0.035 * wild;
-      // Every blow goes somewhere else: into the air, the ground and a friend.
-      const goals: Pt[] = [
-        [0.7, -2.6],
-        [2.1, -0.9],
-        [3.2, -0.3],
-      ];
-      let at: Pt = FOE;
-      goals.forEach((goal, j) => {
-        at = blend(at, goal, seg(t, blows[j] - 0.3, blows[j], easeIn));
-      });
-      k.foe(at, { hits: [hit], tint: [color, rage * 0.6], dx: jolt, size: 1 + rage * 0.15 });
-      k.foe([friend[0] + seg(t, blows[2], blows[2] + 0.3, easeOut) * 0.5, friend[1]], {
-        hits: [blows[2]],
-      });
-      k.lamp(...at, 0.5, color, rage * (0.7 + 0.3 * Math.sin(t * 12)));
-      glow(k, [...at, 0.4], 1.4, color, rage * 0.4);
-      for (let j = 0; j < 6; j++) {
-        const u = phase(t * 1.4 + j / 6);
-        puffs(
-          k,
-          [at[0] + (hash(j, 7) - 0.5) * 0.7, at[1]],
-          0.08,
-          '#ff8a6a',
-          wild * (1 - u) * 0.7,
-          1,
-          400 + j,
-          0.7 + u,
-        );
-      }
-      const hitsAt: Pt[] = [
-        [0, -2.9],
-        [1.6, -0.3],
-        [3.7, 0.1],
-      ];
-      hitsAt.forEach((p, j) => {
-        sweep(k, goals[j], 0.45, 1.3, j * 1.9 + 1, 2.3, blows[j] - 0.05, color, 0.4);
-        shock(k, p, 1, blows[j], j === 2 ? color : '#d8cfc4', 10);
-        if (j < 2) debris(k, [...p, 0.1], blows[j], '#5a525e', 10, 1.5);
-      });
-      blast(k, FOE, 0.5, hit, color, 14);
-      k.badges(at, [{ icon: 'flame', at: hit + 0.2, until: end }], 0.15);
-      k.tell(FOE, hit + 0.3, end, 'flame', 'Агрессия', 'рвётся в драку, забыв о тактике');
-      k.tell(FOE, blows[1], end, 'off', 'Промахи', 'хуже владеет собой и ошибается', GREY);
-    },
-  };
-}
-
 function poisonAura(): SpellScene {
   const color = '#7fd14a';
   const hits = [2, 2.9];
@@ -676,7 +600,6 @@ export const toxinScenes: Record<string, () => SpellScene> = {
   'сбивающий-яд': disruptingPoison,
   'смертельная-игла': deadlyNeedle,
   'тошнотворный-цветок': nauseousFlower,
-  'яд-берсерка': berserkPoison,
   'ядовитая-аура': poisonAura,
   'усыпляющий-дождь': sleepyRain,
 };

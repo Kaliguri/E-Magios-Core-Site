@@ -1,5 +1,6 @@
-import type { CompendiumEntity } from '@/entities/compendium/types';
+import type { CompendiumEntity, CompendiumEntityKey } from '@/entities/compendium/types';
 import type { ColumnDescriptor } from '@/entities/compendium/schema';
+import { middleClick } from '@/features/db/openInNewTab';
 import type { SortState } from '@/features/db/useCompendiumSort';
 import { EmptyState } from '@/shared/ui';
 import styles from './CompendiumTable.module.css';
@@ -20,6 +21,7 @@ interface CompendiumTableProps {
   sort: SortState;
   onSort: (field: string) => void;
   onRowClick: (item: CompendiumEntity) => void;
+  entityType: CompendiumEntityKey;
 }
 
 export function CompendiumTable({
@@ -28,6 +30,7 @@ export function CompendiumTable({
   sort,
   onSort,
   onRowClick,
+  entityType,
 }: CompendiumTableProps) {
   if (!items.length) {
     return (
@@ -62,7 +65,12 @@ export function CompendiumTable({
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id} className={styles.row} onClick={() => onRowClick(item)}>
+            <tr
+              key={item.id}
+              className={styles.row}
+              onClick={() => onRowClick(item)}
+              {...middleClick(() => ({ entityType, id: item.id }))}
+            >
               {columns.map((col) => (
                 <td key={col.key} className={styles.td}>
                   {renderCellValue(item, col.key)}

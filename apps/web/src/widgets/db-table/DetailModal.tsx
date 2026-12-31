@@ -10,6 +10,7 @@ import type { CompendiumEntity } from '@/entities/compendium/types';
 import type { School, Effect, Action, Skill, Recipe } from '@/entities/compendium/types';
 import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
+import { middleClick } from '@/features/db/openInNewTab';
 import { KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
@@ -69,6 +70,7 @@ function NavigateTag({ label, entityType }: { label: string; entityType: Compend
       type="button"
       className={[styles.tag, styles.tagButton].join(' ')}
       onClick={() => onNavigateTo(target)}
+      {...middleClick(() => target)}
     >
       {label}
     </button>

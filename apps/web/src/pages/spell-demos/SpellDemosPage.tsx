@@ -1,3 +1,4 @@
+import { middleClick } from '@/features/db/openInNewTab';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { Spell } from '@/entities/compendium/types';
@@ -81,6 +82,7 @@ export function SpellDemosPage() {
                       <button
                         type="button"
                         onClick={() => openEntity({ entityType: 'spells', id })}
+                        {...middleClick(() => ({ entityType: 'spells', id }))}
                       >
                         {spell.name}
                       </button>

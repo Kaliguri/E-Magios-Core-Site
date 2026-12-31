@@ -1,3 +1,4 @@
+import { middleClick } from '@/features/db/openInNewTab';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Spell } from '@/entities/compendium/types';
 import { useDice, type RollType } from '@/features/dice';
@@ -158,6 +159,7 @@ function BlockTitle({ block }: { block: Block }) {
           title="Открыть правило"
           aria-label={`Правило: ${block.title}`}
           onClick={() => onNavigateTo(ref)}
+          {...middleClick(() => ref)}
         >
           ?
         </button>

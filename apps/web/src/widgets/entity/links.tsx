@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, type MouseEvent } from 'react';
 import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import { isCompendiumKey } from '@/entities/compendium/config';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
+import { middleClick } from '@/features/db/openInNewTab';
 import { ENTITY_NAME_ATTR, ENTITY_TYPE_ATTR, linkifyKeywords } from '@/features/db/linkifyEntities';
 import { DICE_ROLL_ATTR, linkifyDiceExpressions, useDice } from '@/features/dice';
 import { renderLegacyTextHtml } from '@/shared/ui/LegacyText';
@@ -37,7 +38,12 @@ export function EntityRefLink({
   const ref = resolveEntityByName?.(name.trim(), entityType) ?? null;
   if (!ref || !onNavigateTo) return <span>{name}</span>;
   return (
-    <button type="button" className={styles.inlineLink} onClick={() => onNavigateTo(ref)}>
+    <button
+      type="button"
+      className={styles.inlineLink}
+      onClick={() => onNavigateTo(ref)}
+      {...middleClick(() => ref)}
+    >
       {name}
     </button>
   );
@@ -97,6 +103,22 @@ export function HtmlBlock({
   const dice = useDice();
   const { onNavigateTo, resolveEntityByName } = useDetailLinks();
 
+  /** The entity behind the link under the cursor, if there is one. */
+  function linkedEntity(target: HTMLElement | null): EntityRef | null {
+    // An auto-linked keyword (Воля, Концентрация…) opens the named entity.
+    const kw = target?.closest(`[${ENTITY_NAME_ATTR}]`);
+    const kwName = kw?.getAttribute(ENTITY_NAME_ATTR);
+    const kwType = kw?.getAttribute(ENTITY_TYPE_ATTR) ?? null;
+    if (kwName && isCompendiumKey(kwType)) {
+      const ref = resolveEntityByName?.(kwName, kwType);
+      if (ref) return ref;
+    }
+    const anchor = target?.closest('a');
+    return anchor
+      ? extractDbLinkRef(anchor.getAttribute('onclick') ?? anchor.getAttribute('href'))
+      : null;
+  }
+
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement | null;
 
@@ -110,23 +132,8 @@ export function HtmlBlock({
       return;
     }
 
-    // An auto-linked keyword (Воля, Концентрация…) opens the named entity.
-    const kw = target?.closest(`[${ENTITY_NAME_ATTR}]`);
-    const kwName = kw?.getAttribute(ENTITY_NAME_ATTR);
-    const kwType = kw?.getAttribute(ENTITY_TYPE_ATTR) ?? null;
-    if (kwName && isCompendiumKey(kwType) && resolveEntityByName && onNavigateTo) {
-      const ref = resolveEntityByName(kwName, kwType);
-      if (ref) {
-        event.preventDefault();
-        onNavigateTo(ref);
-        return;
-      }
-    }
-
-    const anchor = target?.closest('a');
-    if (!anchor || !onNavigateTo) return;
-    const ref = extractDbLinkRef(anchor.getAttribute('onclick') ?? anchor.getAttribute('href'));
-    if (!ref) return;
+    const ref = linkedEntity(target);
+    if (!ref || !onNavigateTo) return;
     event.preventDefault();
     onNavigateTo(ref);
   }
@@ -136,6 +143,7 @@ export function HtmlBlock({
     <div
       className={className}
       onClick={handleClick}
+      {...middleClick((event) => linkedEntity(event.target as HTMLElement | null))}
       dangerouslySetInnerHTML={{ __html: rendered }}
     />
   );

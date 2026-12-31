@@ -192,10 +192,6 @@
           {
             "name": "Спасительный Яд",
             "route": "#/db?tab=spells&detail=%D1%81%D0%BF%D0%B0%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%8F%D0%B4"
-          },
-          {
-            "name": "Яд Берсерка",
-            "route": "#/db?tab=spells&detail=%D1%8F%D0%B4-%D0%B1%D0%B5%D1%80%D1%81%D0%B5%D1%80%D0%BA%D0%B0"
           }
         ]
       },
