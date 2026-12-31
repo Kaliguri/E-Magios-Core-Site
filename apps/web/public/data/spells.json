@@ -105,7 +105,7 @@
     "requiredLevel": 1,
     "type": "Защита, Поддержка",
     "trigger": "Существо на Средней Дистанции начинает падать (для использования как Реакции)",
-    "description": "Вокруг цели начинают гулять мягкие, поддерживающие порывы ветра, слегка приподнимая её и смягчая каждый шаг и движение.\n\nЗаклинатель накладывает на цель на Средней Дистанции эффект, снижающий её урон от падения до 0 на 10 раундов.\n\nЗаклинание можно применить как Реакцию, потратив дополнительно 1 ед. Воли.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание можно применить дополнительно ещё на одну цель в пределах той же дистанции."
+    "description": "Вокруг цели начинают гулять мягкие, поддерживающие порывы ветра, слегка приподнимая её и смягчая каждый шаг и движение.\n\nЗаклинатель окружает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> поддерживающим ветром. 10 раундов оно не получает урона от падения. Заклинание можно применить Действием или Реакцией, когда кто-то начинает падать. За каждую дополнительную 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> можно выбрать ещё одно существо, либо за 1 ед. Воли накрыть область радиусом 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Можно выбрать ещё одно существо без траты Воли."
   },
   {
     "id": "блуждающий-разум",
@@ -356,7 +356,7 @@
     ],
     "requiredLevel": 1,
     "type": "Защита",
-    "description": "Водяной поток вихрем оборачивается вокруг выбранной цели, смягчая удары и глуша силу входящих атак. Поверхность воды переливается, повторяя движения защищаемого существа.\n\nЗаклинатель окружает цель на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a> защитным водяным потоком, увеличивая её <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (+1).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('effects')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Всплеск</a>: Вспышка воды откидывает ближайших существ на Малую Дистанцию. Чтобы избежать откидывания, каждое такое существо совершает <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> (+1).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Увеличивает дополнительно <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (+1) для <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Нижней Стойкости</a>."
+    "description": "Водяной поток вихрем оборачивается вокруг выбранной цели, смягчая удары и глуша силу входящих атак. Поверхность воды переливается, повторяя движения защищаемого существа.\n\nЗаклинатель окружает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> водяным вихрем. Пока Заклинатель поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все три порога <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкости</a> этого существа выше на 1. Прекращая поддержание, он может вызвать Всплеск: вода отбрасывает на 30 футов существ в пределах 10 футов от цели.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('effects')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Всплеск</a>: Заклинатель совершает Бросок на Наложение (+1) против каждого такого существа. При успехе оно отброшено на 30 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара бонус к Стойкости удваивается.\n\nТактика: Поставьте щит на союзника в гуще врагов и отпустите, когда его окружат."
   },
   {
     "id": "водяные-иглы",
@@ -720,7 +720,7 @@
     "parentId": "глаз-разведчик-мк1",
     "parentName": "Глаз-Разведчик МК1",
     "order": 5,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -787,7 +787,7 @@
     ],
     "requiredLevel": 1,
     "type": "Атака, Контроль",
-    "description": "В голове цели внезапно вспыхивает чувство, будто почва под ногами уходит в сторону, а окружающий мир смазывается в кольца. Мысли рвутся, и удерживать фокус становится очень сложно.\n\nЗаклинатель наносит 2d4 ментального урона цели на Средней Дистанции.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): При успехе цель получает 2d4 ментального урона, и Заклинатель совершает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a>. При провале ментальный удар не причиняет ей урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+1): При успехе цель теряет Концентрацию на одном из поддерживаемых Заклинаний. При провале цель удерживает Концентрацию.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются. Цель теряет Концентрацию ещё на одном из поддерживаемых Заклинаний.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: За каждый нечётный уровень Заклинателя, начиная с 3-го, урон этого заклинания увеличивается на 2d4."
+    "description": "В голове цели внезапно вспыхивает чувство, будто почва под ногами уходит в сторону, а окружающий мир смазывается в кольца. Мысли рвутся, и удерживать фокус становится очень сложно.\n\nЗаклинатель бьёт по разуму одной цели в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании она получает 2d4 ментального урона, и Заклинатель совершает Бросок на Наложение. При успехе цель теряет <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a> на одном из поддерживаемых Заклинаний.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Цель получает 2d4 ментального урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+1): Цель теряет Концентрацию на одном Заклинании.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается. Цель теряет Концентрацию ещё на одном Заклинании.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 2d4 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Бейте тех, кто держит щит или призванное существо."
   },
   {
     "id": "двойная-вспышка",
@@ -892,7 +892,7 @@
     "parentId": "жнец-мк1",
     "parentName": "Жнец МК1",
     "order": 2,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -1118,7 +1118,7 @@
     "parentId": "защитник-мк1",
     "parentName": "Защитник МК1",
     "order": 1,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -1874,7 +1874,7 @@
     "parentId": "робот-рука-мк1",
     "parentName": "Робот-Рука МК1",
     "order": 1,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -2071,7 +2071,7 @@
     "parentId": "сверхлегкий-клинок-м1",
     "parentName": "Сверхлегкий Клинок М1",
     "order": 0,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -2466,7 +2466,7 @@
     "parentId": "трехзарядный-магический-револьвер-м1",
     "parentName": "Трехзарядный Магический Револьвер М1",
     "order": 1,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Средняя Дистанция",
     "target": "Одна или несколько целей",
@@ -2753,7 +2753,7 @@
     "parentId": "универсальный-протез-руки-м1",
     "parentName": "Универсальный Протез Руки М1",
     "order": 0,
-    "type": "Подзаклинание, Атака",
+    "type": "Подзаклинание, Атака, Быстрое",
     "actions": 1,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -2804,7 +2804,7 @@
       "Физические усиления"
     ],
     "requiredLevel": 1,
-    "type": "Атака",
+    "type": "Атака, Быстрое",
     "description": "Базовая физическая атака, доступная всем, знающим <a href=\"javascript:void(0)\" onclick=\"showSchoolPage('физические-усиления')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Школу Физических усилений</a>.\n\nАтака на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Ближней Дистанции</a>, наносящая 1d6+1 дробящего, колющего или режущего урона по выбору Заклинателя.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): При успехе цель получает 1d6+1 урона выбранного типа. При провале удар не попадает по цели и не причиняет ей урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: За каждый нечётный уровень Заклинателя, начиная с 3-го, урон этого заклинания увеличивается на 1d6+1."
   },
   {

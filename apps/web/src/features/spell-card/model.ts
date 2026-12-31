@@ -93,6 +93,7 @@ const TITLES: [RegExp, string][] = [
   [/^Критический Успех/, 'Критический успех'],
   [/^Повышение Уровня/, 'Повышение уровня'],
   [/^Бонус Фирменного Заклинания/, 'Бонус фирменного заклинания'],
+  [/^Тактика/, 'Тактика'],
 ];
 
 function readBlock(html: string): Block {
@@ -107,7 +108,7 @@ function readBlock(html: string): Block {
     /^При успехе,?\s+([\s\S]*?[.!])\s*При (?:провале|промахе),?\s+([\s\S]*)$/i,
   );
   return {
-    kind: /^(Критический|Повышение|Бонус)/.test(known[1]) ? 'boost' : 'check',
+    kind: /^(Критический|Повышение|Бонус|Тактика)/.test(known[1]) ? 'boost' : 'check',
     title: condition ? `${known[1]}: ${condition}` : known[1],
     ref: html.match(/^\s*<a[^>]*onclick="([^"]+)"/)?.[1] ?? null,
     bonus: bonus === undefined ? null : Number(bonus),

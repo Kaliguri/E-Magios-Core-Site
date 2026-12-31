@@ -164,7 +164,7 @@
     "range": "Ближняя",
     "target": "Одна цель",
     "duration": "Мгновенно",
-    "description": "Обычная атака на Ближней Дистанции, наносящая 1d4 дробящего, колющего или режущего урона в зависимости от оружия.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого действия удваиваются."
+    "description": "Обычная атака на Ближней Дистанции, наносящая 1d4 дробящего, колющего или режущего урона в зависимости от оружия. Удар считается <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('быстрое')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Быстрым</a> и складывается в <a href=\"javascript:void(0)\" onclick=\"showCombatPage('серия-атак')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Серию Атак</a> без траты Воли.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого действия удваиваются."
   },
   {
     "id": "фокус",
