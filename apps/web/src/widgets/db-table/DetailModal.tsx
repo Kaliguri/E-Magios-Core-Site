@@ -11,7 +11,7 @@ import type { School, Effect, Action, Skill, Recipe } from '@/entities/compendiu
 import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
 import { middleClick } from '@/features/db/openInNewTab';
-import { KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
+import { hintAttrs, KEYWORD_LINK_TYPES } from '@/features/db/linkifyEntities';
 import { Modal } from '@/shared/ui/Modal';
 import { Button } from '@/shared/ui/Button';
 import { LegacyText } from '@/shared/ui/LegacyText';
@@ -70,6 +70,7 @@ function NavigateTag({ label, entityType }: { label: string; entityType: Compend
       type="button"
       className={[styles.tag, styles.tagButton].join(' ')}
       onClick={() => onNavigateTo(target)}
+      {...hintAttrs(target.entityType, target.id)}
       {...middleClick(() => target)}
     >
       {label}
@@ -346,6 +347,7 @@ export function DetailModal({
     for (const type of KEYWORD_LINK_TYPES) ensureLoaded(type);
   }, [open, entity, ensureLoaded]);
 
+  const brief = (entity as { brief?: string } | null)?.brief;
   const footer = (
     <>
       <Button variant="ghost" size="sm" onClick={onBack} disabled={!canGoBack}>
@@ -369,6 +371,7 @@ export function DetailModal({
         title={entity ? String((entity as unknown as Record<string, unknown>)['name'] ?? '') : ''}
         footer={footer}
       >
+        {brief && <p className={styles.brief}>{brief}</p>}
         {entity && <EntityDetail entity={entity} entityType={entityType} />}
       </Modal>
     </DetailLinkContext.Provider>

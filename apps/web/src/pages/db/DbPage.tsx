@@ -11,6 +11,7 @@ import { useCompendiumFilters } from '@/features/db/useCompendiumFilters';
 import { useCompendiumSort } from '@/features/db/useCompendiumSort';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
 import { CompendiumTable } from '@/widgets/db-table/CompendiumTable';
+import { BalanceTable } from '@/widgets/balance-table/BalanceTable';
 import { FilterPanel } from '@/widgets/db-table/FilterPanel';
 import { Button, Input, Spinner, Tabs } from '@/shared/ui';
 import type { CompendiumEntity, CompendiumEntityKey } from '@/entities/compendium/types';
@@ -133,18 +134,24 @@ function TabContent({
   );
 }
 
-function getInitialTab(searchParams: URLSearchParams): CompendiumEntityKey {
+/** A collection or the table that compares its entries. */
+type DbTab = CompendiumEntityKey | 'balance';
+
+const TABS: { key: DbTab; label: string }[] = [
+  ...COMPENDIUM_CONFIGS.map((tab) => ({ key: tab.key, label: tab.label })),
+  { key: 'balance', label: 'Таблица баланса' },
+];
+
+function getInitialTab(searchParams: URLSearchParams): DbTab {
   const tab = searchParams.get('tab');
+  if (tab === 'balance') return tab;
   return isCompendiumKey(tab) ? tab : 'spells';
 }
 
 export function DbPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const overlay = useCompendiumOverlay();
-  const [activeTab, setActiveTabState] = useState<CompendiumEntityKey>(() =>
-    getInitialTab(searchParams),
-  );
-  const activeConfig = COMPENDIUM_CONFIG_BY_KEY[activeTab];
+  const [activeTab, setActiveTabState] = useState<DbTab>(() => getInitialTab(searchParams));
 
   // Keep the active tab in sync with the URL (?tab=) — covers deep links and
   // in-app navigation onto an already-mounted DB page.
@@ -157,8 +164,9 @@ export function DbPage() {
   // owns the modal; we just ask it to open.
   useEffect(() => {
     const detailId = searchParams.get('detail');
-    if (detailId) {
-      overlay.openEntity({ entityType: getInitialTab(searchParams), id: detailId });
+    const entityType = getInitialTab(searchParams);
+    if (detailId && entityType !== 'balance') {
+      overlay.openEntity({ entityType, id: detailId });
     }
     // Mount-only restore — intentionally not re-running on param changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,7 +182,7 @@ export function DbPage() {
   }, [overlay.isOpen, searchParams, setSearchParams]);
 
   const setActiveTab = useCallback(
-    (tab: CompendiumEntityKey) => {
+    (tab: DbTab) => {
       setActiveTabState(tab);
       overlay.close();
       const next = new URLSearchParams();
@@ -186,6 +194,7 @@ export function DbPage() {
 
   const openDetail = useCallback(
     (id: string) => {
+      if (activeTab === 'balance') return;
       overlay.openEntity({ entityType: activeTab, id });
       const next = new URLSearchParams();
       next.set('tab', activeTab);
@@ -199,14 +208,17 @@ export function DbPage() {
     <div className={styles.page}>
       <h1>База Данных</h1>
 
-      <Tabs
-        variant="pills"
-        items={COMPENDIUM_CONFIGS.map((tab) => ({ key: tab.key, label: tab.label }))}
-        active={activeTab}
-        onChange={setActiveTab}
-      />
+      <Tabs variant="pills" items={TABS} active={activeTab} onChange={setActiveTab} />
 
-      <TabContent key={activeTab} config={activeConfig} onOpenDetail={openDetail} />
+      {activeTab === 'balance' ? (
+        <BalanceTable />
+      ) : (
+        <TabContent
+          key={activeTab}
+          config={COMPENDIUM_CONFIG_BY_KEY[activeTab]}
+          onOpenDetail={openDetail}
+        />
+      )}
     </div>
   );
 }

@@ -9,6 +9,12 @@ import type { CompendiumEntityKey } from '@/entities/compendium/types';
 export const ENTITY_NAME_ATTR = 'data-entity-name';
 export const ENTITY_TYPE_ATTR = 'data-entity-type';
 
+/** Marks an element that opens an entry, so that hovering it shows the short line. */
+export const hintAttrs = (type: CompendiumEntityKey, name: string) => ({
+  [ENTITY_NAME_ATTR]: name,
+  [ENTITY_TYPE_ATTR]: type,
+});
+
 interface KeywordRule {
   re: RegExp;
   type: CompendiumEntityKey;

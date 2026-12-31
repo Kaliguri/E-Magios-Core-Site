@@ -16,16 +16,24 @@ const row = (id: string, label?: string) =>
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 describe('dice and checks', () => {
-  it('hits an equal foe on 4+ and imposes effects on 2+', () => {
+  it('hits an equal foe on 4+ and imposes effects on 7+', () => {
     const hit = check(0, 6);
     expect(hit.crit + hit.hit).toBeCloseTo(9 / 12);
-    const effect = check(0, 4);
-    expect(effect.crit + effect.hit).toBeCloseTo(11 / 12);
+    const effect = check(0, 9);
+    expect(effect.crit + effect.hit).toBeCloseTo(6 / 12);
   });
 
   it('crits on 12 or ten above the target', () => {
     expect(check(0, 6).crit).toBeCloseTo(1 / 12);
     expect(check(2, 4).crit).toBeCloseTo(3 / 12);
+  });
+
+  it('tells a Failure from a Critical Failure, and a natural 1 is always critical', () => {
+    // Equal foe: 2-6 miss by 1-5, so a 2 is already critical.
+    expect(check(0, 9).fail).toBeCloseTo(4 / 12);
+    expect(check(2, 9).fail).toBeCloseTo(3 / 12);
+    const sure = check(9, 9);
+    expect([sure.crit + sure.hit, sure.fail]).toEqual([expect.closeTo(11 / 12), expect.closeTo(0)]);
   });
 
   it('doubles both the dice and the number', () => {
@@ -49,19 +57,22 @@ describe('spell odds', () => {
   });
 
   it('needs both rolls for control, and a critical hit fails the Save', () => {
-    const { effect } = odds(row('цепи-арканы').attack, equal);
-    expect(effect).toBeCloseTo(1 / 12 + (8 / 12) * (11 / 12));
+    const { effect, weak } = odds(row('цепи-арканы').attack, equal);
+    expect(weak).toBeCloseTo((8 / 12) * (3 / 12));
+    expect(effect).toBeCloseTo(1 / 12 + (8 / 12) * (8 / 12));
   });
 
   it('deals wall damage only when the target is pushed', () => {
     const free = odds(row('воздушный-кулак', 'без стены').attack, equal).damage!;
     const wall = odds(row('воздушный-кулак', 'у стены').attack, equal).damage!;
-    expect(wall.raw - free.raw).toBeCloseTo((8 / 12) * (11 / 12) * 7 + (1 / 12) * 14);
+    expect(wall.raw - free.raw).toBeCloseTo(
+      (8 / 12) * ((8 / 12) * 7 + (3 / 12) * 3.5) + (1 / 12) * 14,
+    );
   });
 
   it('lets a series throw the target into the wall only once', () => {
     const turn = odds(row('воздушный-кулак', 'у стены').attack, equal, { turn: true }).damage!;
-    expect(turn.average).toBeGreaterThan(1.3);
+    expect(turn.average).toBeGreaterThan(1.1);
     expect(turn.average).toBeLessThan(1.7);
   });
 

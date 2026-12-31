@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { Spell } from '@/entities/compendium/types';
+import { hintAttrs } from '@/features/db/linkifyEntities';
 import { middleClick } from '@/features/db/openInNewTab';
 import { doubleDice } from '@/features/spell-demo/dice';
 import { FOES, fullDamage, odds, type Attack, type Odds } from '@/features/spell-odds/odds';
@@ -13,15 +14,17 @@ import {
   type Usefulness,
 } from '@/features/spell-odds/usefulness';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
-import { CompendiumRepository } from '@/shared/repositories/CompendiumRepository';
-import { Spinner, Tabs } from '@/shared/ui';
-import styles from './SpellOddsPage.module.css';
+import { Tabs } from '@/shared/ui';
+import { ColumnPicker, useHiddenColumns } from './ColumnPicker';
+import styles from './BalanceTable.module.css';
 
 type Row = OddsRow & { cells: Odds[] };
 type Tone = 'effect' | 'damage';
 
 interface Column {
   key: string;
+  /** Columns with one group are turned on and off together; the key by default. */
+  group?: string;
   label: string;
   title: string;
   /** Undefined when the spell has no such number: these rows always stay last. */
@@ -124,6 +127,7 @@ const foeGroup = (
 ): Column[] =>
   FOES.map((foe, index) => ({
     key: `${prefix}-${foe.key}`,
+    group: prefix,
     label: SHORT[index]!,
     title: `${foe.name}: ${foe.hint}`,
     value: (row) => pick(row.cells[index]!),
@@ -134,9 +138,18 @@ const foeGroup = (
   }));
 
 const average = (value?: number) => decimal(value, 2);
-const GROUPS = ['Эффект сработал', 'Ранит', 'Повреждений в среднем'];
+const GROUPS: Record<string, string> = {
+  effect: 'Эффект сработал',
+  weak: 'Эффект Провала',
+  chance: 'Ранит',
+  average: 'Повреждений в среднем',
+};
+const groupOf = (column: Column) => column.group ?? column.key;
+const labelOf = (column: Column) =>
+  GROUPS[groupOf(column)] ?? (column.group === 'split' ? 'Сколько Повреждений' : column.label);
 const COMPARE: Column[] = [
   ...foeGroup('effect', 'effect', 1, (cell) => cell.effect, percent),
+  ...foeGroup('weak', 'effect', 1, (cell) => cell.weak, percent),
   ...foeGroup('chance', 'damage', 1, (cell) => cell.damage?.chance, percent),
   ...foeGroup('average', 'damage', 3, (cell) => cell.damage?.average, average),
 ];
@@ -146,6 +159,7 @@ function detailColumns(foe: number): Column[] {
   const key = FOES[foe]!.key;
   const split = ['Ровно 1', 'Ровно 2', '3 и больше'].map<Column>((label, index) => ({
     key: `split-${index}`,
+    group: 'split',
     label,
     title: `Шанс нанести Повреждений: ${label.toLocaleLowerCase('ru')}`,
     value: (row) => damage(row)?.split[index],
@@ -157,6 +171,7 @@ function detailColumns(foe: number): Column[] {
   return [
     {
       key: `effect-${key}`,
+      group: 'effect',
       label: 'Эффект',
       title: 'Шанс, что эффект сработает',
       value: (row) => row.cells[foe]!.effect,
@@ -164,6 +179,16 @@ function detailColumns(foe: number): Column[] {
       tone: 'effect',
       full: 1,
       first: true,
+    },
+    {
+      key: `weak-${key}`,
+      group: 'weak',
+      label: 'Провал',
+      title: 'Шанс, что сработает только слабый эффект Провала',
+      value: (row) => row.cells[foe]!.weak,
+      text: (row) => percent(row.cells[foe]!.weak),
+      tone: 'effect',
+      full: 1,
     },
     {
       key: 'raw',
@@ -177,6 +202,7 @@ function detailColumns(foe: number): Column[] {
     },
     {
       key: `chance-${key}`,
+      group: 'chance',
       label: 'Ранит',
       title: 'Шанс нанести хотя бы 1 Повреждение',
       value: (row) => damage(row)?.chance,
@@ -186,6 +212,7 @@ function detailColumns(foe: number): Column[] {
     },
     {
       key: `average-${key}`,
+      group: 'average',
       label: 'Повреждений',
       title: 'Сколько Повреждений в среднем',
       value: (row) => damage(row)?.average,
@@ -216,10 +243,9 @@ function shade(column: Column, row: Row): CSSProperties | undefined {
 }
 
 /** Sortable table: how often every spell works and how much it hurts, by enemy. */
-export function SpellOddsPage() {
+export function OddsTable({ spells }: { spells: Spell[] }) {
   const { openEntity } = useCompendiumOverlay();
-  const [spells, setSpells] = useState<Spell[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { shown, toggle } = useHiddenColumns('balance-odds-hidden', ['weak']);
   const [view, setView] = useState(ALL);
   const [sort, setSort] = useState({ key: 'average-equal', descending: true });
   const [query, setQuery] = useState('');
@@ -230,18 +256,7 @@ export function SpellOddsPage() {
   const [place, setPlace] = useState<Reach | ''>('');
   const [saveBonus, setSaveBonus] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
-    CompendiumRepository.getSpells().then(
-      (loaded) => alive && setSpells(loaded),
-      () => alive && setFailed(true),
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const rows = useMemo(() => oddsRows(spells ?? []), [spells]);
+  const rows = useMemo(() => oddsRows(spells), [spells]);
   const schools = useMemo(
     () => [...new Set(rows.flatMap((row) => row.spell.school ?? []))].sort(),
     [rows],
@@ -258,7 +273,16 @@ export function SpellOddsPage() {
   );
 
   const foe = FOES.findIndex((item) => item.key === view);
-  const columns = [...COMMON, ...(foe < 0 ? COMPARE : [...CONTEXT, ...detailColumns(foe)])];
+  const all = [...COMMON, ...(foe < 0 ? COMPARE : [...CONTEXT, ...detailColumns(foe)])];
+  // The name always stays: without it the rows mean nothing.
+  const columns = all.filter((column) => column.key === 'name' || shown(groupOf(column)));
+  const choices = [
+    ...new Map(
+      all
+        .slice(1)
+        .map((column) => [groupOf(column), { id: groupOf(column), label: labelOf(column) }]),
+    ).values(),
+  ];
   const sorted = columns.find((column) => column.key === sort.key) ?? columns[0]!;
   const needle = query.trim().toLocaleLowerCase('ru');
   const visible = table
@@ -274,7 +298,7 @@ export function SpellOddsPage() {
   const changeView = (next: string) => {
     setView(next);
     // Keep sorting by the same number, but for the enemy now on screen.
-    const metric = /^(effect|chance|average)-/.exec(sort.key)?.[1];
+    const metric = /^(effect|weak|chance|average)-/.exec(sort.key)?.[1];
     const kept = next === ALL ? COMMON : [...COMMON, ...CONTEXT];
     if (!kept.some((column) => column.key === sort.key)) {
       setSort({ key: `${metric ?? 'average'}-${next === ALL ? 'equal' : next}`, descending: true });
@@ -302,8 +326,7 @@ export function SpellOddsPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <h1>Шансы заклинаний</h1>
+    <>
       <Tabs items={VIEWS} active={view} onChange={changeView} variant="pills" />
 
       <div className={styles.controls}>
@@ -367,6 +390,8 @@ export function SpellOddsPage() {
         </label>
       </div>
 
+      <ColumnPicker columns={choices} shown={shown} onToggle={toggle} />
+
       {foe >= 0 && (
         <p className={styles.foe}>
           {FOES[foe]!.name} ({FOES[foe]!.hint}): Здоровье {FOES[foe]!.health}, Уклонение{' '}
@@ -374,71 +399,76 @@ export function SpellOddsPage() {
           {FOES[foe]!.toughness.join('/')}
         </p>
       )}
-      {failed && <p role="alert">Заклинания не загрузились. Обнови страницу.</p>}
-      {!spells && !failed && <Spinner label="Загружаем..." />}
-      {spells && (
-        <div className={styles.scroll} tabIndex={0} role="region" aria-label="Таблица шансов">
-          <table className={foe < 0 ? styles.compare : styles.detail}>
-            <thead>
-              {foe < 0 ? (
-                <>
-                  <tr>
-                    {COMMON.map((column) => header(column, 2))}
-                    {GROUPS.map((group) => (
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label="Таблица шансов">
+        <table className={foe < 0 ? styles.compare : styles.detail}>
+          <thead>
+            {foe < 0 ? (
+              <>
+                <tr>
+                  {columns
+                    .filter((column) => !GROUPS[groupOf(column)])
+                    .map((column) => header(column, 2))}
+                  {Object.keys(GROUPS)
+                    .filter(shown)
+                    .map((group) => (
                       <th
                         key={group}
                         colSpan={FOES.length}
                         scope="colgroup"
                         className={styles.first}
                       >
-                        {group}
+                        {GROUPS[group]}
                       </th>
                     ))}
-                  </tr>
-                  <tr>{COMPARE.map((column) => header(column))}</tr>
-                </>
-              ) : (
-                <tr>{columns.map((column) => header(column))}</tr>
-              )}
-            </thead>
-            <tbody>
-              {visible.map((row) => {
-                const ref = { entityType: 'spells' as const, id: row.spell.id };
-                return (
-                  <tr key={row.key}>
-                    <th scope="row">
-                      <button
-                        type="button"
-                        onClick={() => openEntity(ref)}
-                        {...middleClick(() => ref)}
-                      >
-                        {row.spell.name}
-                      </button>
-                      {row.label && <small>{row.label}</small>}
-                    </th>
-                    {columns.slice(1).map((column) => (
-                      <td
-                        key={column.key}
-                        className={column.first ? styles.first : undefined}
-                        style={shade(column, row)}
-                      >
-                        {column.text(row)}
-                        {column.key === 'useful' && (
-                          <small className={styles.when}>{usefulness(row.spell.id)?.when}</small>
-                        )}
-                        {column.key === 'cost' && turn && row.attack.repeats > 1 && (
-                          <small>× {row.attack.repeats}</small>
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {visible.length === 0 && <p>Ничего не нашлось. Попробуй другую школу или название.</p>}
-        </div>
-      )}
+                </tr>
+                <tr>
+                  {columns
+                    .filter((column) => GROUPS[groupOf(column)])
+                    .map((column) => header(column))}
+                </tr>
+              </>
+            ) : (
+              <tr>{columns.map((column) => header(column))}</tr>
+            )}
+          </thead>
+          <tbody>
+            {visible.map((row) => {
+              const ref = { entityType: 'spells' as const, id: row.spell.id };
+              return (
+                <tr key={row.key}>
+                  <th scope="row">
+                    <button
+                      type="button"
+                      onClick={() => openEntity(ref)}
+                      {...middleClick(() => ref)}
+                      {...hintAttrs(ref.entityType, ref.id)}
+                    >
+                      {row.spell.name}
+                    </button>
+                    {row.label && <small>{row.label}</small>}
+                  </th>
+                  {columns.slice(1).map((column) => (
+                    <td
+                      key={column.key}
+                      className={column.first ? styles.first : undefined}
+                      style={shade(column, row)}
+                    >
+                      {column.text(row)}
+                      {column.key === 'useful' && (
+                        <small className={styles.when}>{usefulness(row.spell.id)?.when}</small>
+                      )}
+                      {column.key === 'cost' && turn && row.attack.repeats > 1 && (
+                        <small>× {row.attack.repeats}</small>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {visible.length === 0 && <p>Ничего не нашлось. Попробуй другую школу или название.</p>}
+      </div>
 
       <details className={styles.notes}>
         <summary>Как это посчитано</summary>
@@ -459,9 +489,10 @@ export function SpellOddsPage() {
           <li>У заклинаний по области числа указаны для каждой цели отдельно.</li>
           <li>За ход Быстрые заклинания складываются в Серию Атак, остальные ранят отдельно.</li>
           <li>В стену цель влетает один раз: стоящего вплотную удар о неё не ранит.</li>
-          <li>Спасбросок Слабого (2) и Обычного (4) в правилах не записан, взят по Уклонению.</li>
+          <li>Эффект Провала срабатывает, если не хватило от 1 до 4 и на кости не выпала 1.</li>
+          <li>Спасбросок: Слабый 7, Обычный и Равный 9, Сильный 11.</li>
         </ul>
       </details>
-    </div>
+    </>
   );
 }

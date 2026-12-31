@@ -370,7 +370,7 @@ function underwater(): SpellScene {
         beam(k, line, '#3f9d78', 0.07, 0.9, x + y, false);
       }
       k.lamp(...lake, 1.5, color, 1);
-      k.tell(mage, 0.6, end, 'wave', 'Дыхание под водой', 'нескольким целям на 20 минут');
+      k.tell(mage, 0.6, end, 'wave', 'Дыхание под водой', 'себе или союзникам на 20 минут');
       k.tell(mage, go + 1.4, end, 'off', 'Не защищает', 'от холода и давления глубины', '#8d96a3');
     },
   };
@@ -547,6 +547,69 @@ function callWater(): SpellScene {
   };
 }
 
+function greatWaterWalk(): SpellScene {
+  const mage: Pt = [-7.5, 0.5];
+  // Nineteen companions and the caster: twenty in total.
+  const crowd = Array.from(
+    { length: 19 },
+    (_, j): Pt => [-9.5 + (j % 4) * 1.4 - (j % 2) * 0.3, -3 + Math.floor(j / 4) * 1.75],
+  );
+  const go = 1.7;
+  const end = 5.6;
+  const shore = -4;
+  const lake = (x: number) => x > shore && x < 12;
+  return {
+    color,
+    board: 32,
+    focus: [-6, -0.4],
+    zoom: 0.8,
+    camera: [{ at: go + 0.3, focus: [0.5, -0.4], zoom: 0.78 }],
+    length: end + 0.2,
+    single: true,
+    poster: 3.6,
+    draw(k, t) {
+      k.introUntil = 0.2;
+      k.steps([
+        { at: -9, label: 'Ритуал', actions: 0 },
+        { at: go - 0.1, label: '8 часов на поверхности', actions: 0 },
+      ]);
+      prelude(k, mage);
+      const chant = windowed(t, -1.4, go + 0.5, 0.4);
+      rune(k, [...mage, 0.03], 1.9, t, color, chant);
+      halo(k, mage, 0.04, 5, color, chant, 0.08);
+      const spots = [mage, ...crowd].map((from, j): Pt => {
+        const u = seg(t, go + (j % 5) * 0.06, end + (j % 5) * 0.06, linear);
+        return [from[0] + u * 14, from[1]];
+      });
+      // The ritual calms the lake; tiles sink a little under every step.
+      const calm = seg(t, 0, go);
+      k.column = (x, y) => {
+        if (!lake(x)) return null;
+        const step = spots.some((p) => Math.hypot(p[0] - x, p[1] - y) < 0.75);
+        return step ? { h: 0.24, color: '#a8dcff' } : sea(t, x, y, 0.3 - calm * 0.12);
+      };
+      k.tint = (x) => (x <= shore && x > shore - 2 ? ['#8d7a58', 0.4] : null);
+      spots.forEach((p, j) => {
+        const blessed = 0.1 + j * 0.045;
+        const wet = lake(p[0]) ? 1 : 0;
+        const step = Math.abs(Math.sin(t * 7 + j)) * windowed(t, go, end, 0.2);
+        const z = wet * 0.26 + step * 0.12;
+        if (j) k.pal(p, { z, tint: ['#9fe0ff', windowed(t, blessed, go + 0.4, 0.25) * 0.5] });
+        else k.mage(p, { z });
+        shock(k, p, 0.8, blessed, color, 4);
+        if (wet) {
+          const beat = (t * 2.2 + j * 0.3) % 1;
+          halo(k, [p[0] - beat * 0.6, p[1]], 0.36, 0.4 + beat * 0.6, FOAM, (1 - beat) * 0.7, 0.05);
+        }
+      });
+      k.lamp(...mage, 1.5, color, chant * 1.2);
+      k.lamp(3, 0.5, 1, color, 0.8);
+      k.tell([3, 0.5], 0.6, end, 'wave', 'До 20 существ', 'ходят по воде 8 часов');
+      k.tell([3, 0.5], go + 1.4, end, 'off', 'Не защищает', 'от шторма и высоких волн', '#8d96a3');
+    },
+  };
+}
+
 function waterWalk(): SpellScene {
   const mage: Pt = [-6.5, 0.5];
   const pals: Pt[] = [
@@ -605,7 +668,7 @@ function waterWalk(): SpellScene {
       // Somebody without the blessing stops at the bank.
       k.foe([foe[0] + seg(t, go + 0.6, go + 2.4) * 4.6, foe[1]]);
       k.lamp(0, 0.5, 1, color, 0.8);
-      k.tell(mage, 0.6, end, 'wave', 'Шаг по воде', 'до 10 существ, 1 час');
+      k.tell(mage, 0.6, end, 'wave', 'Шаг по воде', 'себе или союзникам, 1 час');
       k.tell(mage, go + 1.4, end, 'off', 'Не защищает', 'от штормов и волн', '#8d96a3');
     },
   };
@@ -718,6 +781,7 @@ export const watersScenes: Record<string, () => SpellScene> = {
   'подводное-дыхание': underwater,
   'великое-подводное-дыхание': greatUnderwater,
   'призыв-воды': callWater,
+  'великое-хождение-по-воде': greatWaterWalk,
   'хождение-по-воде': waterWalk,
   'слияние-с-природой': mergeNature,
 };

@@ -20,7 +20,7 @@ export const FOES: Foe[] = [
     hint: 'Сброд',
     health: 1,
     evasion: 4,
-    save: 2,
+    save: 7,
     toughness: [4, 8, 12],
   },
   {
@@ -29,7 +29,7 @@ export const FOES: Foe[] = [
     hint: 'Рядовой враг',
     health: 3,
     evasion: 6,
-    save: 4,
+    save: 9,
     toughness: [6, 12, 18],
   },
   {
@@ -38,7 +38,7 @@ export const FOES: Foe[] = [
     hint: 'Элита, как игрок',
     health: 6,
     evasion: 6,
-    save: 4,
+    save: 9,
     toughness: [8, 16, 24],
   },
   {
@@ -47,7 +47,7 @@ export const FOES: Foe[] = [
     hint: 'Элита на уровень выше',
     health: 6,
     evasion: 8,
-    save: 6,
+    save: 11,
     toughness: [8, 16, 24],
   },
 ];
@@ -55,30 +55,37 @@ export const FOES: Foe[] = [
 const ARCANA = 2;
 const DIE = 12;
 const CRIT_MARGIN = 10;
+/** Missing by this much is a Critical Failure. */
+const FAIL_MARGIN = 5;
 const SPARKS = 1;
 
 export interface Outcome {
   crit: number;
   /** Success that is not critical. */
   hit: number;
+  /** Failure that is not critical: short by 1-4 and not a natural 1. */
+  fail: number;
 }
 
 /** A spell without a roll still rolls d12 when cast: 12 is a critical success. */
-const NO_ROLL: Outcome = { crit: 1 / DIE, hit: 1 - 1 / DIE };
+const NO_ROLL: Outcome = { crit: 1 / DIE, hit: 1 - 1 / DIE, fail: 0 };
 
 export function check(bonus: number, target: number, best = false): Outcome {
   let crit = 0;
   let success = 0;
+  let wrecked = 0;
   for (let face = 1; face <= DIE; face++) {
     const total = face + ARCANA + bonus;
     if (face === DIE || total >= target + CRIT_MARGIN) crit += 1 / DIE;
-    if (face === DIE || total >= target) success += 1 / DIE;
+    if (face === DIE || (face > 1 && total >= target)) success += 1 / DIE;
+    else if (face === 1 || total <= target - FAIL_MARGIN) wrecked += 1 / DIE;
   }
   if (best) {
     crit = 1 - (1 - crit) ** 2;
     success = 1 - (1 - success) ** 2;
+    wrecked **= 2;
   }
-  return { crit, hit: success - crit };
+  return { crit, hit: success - crit, fail: 1 - success - wrecked };
 }
 
 export function add(a: Dist, b: Dist): Dist {
@@ -121,6 +128,10 @@ export interface Attack {
   dice: string[];
   /** Extra damage that also needs the effect to land, such as hitting a wall. */
   extra?: string;
+  /** What replaces it when the effect roll is a Failure. */
+  weakExtra?: string;
+  /** The text gives a weaker effect on a Failure. */
+  weak?: boolean;
   /** What lets the damage through. A tick is damage over time and never crits. */
   damageOn: 'hit' | 'effect' | 'tick';
   projectiles: number;
@@ -138,6 +149,8 @@ export interface Attack {
 
 export interface Odds {
   effect?: number;
+  /** Chance of the weaker effect of a Failure. */
+  weak?: number;
   damage?: {
     /** Chance of at least one Wound. */
     chance: number;
@@ -173,6 +186,13 @@ export function effectChance(attack: Attack, foe: Foe): number | undefined {
   return strike.crit + strike.hit * lands;
 }
 
+/** Chance of the weaker effect: the spell hits, but the effect roll is a Failure. */
+export function weakChance(attack: Attack, foe: Foe): number | undefined {
+  if (!attack.weak || typeof attack.effect !== 'number') return undefined;
+  const { fail } = check(attack.effect, foe.save);
+  return attack.hit === undefined ? fail : check(attack.hit, foe.evasion, attack.best).hit * fail;
+}
+
 /**
  * Damage of one cast, split by whether the target was thrown into the wall. Both
  * parts are weighted, so together they add up to one.
@@ -198,13 +218,17 @@ function castDamage(attack: Attack, foe: Foe, sparks: boolean): { free: Dist; th
 
   if (attack.extra) {
     const lands = save.crit + save.hit;
+    const weak = attack.weakExtra ? save.fail : 0;
     const miss = 1 - strike.crit - strike.hit;
     const part = (weight: number, dist: Dist) => dist.map((p) => p * weight);
     return {
-      free: sumOf([miss], part(strike.hit * (1 - lands), normal)),
+      free: sumOf([miss], part(strike.hit * (1 - lands - weak), normal)),
       thrown: sumOf(
         part(strike.crit, add(blow(2), roll(attack.extra, 2))),
-        part(strike.hit * lands, add(normal, roll(attack.extra))),
+        sumOf(
+          part(strike.hit * lands, add(normal, roll(attack.extra))),
+          weak ? part(strike.hit * weak, add(normal, roll(attack.weakExtra!))) : [0],
+        ),
       ),
     };
   }
@@ -219,6 +243,9 @@ function castDamage(attack: Attack, foe: Foe, sparks: boolean): { free: Dist; th
     mix([
       [strike.crit, critical],
       [strike.hit, normal],
+      ...(attack.damageOn === 'effect' && attack.weakExtra
+        ? [[strike.fail, roll(attack.weakExtra)] as [number, Dist]]
+        : []),
     ]),
     attack.projectiles,
   );
@@ -250,6 +277,10 @@ export function odds(
   const effect = effectChance(attack, foe);
   const result: Odds = {};
   if (effect !== undefined) result.effect = 1 - (1 - effect) ** repeats;
+  // A weaker effect counts only while the full one never landed.
+  const weak = weakChance(attack, foe);
+  if (weak !== undefined)
+    result.weak = (1 - (effect ?? 0)) ** repeats - (1 - (effect ?? 0) - weak) ** repeats;
   if (attack.dice.length === 0) return result;
 
   const cast = seriesDamage(attack, foe, sparks, 1);

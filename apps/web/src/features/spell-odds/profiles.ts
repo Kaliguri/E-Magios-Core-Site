@@ -15,6 +15,8 @@ interface Variant extends Partial<
   dice?: number[];
   /** Position of the dice dealt only when the effect lands too. */
   extra?: number;
+  /** The same for a Failure of the effect roll. */
+  weakExtra?: number;
   /** Add the first dice of another spell: contours empower a strike. */
   strike?: string;
   crit?: 'again' | 'listed';
@@ -51,9 +53,9 @@ export const VARIANTS: Record<string, Variant[]> = {
   ],
   'воздушный-кулак': [
     { label: 'без стены', dice: [1] },
-    { label: 'у стены', dice: [1], extra: 2 },
+    { label: 'у стены', dice: [1], extra: 2, weakExtra: 1 },
   ],
-  волна: [{ label: 'в стену', damageOn: 'effect' }],
+  волна: [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   'двойная-вспышка': [{ label: 'обе стрелы в одного', projectiles: 2 }],
   'жнец-мк1-приказ-разрезать': hidden,
   'жнец-мк1-приказ-убить': hidden,
@@ -80,7 +82,7 @@ export const VARIANTS: Record<string, Variant[]> = {
   ],
   [`${CONTOUR}3-контур-кинетическое-усиление`]: [
     { label: 'вместе с Усиленным Ударом', strike: STRIKE, repeats: 1 },
-    { label: 'с Ударом у стены', strike: STRIKE, extra: 2, repeats: 1 },
+    { label: 'с Ударом у стены', strike: STRIKE, extra: 2, weakExtra: 3, repeats: 1 },
   ],
   [`${CLIP}быстрые-выстрелы`]: [
     { label: 'три пули в одного', projectiles: 3, repeats: 1 },
@@ -110,7 +112,8 @@ export interface OddsRow {
 const TURN = 3;
 
 const modifier = (text: string, name: string): number | undefined => {
-  const found = new RegExp(`Бросок на ${name}[^(:.]*\\(([+-]?\\d+)\\)`, 'i').exec(text)?.[1];
+  // Only the line of the roll itself: the text above also names other rolls.
+  const found = new RegExp(`^Бросок на ${name}[^(:.]*\\(([+-]?\\d+)\\):`, 'im').exec(text)?.[1];
   return found === undefined ? undefined : Number(found);
 };
 
@@ -137,6 +140,8 @@ function toAttack(spell: Spell, variant: Variant, strike: Spell | undefined): At
     effect,
     dice: dice.filter(Boolean),
     extra: variant.extra ? pick(variant.extra) || undefined : undefined,
+    weakExtra: variant.weakExtra ? pick(variant.weakExtra) || undefined : undefined,
+    weak: /^\**Провал\**:/m.test(text) && variant.effect === undefined,
     damageOn: variant.damageOn ?? 'hit',
     projectiles: variant.projectiles ?? 1,
     best: variant.best ?? false,

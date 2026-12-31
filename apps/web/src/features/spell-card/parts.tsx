@@ -1,3 +1,4 @@
+import { hintAttrs } from '@/features/db/linkifyEntities';
 import { middleClick } from '@/features/db/openInNewTab';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Spell } from '@/entities/compendium/types';
@@ -156,9 +157,9 @@ function BlockTitle({ block }: { block: Block }) {
         <button
           type="button"
           className={styles.help}
-          title="Открыть правило"
           aria-label={`Правило: ${block.title}`}
           onClick={() => onNavigateTo(ref)}
+          {...hintAttrs(ref.entityType, ref.id)}
           {...middleClick(() => ref)}
         >
           ?

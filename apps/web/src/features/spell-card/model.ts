@@ -106,12 +106,15 @@ function readBlock(html: string): Block {
   const bonus = label.match(/\(([+-]?\d+)\)/)?.[1];
   // "Критический Успех (попадание в стену)" keeps its condition.
   const condition = label.match(/\(([^)\d]+)\)/)?.[1];
+  // "Бросок на Наложение эффекта по союзнику" keeps whom or when it concerns.
+  const aim = label.match(/^Бросок на \S+(?: эффекта)?\s+(?!эффекта)([^(:]+?)\s*\(/)?.[1];
+  const more = condition ?? aim;
   const split = text.match(
     /^При успехе,?\s+([\s\S]*?[.!])\s*При (?:провале|промахе),?\s+([\s\S]*)$/i,
   );
   return {
     kind: /^(Критический успех|Повышение|Бонус|Тактика)/.test(known[1]) ? 'boost' : 'check',
-    title: condition ? `${known[1]}: ${condition}` : known[1],
+    title: more ? `${known[1]}: ${more}` : known[1],
     ref: html.match(/^\s*<a[^>]*onclick="([^"]+)"/)?.[1] ?? null,
     bonus: bonus === undefined ? null : Number(bonus),
     ...(split
@@ -141,7 +144,8 @@ export function readSpell(spell: Spell): SpellModel {
   if (blocks.length > 1 && !first.title && !/\d|Дистанци|урон/i.test(plain(first.html))) {
     first.kind = 'story';
   }
-  const bonusOf = (name: string) => blocks.find((block) => block.title === name)?.bonus ?? null;
+  const bonusOf = (name: string) =>
+    blocks.find((block) => block.title?.split(':')[0] === name)?.bonus ?? null;
   const model: SpellModel = {
     title,
     parent: rest.length ? rest.reverse().join(' — ') : null,

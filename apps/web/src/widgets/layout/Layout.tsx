@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { Sidebar } from '@/widgets/sidebar/Sidebar';
 import { PASSWORD_KEY } from '@/shared/config/access';
 import { CompendiumOverlayProvider } from '@/shared/compendium/CompendiumOverlayContext';
+import { EntityHint } from '@/shared/compendium/EntityHint';
 import { GlobalDetailModal } from '@/shared/compendium/GlobalDetailModal';
 import { DiceProvider, DiceWidget } from '@/features/dice';
 import styles from './Layout.module.css';
@@ -63,6 +64,7 @@ export function Layout() {
             </button>
           </div>
           <GlobalDetailModal />
+          <EntityHint />
           <DiceWidget />
         </div>
       </CompendiumOverlayProvider>

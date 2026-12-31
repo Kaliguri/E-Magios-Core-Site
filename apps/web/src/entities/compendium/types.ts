@@ -29,6 +29,7 @@ export interface Spell {
 export interface School {
   id: string;
   name: string;
+  brief?: string;
   rarity?: string;
   difficulty?: number | string;
   properties?: string[];
@@ -43,6 +44,7 @@ export interface School {
 export interface Effect {
   id: string;
   name: string;
+  brief?: string;
   actionType?: string;
   description?: string;
 }
@@ -50,6 +52,7 @@ export interface Effect {
 export interface Action {
   id: string;
   name: string;
+  brief?: string;
   kind?: string;
   actions?: number;
   range?: string;
@@ -61,6 +64,7 @@ export interface Action {
 export interface Skill {
   id: string;
   name: string;
+  brief?: string;
   type?: string;
   description?: string;
 }
@@ -74,6 +78,7 @@ export interface Archetype {
 export interface Basic {
   id: string;
   name: string;
+  brief?: string;
   section?: string;
   page?: string;
   description?: string;
@@ -82,12 +87,14 @@ export interface Basic {
 export interface ActionType {
   id: string;
   name: string;
+  brief?: string;
   description?: string;
 }
 
 export interface CombatComponent {
   id: string;
   name: string;
+  brief?: string;
   section?: string;
   page?: string;
   description?: string;

@@ -3,7 +3,12 @@ import type { CompendiumEntityKey } from '@/entities/compendium/types';
 import { isCompendiumKey } from '@/entities/compendium/config';
 import type { EntityRef } from '@/features/db/useCompendiumIndex';
 import { middleClick } from '@/features/db/openInNewTab';
-import { ENTITY_NAME_ATTR, ENTITY_TYPE_ATTR, linkifyKeywords } from '@/features/db/linkifyEntities';
+import {
+  ENTITY_NAME_ATTR,
+  ENTITY_TYPE_ATTR,
+  hintAttrs,
+  linkifyKeywords,
+} from '@/features/db/linkifyEntities';
 import { DICE_ROLL_ATTR, linkifyDiceExpressions, useDice } from '@/features/dice';
 import { renderLegacyTextHtml } from '@/shared/ui/LegacyText';
 import styles from '@/widgets/db-table/DetailModal.module.css';
@@ -42,6 +47,7 @@ export function EntityRefLink({
       type="button"
       className={styles.inlineLink}
       onClick={() => onNavigateTo(ref)}
+      {...hintAttrs(ref.entityType, ref.id)}
       {...middleClick(() => ref)}
     >
       {name}

@@ -22,11 +22,17 @@ describe('readSpell', () => {
       'Попадание',
       'Критический успех',
       'Повышение уровня',
+      'Тактика',
     ]);
-    expect(m.blocks.map((b) => b.kind)).toEqual(['story', 'text', 'check', 'boost', 'boost']);
-    expect(m.blocks[2].failureMatters).toBe(false);
-    expect(m.blocks[2].success).toMatch(/^Все существа/);
-    expect(m.blocks[2].failure).toMatch(/^Цели успевают/);
+    expect(m.blocks.map((b) => b.kind)).toEqual([
+      'story',
+      'text',
+      'check',
+      'boost',
+      'boost',
+      'boost',
+    ]);
+    expect(m.blocks[2].html).toBe('4d6 урона огнём.');
     expect(m.blocks[2].ref).toContain('бонус-к-попаданию');
   });
 
@@ -42,12 +48,13 @@ describe('readSpell', () => {
   it('keeps the order of the description', () => {
     const titles = read('водяная-клетка').blocks.map((b) => b.title);
     expect(titles.slice(2)).toEqual([
+      null,
       'Попадание',
       'Наложение',
-      null,
-      null,
+      'Провал',
       'Критический успех',
       'Повышение уровня',
+      'Тактика',
     ]);
   });
 
