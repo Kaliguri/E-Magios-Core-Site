@@ -477,7 +477,7 @@ function blindingFlash(): SpellScene {
         );
       puffs(k, at, 0.45, '#2a2228', blind * (k.crit ? 0.6 : 0.3), k.crit ? 16 : 9, 7, 0.9);
       sweep(k, at, 0.45, 1.3, 0.2, 1.8, swing - 0.05, TEAM.ink, 0.4);
-      k.say(at, 'Ничего не вижу!', 1.1, 2.1, '#e2604f');
+      if (!k.crit) k.say(at, 'Ничего не вижу!', 1.1, 2.1, '#e2604f');
       k.badges(at, [
         { icon: 'flame', at: hit, until: end },
         { icon: 'hidden', at: hit + 0.3, until: end, color: HOT },
