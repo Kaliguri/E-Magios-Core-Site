@@ -19,7 +19,7 @@ import {
   tetherLight,
 } from '../fx';
 import { tree } from '../props';
-import { CELLS, TEAM, type P3, type Pt } from '../stage';
+import { TEAM, type P3, type Pt } from '../stage';
 import { clamp01, easeOut, hash, lerp, seg, thrust, windowed } from '../timing';
 import type { SpellScene } from '../types';
 
@@ -205,6 +205,8 @@ function waterShield(): SpellScene {
     { from: [0.5, -1.5], way: [0, -1] },
   ];
   const on = 0.4;
+  /** The burst throws 20 feet away. */
+  const SPLASH = 4;
   const blow = 1.9;
   const burst = 3.4;
   const end = 5.2;
@@ -252,16 +254,16 @@ function waterShield(): SpellScene {
       k.lift = splash;
       k.tint = (x, y) => {
         const d = Math.hypot(x - pal[0], y - pal[1]);
-        const front = seg(t, burst, burst + 0.5, easeOut) * CELLS.small;
+        const front = seg(t, burst, burst + 0.5, easeOut) * SPLASH;
         const u = decay(t, burst, 1.6);
-        return u > 0 && d < front ? [color, 0.6 * u * (0.4 + (0.6 * d) / CELLS.small)] : null;
+        return u > 0 && d < front ? [color, 0.6 * u * (0.4 + (0.6 * d) / SPLASH)] : null;
       };
       if (t > burst)
         for (let j = 0; j < 36; j++) {
           const a = hash(j, 91) * Math.PI * 2;
           const s = clamp01((t - burst) / (0.6 + hash(j, 92) * 0.3));
           if (s >= 1) continue;
-          const d = 0.6 + s * (2 + hash(j, 93) * 4);
+          const d = 0.6 + s * (1.4 + hash(j, 93) * 2.6);
           const at = (q: number): P3 => [
             pal[0] + Math.cos(a) * d * q,
             pal[1] + Math.sin(a) * d * q,
@@ -273,8 +275,8 @@ function waterShield(): SpellScene {
         const hop = thrust(t, blow + j * 0.12, 0.14, 0.08, 0.35);
         const fly = seg(t, burst + 0.03, burst + 0.6, easeOut);
         const at: Pt = [
-          from[0] + way[0] * (fly * CELLS.small - hop * 0.2),
-          from[1] + way[1] * (fly * CELLS.small - hop * 0.2),
+          from[0] + way[0] * (fly * SPLASH - hop * 0.2),
+          from[1] + way[1] * (fly * SPLASH - hop * 0.2),
         ];
         k.foe(at, { hits: [burst], z: Math.sin(Math.PI * fly) * 0.9 });
         sweep(k, from, 0.5, 1.15, j ? 0.9 : 2.4, 1.6, blow + j * 0.12 - 0.08, TEAM.ink, 0.4);
@@ -283,10 +285,10 @@ function waterShield(): SpellScene {
       });
       shock(k, pal, 5, burst, FOAM, 30);
       k.badges(pal, [{ icon: 'shield', at: on, until: burst }], 0.5);
-      k.tell(pal, on, burst, 'shield', 'Стойкость +1', 'пока Щит поддерживают');
-      if (k.crit) k.tell(pal, on + 0.3, burst, 'shield', 'ещё +1', 'к Нижней Стойкости', GOLD);
-      k.tell(pal, burst + 0.2, end, 'wave', 'Отбрасывание', 'на Малую Дистанцию от цели');
-      k.tell(pal, burst + 0.6, end, 'gear', 'Спасбросок +1', 'позволяет устоять', '#8d96a3');
+      k.tell(pal, on, burst, 'shield', 'Стойкость +2', 'пока Щит поддерживают');
+      if (k.crit) k.tell(pal, on + 0.3, burst, 'shield', 'ещё +2', 'против первого удара', GOLD);
+      k.tell(pal, burst + 0.2, end, 'wave', 'Отбрасывание', 'на 20 футов от цели');
+      k.tell(pal, burst + 0.6, end, 'gear', 'При Провале', 'только на 10 футов', '#8d96a3');
     },
   };
 }

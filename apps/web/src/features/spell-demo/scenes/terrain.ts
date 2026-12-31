@@ -343,7 +343,7 @@ function earthSense(): SpellScene {
         'и всех, кто не касается земли',
         '#8d96a3',
       );
-      if (k.crit) k.tell(mage, 2.2, end, 'gear', '5 раундов', 'вместо 3', GOLD);
+      if (k.crit) k.tell(mage, 2.2, end, 'gear', '6 раундов', 'вместо 3', GOLD);
     },
   };
 }

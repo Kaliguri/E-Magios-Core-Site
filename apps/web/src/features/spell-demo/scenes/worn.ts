@@ -91,8 +91,8 @@ const FAR = {
 };
 const from = (dx: number, dy: number): Pt => [FAR.mage[0] + dx, FAR.mage[1] + dy];
 const reach = (p: Pt) => Math.hypot(p[0] - FAR.mage[0], p[1] - FAR.mage[1]);
-/** Long distance: everything beyond the medium one that fits into the frame. */
-const LONG = 28;
+/** Long distance: 120 feet. */
+const LONG = 24;
 
 function auraSpread(): SpellScene {
   const pals = [from(1, -1), from(4, -4), from(2, -10), from(10, -5), from(8, -13), from(6, -21)];
@@ -308,7 +308,7 @@ function nightVision(): SpellScene {
 }
 
 function findHidden(): SpellScene {
-  const foes = [from(5, -4), from(2, -12), from(12, -9), from(6, -21)];
+  const foes = [from(5, -4), from(2, -11), from(12, -9), from(6, -21)];
   const pulses = [0.3, 2.2];
   const end = 4.4;
   return {
@@ -733,7 +733,7 @@ function flurry(): SpellScene {
         { icon: 'hit', at: more[0], until: end, color: GOLD },
       ]);
       k.tell(foe, first[0], end, 'hit', '{1}', 'режущий урон серией ударов');
-      k.tell(foe, more[0], end, 'hit', 'ещё {1}', 'если цель Уязвима к этому урону', GOLD);
+      k.tell(foe, more[0], end, 'hit', 'ещё {2}', 'если цель Уязвима к этому урону', GOLD);
     },
   };
 }
@@ -832,7 +832,7 @@ function parry(): SpellScene {
         0.2,
         end,
         'shield',
-        k.crit ? 'Уклонение +5' : 'Уклонение +3',
+        k.crit ? 'Уклонение +6' : 'Уклонение +3',
         'от следующей Атаки ближнего боя',
       );
     },

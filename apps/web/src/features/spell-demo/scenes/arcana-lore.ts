@@ -223,7 +223,7 @@ function servant(): SpellScene {
 
 function detectMagic(): SpellScene {
   const mage: Pt = [0.5, 0.5];
-  const r = CELLS.smallArea;
+  const r = CELLS.small;
   const finds: { at: Pt; tone: string; text: string }[] = [
     { at: [3.5, -0.5], tone: '#ff8a4a', text: 'Предмет' },
     { at: [-1.5, -2.5], tone: '#5fd0ff', text: 'Существо' },
@@ -235,7 +235,7 @@ function detectMagic(): SpellScene {
     color,
     board: 14,
     focus: [0, -0.4],
-    zoom: 1.28,
+    zoom: 1.05,
     length: end + 0.2,
     single: true,
     poster: 1.9,

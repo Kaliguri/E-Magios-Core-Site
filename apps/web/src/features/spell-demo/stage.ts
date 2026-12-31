@@ -8,11 +8,10 @@ export type Pt = [number, number];
 export type P3 = [number, number, number];
 
 /**
- * The rulebook gives distances in feet (near 5-10, small 10-30, medium 30-90);
- * a cell is five feet. Areas are drawn smaller than their full radius, which
- * equals the whole distance of the category.
+ * The rulebook gives distances in feet: near 10, small 30, medium 60. Areas are
+ * circles with a radius of 15, 30 and 60 feet. A cell is five feet.
  */
-export const CELLS = { near: 2, small: 6, medium: 18, smallArea: 4, mediumArea: 8, largeArea: 12 };
+export const CELLS = { near: 2, small: 6, medium: 12, smallArea: 3, mediumArea: 6, largeArea: 12 };
 
 export const TEAM = {
   mage: '#f0a63a',

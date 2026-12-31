@@ -136,11 +136,11 @@ function wanderingMind(): SpellScene {
       shock(k, PAL, 1.5, back, color, 18);
       if (k.crit) {
         halo(k, PAL, 0.05, 0.85, GOLD, seg(t, back + 0.4, back + 0.8), 0.1);
-        k.badges(PAL, [{ icon: 'shield', at: back + 0.5, until: end, color: GOLD }]);
+        k.badges(PAL, [{ icon: 'speed', at: back + 0.5, until: end, color: GOLD }]);
       } else k.badges(PAL, [{ icon: 'eye', at: back + 0.2, until: end }]);
       k.tell(PAL, back, end, 'eye', 'Оглушение снято', 'с цели на Средней Дистанции');
       k.tell(MAGE, back + 0.6, end, 'gear', '1 Воля', 'чтобы применить Реакцией (2)', TEAM.will);
-      if (k.crit) k.tell(PAL, back + 0.9, end, 'shield', '+1 к Спасброску', 'к следующему', GOLD);
+      if (k.crit) k.tell(PAL, back + 0.9, end, 'speed', '+1 Действие', 'в следующий ход', GOLD);
     },
   };
 }
@@ -504,7 +504,7 @@ function weakWill(): SpellScene {
         hit + 0.3,
         end,
         'wave',
-        k.crit ? '−3 к Спасброску' : '−2 к Спасброску',
+        k.crit ? '−6 к Спасброску' : '−3 к Спасброску',
         'только к следующему',
       );
       k.tell(

@@ -100,8 +100,8 @@ function rapidFire(): SpellScene {
 }
 
 function aimedShot(): SpellScene {
-  const mage: Pt = [-6.5, 1.5];
-  const foe: Pt = [6.5, -1.5];
+  const mage: Pt = [-5.5, 1.5];
+  const foe: Pt = [5.5, -1.5];
   const fire = 0.35;
   const hit = fire + 0.1;
   const end = 2.8;
@@ -712,8 +712,8 @@ function alloy(): SpellScene {
 function redirect(): SpellScene {
   const mage: Pt = [-1.5, 1.5];
   const pals: Pt[] = [
-    [-0.5, -1.5],
-    [1.5, 2.5],
+    [-0.5, -0.5],
+    [0.5, 2.5],
   ];
   const archers: Pt[] = [
     [5.5, -2.5],
@@ -747,7 +747,7 @@ function redirect(): SpellScene {
       // Light on the ground runs towards the armour from the whole area.
       for (let j = 0; j < 12; j++) {
         const a = (j / 12) * Math.PI * 2 + t * 0.4;
-        const d = 4.2 - phase(t * 0.7 + hash(j, 171)) * 3.3;
+        const d = 3.2 - phase(t * 0.7 + hash(j, 171)) * 2.3;
         const q = (r: number): P3 => [mage[0] + Math.cos(a) * r, mage[1] + Math.sin(a) * r, 0.05];
         beam(k, [q(d), q(d - 0.5)], color, 0.05, on * 0.7, -300, false);
       }

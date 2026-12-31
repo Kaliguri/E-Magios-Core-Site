@@ -109,7 +109,7 @@ function corrosiveArrow(): SpellScene {
       blast(k, FOE, 0.5, next, '#fff0b8', 14);
       k.badges(FOE, [{ icon: 'hit', at: hit, until: end }], 0.2);
       k.tell(FOE, hit, end, 'hit', '{1}', 'урон ядом');
-      const drop = k.crit ? 'Стойкость −2' : 'Стойкость −1';
+      const drop = k.crit ? 'Стойкость −4' : 'Стойкость −2';
       k.tell(
         FOE,
         hit + 0.4,
@@ -135,7 +135,7 @@ function unstableCharge(): SpellScene {
     { icon: 'hidden', name: 'Слепота (2)' },
     { icon: 'wave', name: 'Тошнота' },
     { icon: 'gear', name: 'Немота' },
-    { icon: 'lock', name: 'Обездвиженность' },
+    { icon: 'lock', name: 'Обездвиженность (2)' },
   ];
   return {
     color,
@@ -189,7 +189,7 @@ function unstableCharge(): SpellScene {
         { icon: effects[picked].icon, at: stop + 0.4, until: end, color: tone },
       ]);
       k.tell(FOE, hit, end, 'hit', '{1}', 'урон ядом');
-      const roll = k.crit ? 'бросок 2d6, эффект на выбор' : 'бросок 1d6, один эффект из шести';
+      const roll = k.crit ? '1d6 дважды, эффект на выбор' : 'бросок 1d6, один эффект из шести';
       k.tell(FOE, stop + 0.4, end, effects[picked].icon, effects[picked].name, roll, tone);
     },
   };
@@ -337,9 +337,17 @@ function deadlyNeedle(): SpellScene {
       });
       if (k.crit) k.tell(MAGE, 0.1, end, 'gear', 'Две Иглы', 'Заклинание применяется дважды', GOLD);
       k.tell(FOE, hits[0], end, 'hit', '{1}', 'колющий урон');
-      k.tell(FOE, ticks[0], end, 'flame', '{2}', 'ядом в конце каждого хода, 10 раундов');
+      k.tell(FOE, ticks[0], end, 'flame', '{2}', 'ядом в конце каждого хода, 3 хода');
       if (!k.crit)
-        k.tell(FOE, ticks[1], end, 'gear', 'Бросок каждый ход', 'при провале яд развеется', GREY);
+        k.tell(
+          FOE,
+          ticks[1],
+          end,
+          'gear',
+          'Цель может бороться',
+          'за Действие: ещё один бросок',
+          GREY,
+        );
     },
   };
 }

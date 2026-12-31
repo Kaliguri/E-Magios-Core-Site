@@ -45,7 +45,7 @@ function mark(k: Stage, p: Pt, alpha: number, r = 1) {
 }
 
 function markBlast(): SpellScene {
-  const mage: Pt = [-7.5, 7.5];
+  const mage: Pt = [-5.5, 5.5];
   const to: Pt = [2.5, -2.5];
   const r = CELLS.largeArea;
   const boom = 0.9;
@@ -607,7 +607,7 @@ function setAblaze(): SpellScene {
       k.say(at, 'Горю!', turns[0] + 0.2, turns[0] + 1, '#e2604f');
       k.badges(at, [{ icon: 'flame', at: hit, until: end }], 0.2);
       k.tell(foe, hit, end, 'hit', '{1}', 'урон огнём сразу');
-      k.tell(foe, turns[0], end, 'flame', '{1} за ход', 'пока проверка держит пламя', HOT);
+      k.tell(foe, turns[0], end, 'flame', '{2} за ход', '3 хода, сбить можно Действием', HOT);
     },
   };
 }

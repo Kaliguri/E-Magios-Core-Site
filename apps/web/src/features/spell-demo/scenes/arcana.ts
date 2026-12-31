@@ -68,7 +68,7 @@ function arcaneShield(): SpellScene {
         0.2,
         3.8,
         'shield',
-        k.crit ? 'Уклонение +3' : 'Уклонение +2',
+        k.crit ? 'Уклонение +4' : 'Уклонение +2',
         'от следующей атаки',
       );
     },
@@ -151,8 +151,8 @@ function arcaneBurst(): SpellScene {
   const end = 3.6;
   const foes: Pt[] = [
     [0.5, -3.5],
-    [3.5, -5.5],
-    [5.5, -1.5],
+    [3.5, -4.5],
+    [4.5, -1.5],
     [2.5, 0.5],
   ];
   return {
@@ -365,7 +365,7 @@ function arcaneChains(): SpellScene {
       k.badges(foe, [{ icon: 'lock', at: caught + 0.1, until: end }]);
       k.tell(foe, caught + 0.1, end, 'lock', 'Обездвиженность', 'цель не может сдвинуться');
       if (k.crit)
-        k.tell(foe, caught + 0.3, end, 'lock', '−2', 'к попыткам разрушить цепи', '#f2c14e');
+        k.tell(foe, caught + 0.3, end, 'lock', '−2', 'к Спасброску против Цепей', '#f2c14e');
     },
   };
 }

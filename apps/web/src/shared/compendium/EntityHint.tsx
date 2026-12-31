@@ -8,19 +8,26 @@ import styles from './EntityHint.module.css';
 
 /** Sections of the combat chapter that have an entry in the database. */
 const COMBAT_ANCHORS: Record<string, string> = {
+  level: 'уровень',
+  arcana: 'аркана',
   health: 'здоровье',
   will: 'воля',
   evasion: 'уклонение',
   'damage-levels': 'уровни-повреждений',
   fortitude: 'стойкость',
   protection: 'защита',
+  'hit-bonus': 'бонус-к-попаданию',
   'saving-throw': 'спасбросок',
+  'effect-bonus': 'бонус-к-наложению',
+  'critical-success': 'критический-успех',
   resistance: 'сопротивление',
   vulnerability: 'уязвимость',
   'actions-per-turn': 'действие',
   reactions: 'реакция',
   concentration: 'концентрация',
   'attacking-actions': 'серия-атак',
+  'team-attack': 'командная-атака',
+  'highest-value': 'правило-наибольшего-значения',
 };
 
 /** The database entry a link or a button leads to, whatever kind of link it is. */

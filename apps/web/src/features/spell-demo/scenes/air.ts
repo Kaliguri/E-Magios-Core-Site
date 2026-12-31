@@ -121,11 +121,11 @@ function eyeOfStorm(): SpellScene {
   const end = 3.8;
   const foes: [Pt, Pt][] = [
     [
-      [-3.5, 0.5],
+      [-2.5, 0.5],
       [-0.5, 0.5],
     ],
     [
-      [3.5, -1.5],
+      [2.5, -1.5],
       [1.5, -0.5],
     ],
     [
@@ -166,7 +166,7 @@ function eyeOfStorm(): SpellScene {
         const line = Array.from({ length: 16 }, (_, j): P3 => {
           const u = j / 15;
           const a = (arm / 6) * Math.PI * 2 - t * 4 + u * 2.4;
-          const d = 0.9 + u * 3.3;
+          const d = 0.9 + u * 2.3;
           return [mage[0] + Math.cos(a) * d, mage[1] + Math.sin(a) * d, 0.08];
         });
         beam(k, line, color, 0.08, power * 0.55, -300, false);
@@ -185,7 +185,7 @@ function eyeOfStorm(): SpellScene {
         ]);
       });
       k.tell(mage, hit, end, 'hit', '{1}', 'режущий урон всем в Малой Области');
-      k.tell(mage, hit + 0.7, end, 'wave', 'Притянуты', 'к Заклинателю на Ближнюю');
+      k.tell(mage, hit + 0.7, end, 'wave', 'Притянуты', 'вплотную к Заклинателю');
     },
   };
 }

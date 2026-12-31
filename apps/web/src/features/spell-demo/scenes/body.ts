@@ -108,7 +108,14 @@ function instantStep(): SpellScene {
         const power = windowed(t, boom + 0.05, 3, 0.4) * 0.7;
         fire(k, from[0] + Math.cos(a) * r, from[1] + Math.sin(a) * r, power, j);
       }
-      k.tell(me, 0.2, end, 'shield', 'Уклонение +2', 'и отход на Малую Дистанцию');
+      k.tell(
+        me,
+        0.2,
+        end,
+        'shield',
+        k.crit ? 'Уклонение +4' : 'Уклонение +2',
+        'и отход на Малую Дистанцию',
+      );
       k.tell(me, 0.7, end, 'gear', '1 Воля за каждого', 'с Ближней, с теми же бонусами', TEAM.will);
       if (k.crit) k.tell(me, 1.1, end, 'shield', 'Ещё один', 'без траты Воли', '#f2c14e');
     },
@@ -299,7 +306,7 @@ function haste(): SpellScene {
         k.tell(at, 0.4, next, 'speed', k.crit ? '+2 Действия' : '+1 Действие', 'в этот ход');
       } else {
         k.tell(at, next + 0.1, 5.7, 'speed', '+1 Действие', 'каждый ход, пока держится');
-        k.tell(at, paid + 0.4, 5.7, 'speed', '+6 клеток', 'Скорость: на Малую Дистанцию больше');
+        k.tell(at, paid + 0.4, 5.7, 'speed', '+30 футов', 'к каждому Передвижению');
       }
     },
   };

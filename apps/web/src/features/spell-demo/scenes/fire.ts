@@ -24,7 +24,7 @@ import { flameScenes } from './flames';
 
 function fireball(): SpellScene {
   const color = '#ff8a2f';
-  const mage: Pt = [-6.5, 6.5];
+  const mage: Pt = [-5.5, 5.5];
   const to: Pt = [3, -3];
   const boom = 1.3;
   const r = CELLS.mediumArea;
@@ -87,17 +87,17 @@ function moonRaven(): SpellScene {
   const launch = 0.2;
   const boom = 1.5;
   const y = 1;
-  const mage: Pt = [-10.5, 0.5];
+  const mage: Pt = [-8.5, 0.5];
   const main: Pt = [3.5, 0.5];
-  const from = -9.5;
+  const from = -7.5;
   const r = CELLS.smallArea;
   const pass = (x: number) => launch + Math.sqrt((x - from) / (main[0] - from)) * (boom - launch);
   const path: Pt[] = [
     [-5.5, -0.5],
     [-3.5, 2.5],
   ];
-  const both: Pt = [0.5, 1.5];
-  const near: Pt = [5.5, -2.5];
+  const both: Pt = [1.5, 1.5];
+  const near: Pt = [4.5, -1.5];
   return {
     color,
     board: 36,
@@ -120,7 +120,7 @@ function moonRaven(): SpellScene {
         return t > pass(tx) ? ['#ff7a35', 0.5 * decay(t, pass(tx), 1.4)] : null;
       };
       prelude(k, mage, CELLS.medium);
-      k.strip(-9, -2, 13, 6, windowed(t, -0.2, boom, 0.3) * 0.8, seg(t, -0.2, 0.5));
+      k.strip(-7, -2, 11, 6, windowed(t, -0.2, boom, 0.3) * 0.8, seg(t, -0.2, 0.5));
       k.area(main, r, windowed(t, 0, boom + 0.1, 0.25), 1, '#ffd24a');
       k.mage(mage);
       const end = 5;
@@ -168,7 +168,7 @@ function moonRaven(): SpellScene {
 
 function markWhirl(): SpellScene {
   const color = '#ff8a3c';
-  const mage: Pt = [-6.5, 6.5];
+  const mage: Pt = [-5.5, 5.5];
   const to: Pt = [3, -3];
   const r = CELLS.mediumArea;
   const foes: Pt[] = [

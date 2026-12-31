@@ -205,7 +205,7 @@ function reaperSlash(): SpellScene {
       ]);
       k.tell(first, open, hide, 'hit', '{1}', 'режущий урон, если Жнеца видно');
       k.tell(at, vanish, back, 'hidden', 'Скрытый (2)', 'Жнец невидим');
-      k.tell(second, cut, end, 'hit', '{1} + {1}', 'из Невидимости костей вдвое больше');
+      k.tell(second, cut, end, 'hit', '{1} + {2}', 'из Невидимости удар сильнее');
     },
   };
 }
@@ -261,7 +261,7 @@ function reaperKill(): SpellScene {
         { icon: 'hit', at: more[0], until: end },
       ]);
       k.tell(foe, cuts[0], end, 'hit', '{1}', 'режущий урон серией ударов');
-      k.tell(foe, more[0], end, 'hidden', 'ещё {1}', 'если Жнец бил из Невидимости');
+      k.tell(foe, more[0], end, 'hidden', 'ещё {2}', 'если Жнец бил из Невидимости');
     },
   };
 }
@@ -519,7 +519,7 @@ function handStrike(): SpellScene {
 function handPull(): SpellScene {
   const mage: Pt = [-7.5, 1.5];
   const at: Pt = [-6.5, 0.5];
-  const far = 6.5;
+  const far = 5.5;
   const near = at[0] + CELLS.near;
   const grab = 0.75;
   const pull = 1.15;
