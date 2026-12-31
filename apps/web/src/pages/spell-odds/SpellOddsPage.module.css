@@ -89,7 +89,7 @@
 }
 
 .detail {
-  min-width: 860px;
+  min-width: 1000px;
 }
 
 .scroll :is(th, td) {
@@ -190,6 +190,12 @@
   color: #a8a8a8;
   font-weight: 400;
   font-size: 0.8rem;
+}
+
+.scroll .when {
+  max-width: 8rem;
+  margin-left: auto;
+  white-space: normal;
 }
 
 .notes {

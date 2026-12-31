@@ -4,6 +4,14 @@ import { middleClick } from '@/features/db/openInNewTab';
 import { doubleDice } from '@/features/spell-demo/dice';
 import { FOES, fullDamage, odds, type Attack, type Odds } from '@/features/spell-odds/odds';
 import { oddsRows, type OddsRow } from '@/features/spell-odds/profiles';
+import {
+  REACH,
+  reach,
+  USEFULNESS,
+  usefulness,
+  type Reach,
+  type Usefulness,
+} from '@/features/spell-odds/usefulness';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
 import { CompendiumRepository } from '@/shared/repositories/CompendiumRepository';
 import { Spinner, Tabs } from '@/shared/ui';
@@ -77,6 +85,33 @@ const COMMON: Column[] = [
     title: 'Кости урона, если всё попало. Порядок по среднему урону',
     value: (row) => fullDamage(row.attack) || undefined,
     text: (row) => diceText(row.attack),
+  },
+];
+
+const LEVELS = Object.keys(USEFULNESS) as Usefulness[];
+const PLACES = Object.keys(REACH) as Reach[];
+
+const CONTEXT: Column[] = [
+  {
+    key: 'reach',
+    label: 'Откуда',
+    title: 'Где должен стоять Заклинатель. Вплотную опаснее, поэтому там урон выше',
+    value: (row) => PLACES.indexOf(reach(row.spell)),
+    text: (row) => REACH[reach(row.spell)],
+    first: true,
+  },
+  {
+    key: 'useful',
+    label: 'Пригодится',
+    title: 'Как часто в бою есть повод применить заклинание. Это оценка, а не расчёт',
+    value: (row) => {
+      const level = usefulness(row.spell.id)?.level;
+      return level && LEVELS.length - LEVELS.indexOf(level);
+    },
+    text: (row) => {
+      const level = usefulness(row.spell.id)?.level;
+      return level ? USEFULNESS[level] : '';
+    },
   },
 ];
 
@@ -192,6 +227,7 @@ export function SpellOddsPage() {
   const [kind, setKind] = useState<Kind>('all');
   const [turn, setTurn] = useState(false);
   const [sparks, setSparks] = useState(true);
+  const [place, setPlace] = useState<Reach | ''>('');
   const [saveBonus, setSaveBonus] = useState(0);
 
   useEffect(() => {
@@ -222,13 +258,14 @@ export function SpellOddsPage() {
   );
 
   const foe = FOES.findIndex((item) => item.key === view);
-  const columns = [...COMMON, ...(foe < 0 ? COMPARE : detailColumns(foe))];
+  const columns = [...COMMON, ...(foe < 0 ? COMPARE : [...CONTEXT, ...detailColumns(foe)])];
   const sorted = columns.find((column) => column.key === sort.key) ?? columns[0]!;
   const needle = query.trim().toLocaleLowerCase('ru');
   const visible = table
     .filter(
       (row) =>
         (!school || [row.spell.school].flat().includes(school)) &&
+        (!place || reach(row.spell) === place) &&
         (kind === 'all' || row.cells[0]![kind] !== undefined) &&
         String(COMMON[0]!.value(row)).toLocaleLowerCase('ru').includes(needle),
     )
@@ -238,7 +275,8 @@ export function SpellOddsPage() {
     setView(next);
     // Keep sorting by the same number, but for the enemy now on screen.
     const metric = /^(effect|chance|average)-/.exec(sort.key)?.[1];
-    if (!COMMON.some((column) => column.key === sort.key)) {
+    const kept = next === ALL ? COMMON : [...COMMON, ...CONTEXT];
+    if (!kept.some((column) => column.key === sort.key)) {
       setSort({ key: `${metric ?? 'average'}-${next === ALL ? 'equal' : next}`, descending: true });
     }
   };
@@ -292,6 +330,18 @@ export function SpellOddsPage() {
           aria-label="Что показывать"
         >
           {Object.entries(KINDS).map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
+        </select>
+        <select
+          value={place}
+          onChange={(event) => setPlace(event.target.value as Reach | '')}
+          aria-label="Откуда"
+        >
+          <option value="">С любого расстояния</option>
+          {Object.entries(REACH).map(([key, text]) => (
             <option key={key} value={key}>
               {text}
             </option>
@@ -373,6 +423,9 @@ export function SpellOddsPage() {
                         style={shade(column, row)}
                       >
                         {column.text(row)}
+                        {column.key === 'useful' && (
+                          <small className={styles.when}>{usefulness(row.spell.id)?.when}</small>
+                        )}
                         {column.key === 'cost' && turn && row.attack.repeats > 1 && (
                           <small>× {row.attack.repeats}</small>
                         )}
@@ -395,6 +448,10 @@ export function SpellOddsPage() {
           <li>
             Враги: Слабый это Сброд, Равный это Элита со статами игрока, Сильный это Элита на
             уровень выше.
+          </li>
+          <li>
+            «Пригодится» и «Откуда» это оценка, а не расчёт: сильным и ещё универсальным заклинанием
+            пользуются чаще.
           </li>
           <li>Бросок: d12 + Аркана 2 + число из описания. 12 или запас в 10 это крит.</li>
           <li>На критическом попадании цель сама проваливает Спасбросок.</li>

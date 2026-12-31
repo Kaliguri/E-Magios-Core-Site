@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Spell } from '@/entities/compendium/types';
 import { check, FOES, odds, roll } from './odds';
 import { oddsRows, VARIANTS } from './profiles';
+import { reach, usefulness } from './usefulness';
 
 const spells = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/spells.json'), 'utf8'),
@@ -85,6 +86,13 @@ describe('spell odds', () => {
         expect(!!attack.extra).toBe(!!variant.extra);
       });
     }
+  });
+
+  it('tells how useful every spell is and where the caster stands', () => {
+    expect(rows.filter((item) => !usefulness(item.spell.id)).map((item) => item.key)).toEqual([]);
+    expect(reach(row('сверхлегкий-клинок-м1-серия-разрезов').spell)).toBe('melee');
+    expect(reach(row('жнец-мк1-приказ-убить').spell)).toBe('helper');
+    expect(reach(row('огненный-шар').spell)).toBe('far');
   });
 
   it('covers every spell that rolls against a target', () => {
