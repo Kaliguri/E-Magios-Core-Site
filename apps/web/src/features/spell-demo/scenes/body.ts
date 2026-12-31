@@ -28,7 +28,7 @@ import {
   seg,
   windowed,
   hash,
-  phase,
+  thrust,
 } from '../timing';
 import type { SpellScene } from '../types';
 import { contourScenes } from './contours';
@@ -188,7 +188,6 @@ function swiftRush(): SpellScene {
 function bullBlessing(): SpellScene {
   const color = '#ff5c4d';
   const mage: Pt = [-3.2, 1.5];
-  const charge = 2.1;
   const hit = 2.35;
   const end = 4.4;
   const y = 0.5;
@@ -211,25 +210,16 @@ function bullBlessing(): SpellScene {
       k.mage(mage);
       const on = seg(t, 0.1, 0.55, easeBack);
       const glowing = clamp01(on);
-      const x =
-        -1.5 -
-        seg(t, 1.7, charge) * 0.25 +
-        seg(t, charge, hit, easeIn) * 2.4 -
-        seg(t, hit, hit + 0.4) * 0.35;
+      const x = -0.5 + thrust(t, hit) * 0.35;
       k.pal([x, y], { tint: [color, glowing * 0.55], size: 1 + glowing * 0.12 });
       k.lamp(x, y, 0.4, color, glowing * (0.7 + Math.sin(t * 7) * 0.15));
       glow(k, [x, y, 0.4], 1.4, color, glowing * 0.4);
-      // Steam on every breath.
-      for (let j = 0; j < 6; j++) {
-        const u = phase(t * 1.3 + j / 6);
-        const mouth: Pt = [x + 0.5 + u * 0.6, y + (j % 2 ? 0.2 : -0.2)];
-        puffs(k, mouth, 0.05, '#ffffff', glowing * (1 - u) * 0.55, 1, 300 + j, 0.35);
-      }
-      const back = seg(t, hit, hit + 0.35, easeOut) * (k.crit ? 1.5 : 1);
-      const foe: Pt = [1.5 + back, y];
+      const back = seg(t, hit, hit + 0.35, easeOut) * (k.crit ? 0.6 : 0.3);
+      const foe: Pt = [1.1 + back, y];
       k.foe(foe, { hits: [hit], height: 1 - decay(t, hit, 0.5) * 0.3 });
-      shock(k, [-1.5, y], 1.3, 0.15, color, 14);
-      puffs(k, [-1.7, y], 0.5, '#b89a70', windowed(t, charge, charge + 0.8, 0.25), 8, 5, 0.3);
+      shock(k, [-0.5, y], 1.3, 0.15, color, 14);
+      // An ordinary blow, only much heavier.
+      sweep(k, [0.4, y], 0.5, k.crit ? 1.5 : 1.2, -1.3, 2.6, hit - 0.06, color, 0.5);
       blast(k, [1.2, y], k.crit ? 1.1 : 0.8, hit, color, k.crit ? 22 : 14);
       k.badges(foe, [{ icon: 'hit', at: hit, until: end }]);
       k.tell(
