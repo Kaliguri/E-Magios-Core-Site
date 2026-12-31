@@ -108,6 +108,10 @@ function mix(parts: [weight: number, dist: Dist][]): Dist {
   return out;
 }
 
+function sumOf(a: Dist, b: Dist): Dist {
+  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => (a[i] ?? 0) + (b[i] ?? 0));
+}
+
 export interface Attack {
   /** Modifier of the hit roll; undefined when the spell does not roll to hit. */
   hit?: number;
@@ -146,6 +150,11 @@ export interface Odds {
   };
 }
 
+/** Average damage of a spell that fully lands, without rolls to hit and crits. */
+export const fullDamage = ({ dice, extra, mul, projectiles }: Attack): number =>
+  projectiles * dice.reduce((sum, formula) => sum + mean(roll(formula, mul)), 0) +
+  (extra ? mean(roll(extra)) : 0);
+
 const mean = (dist: Dist) => dist.reduce((sum, p, value) => sum + p * value, 0);
 
 function wounds(damage: Dist, foe: Foe): Dist {
@@ -164,7 +173,11 @@ export function effectChance(attack: Attack, foe: Foe): number | undefined {
   return strike.crit + strike.hit * lands;
 }
 
-function castDamage(attack: Attack, foe: Foe, sparks: boolean): Dist {
+/**
+ * Damage of one cast, split by whether the target was thrown into the wall. Both
+ * parts are weighted, so together they add up to one.
+ */
+function castDamage(attack: Attack, foe: Foe, sparks: boolean): { free: Dist; thrown: Dist } {
   const flat = attack.fire && sparks ? SPARKS : 0;
   const blow = (mul: number) => {
     const dice = attack.dice.map((formula) => roll(formula, mul * attack.mul));
@@ -172,7 +185,7 @@ function castDamage(attack: Attack, foe: Foe, sparks: boolean): Dist {
     const bonus = attack.projectiles === 1 ? flat * mul : 0;
     return [...dice, constant(bonus)].reduce(add);
   };
-  if (attack.damageOn === 'tick') return blow(1);
+  if (attack.damageOn === 'tick') return { free: blow(1), thrown: [0] };
 
   const save = check(Number(attack.effect) || 0, foe.save);
   const strike =
@@ -181,17 +194,26 @@ function castDamage(attack: Attack, foe: Foe, sparks: boolean): Dist {
       : attack.hit === undefined
         ? NO_ROLL
         : check(attack.hit, foe.evasion, attack.best);
-  const normal = attack.extra
-    ? add(blow(1), mix([[save.crit + save.hit, roll(attack.extra)]]))
-    : blow(1);
-  const single = mix([[strike.crit + strike.hit, normal]]);
+  const normal = blow(1);
+
+  if (attack.extra) {
+    const lands = save.crit + save.hit;
+    const miss = 1 - strike.crit - strike.hit;
+    const part = (weight: number, dist: Dist) => dist.map((p) => p * weight);
+    return {
+      free: sumOf([miss], part(strike.hit * (1 - lands), normal)),
+      thrown: sumOf(
+        part(strike.crit, add(blow(2), roll(attack.extra, 2))),
+        part(strike.hit * lands, add(normal, roll(attack.extra))),
+      ),
+    };
+  }
+
   const critical =
-    attack.crit === 'again'
-      ? add(normal, single)
-      : attack.crit === 'double'
-        ? attack.extra
-          ? add(blow(2), roll(attack.extra, 2))
-          : blow(2)
+    attack.crit === 'double'
+      ? blow(2)
+      : attack.crit === 'again'
+        ? add(normal, mix([[strike.crit + strike.hit, normal]]))
         : roll(attack.crit.dice);
   const total = times(
     mix([
@@ -200,9 +222,22 @@ function castDamage(attack: Attack, foe: Foe, sparks: boolean): Dist {
     ]),
     attack.projectiles,
   );
-  if (attack.projectiles === 1 || !flat) return total;
+  if (attack.projectiles === 1 || !flat) return { free: total, thrown: [0] };
   const missed = total[0]!;
-  return [missed, ...new Array<number>(flat).fill(0), ...total.slice(1)];
+  return { free: [missed, ...new Array<number>(flat).fill(0), ...total.slice(1)], thrown: [0] };
+}
+
+/** Damage of several casts in a row: a target already at the wall cannot hit it again. */
+function seriesDamage(attack: Attack, foe: Foe, sparks: boolean, repeats: number): Dist {
+  const { free, thrown } = castDamage(attack, foe, sparks);
+  const atWall = castDamage({ ...attack, extra: undefined }, foe, sparks).free;
+  let away: Dist = [1];
+  let stuck: Dist = [0];
+  for (let cast = 0; cast < repeats; cast++) {
+    stuck = sumOf(add(stuck, atWall), add(away, thrown));
+    away = add(away, free);
+  }
+  return sumOf(away, stuck);
 }
 
 /** Odds of one cast, or of a whole turn spent on the spell. */
@@ -217,15 +252,14 @@ export function odds(
   if (effect !== undefined) result.effect = 1 - (1 - effect) ** repeats;
   if (attack.dice.length === 0) return result;
 
-  const cast = castDamage(attack, foe, sparks);
-  const hurt = attack.series
-    ? wounds(times(cast, repeats), foe)
-    : times(wounds(cast, foe), repeats);
+  const cast = seriesDamage(attack, foe, sparks, 1);
+  const series = seriesDamage(attack, foe, sparks, repeats);
+  const hurt = attack.series ? wounds(series, foe) : times(wounds(cast, foe), repeats);
   result.damage = {
     chance: 1 - hurt[0]!,
     average: mean(hurt),
     split: [hurt[1]!, hurt[2]!, hurt.slice(3).reduce((sum, p) => sum + p, 0)],
-    raw: mean(cast) * repeats,
+    raw: mean(series),
   };
   return result;
 }

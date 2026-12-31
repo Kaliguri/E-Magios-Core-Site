@@ -58,6 +58,12 @@ describe('spell odds', () => {
     expect(wall.raw - free.raw).toBeCloseTo((8 / 12) * (11 / 12) * 7 + (1 / 12) * 14);
   });
 
+  it('lets a series throw the target into the wall only once', () => {
+    const turn = odds(row('воздушный-кулак', 'у стены').attack, equal, { turn: true }).damage!;
+    expect(turn.average).toBeGreaterThan(1.3);
+    expect(turn.average).toBeLessThan(1.7);
+  });
+
   it.each(rows.map((item) => [item.key, item] as const))('%s is well formed', (_key, item) => {
     for (const foe of FOES) {
       for (const turn of [false, true]) {

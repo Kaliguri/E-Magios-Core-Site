@@ -318,7 +318,7 @@
     ],
     "requiredLevel": 1,
     "type": "Контроль, Поддержка",
-    "description": "Заклинатель вплетает в сознание цели мягкий шёпот, искажая её восприятие. Взгляд жертвы цепляется за выбранный объект, и остальной мир на время отступает на второй план.\n\nЗаклинатель накладывает на цель на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a> эффект Очарования.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a>: Не требуется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе цель относится к Заклинателю как к союзнику и не может сознательно причинять ему вред, пока действует заклинание. При провале цель отторгает навязанные чувства и сохраняет своё отношение к Заклинателю.\n\nВ конце каждого своего хода Заклинатель повторяет проверку <a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Броска на наложение эффекта</a> (+0), чтобы поддерживать эффект Влюбленности. При провале заклинание развеивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель не может совершать враждебные действия не только против Заклинателя, но и против его ближайших союзников до конца сцены."
+    "description": "Заклинатель вплетает в сознание цели мягкий шёпот, искажая её восприятие. Взгляд жертвы цепляется за выбранный объект, и остальной мир на время отступает на второй план.\n\nЗаклинатель накладывает на цель на <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Средней Дистанции</a> эффект Очарования.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a>: Не требуется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (-2): При успехе цель относится к Заклинателю как к союзнику и не может сознательно причинять ему вред, пока действует заклинание. При провале цель отторгает навязанные чувства и сохраняет своё отношение к Заклинателю.\n\nВ конце каждого своего хода Заклинатель повторяет проверку <a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Броска на наложение эффекта</a> (-2), чтобы поддерживать эффект Влюбленности. При провале заклинание развеивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель не может совершать враждебные действия не только против Заклинателя, но и против его ближайших союзников до конца сцены."
   },
   {
     "id": "водяная-клетка",
@@ -406,7 +406,7 @@
     ],
     "requiredLevel": 1,
     "type": "Атака, Контроль, Быстрое",
-    "description": "Заклинатель формирует сильный поток ветра, который с силой обрушивается на цель.\n\nЗаклинатель создаёт сжатый воздушный кулак, который наносит 1d6 дробящего урона цели и отбрасывает её на Малую Дистанцию в выбранную сторону.\n\nЕсли цель сталкивается со стеной или иным препятствием, она получает дополнительно 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): При успехе цель получает 1d6 дробящего урона. При промахе воздушный кулак цель уклоняется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе цель отбрасывается на Малую Дистанцию в выбранную Заклинателем сторону. При провале цель удерживает позицию и остаётся на месте.\n\nЕсли при этом она сталкивается со стеной или иным препятствием, она получает дополнительно 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: За каждый нечётный уровень Заклинателя, начиная с 3-го, урон удара Воздушного Кулака увеличивается на 1d6 дробящего урона."
+    "description": "Заклинатель формирует сильный поток ветра, который с силой обрушивается на цель.\n\nЗаклинатель создаёт сжатый воздушный кулак, который наносит 1d6 дробящего урона цели и отбрасывает её на Малую Дистанцию в выбранную сторону.\n\nЕсли цель сталкивается со стеной или иным препятствием, она получает дополнительно 2d6 дробящего урона. Урон от столкновения проходит, только если цель пролетела до препятствия не меньше 10 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): При успехе цель получает 1d6 дробящего урона. При промахе воздушный кулак цель уклоняется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе цель отбрасывается на Малую Дистанцию в выбранную Заклинателем сторону. При провале цель удерживает позицию и остаётся на месте.\n\nЕсли при этом она сталкивается со стеной или иным препятствием, она получает дополнительно 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: За каждый нечётный уровень Заклинателя, начиная с 3-го, урон удара Воздушного Кулака увеличивается на 1d6 дробящего урона."
   },
   {
     "id": "волна",
@@ -829,6 +829,7 @@
     "id": "животные-чувства",
     "name": "Животные Чувства",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Малая Дистанция",
     "target": "Одна цель",
     "duration": "До 10 минут",
@@ -1363,6 +1364,7 @@
     "id": "обнаружение-магии",
     "name": "Обнаружение Магии",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Малая Дистанция",
     "target": "Малая Область",
     "duration": "10 минут",
@@ -1379,6 +1381,7 @@
     "id": "обнаружение-ядов",
     "name": "Обнаружение Ядов",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Ближняя Дистанция",
     "target": "Одна или несколько целей",
     "duration": "10 минут",
@@ -1460,6 +1463,7 @@
     "id": "огненная-стена",
     "name": "Огненная Стена",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Средняя Дистанция",
     "target": "Линия",
     "duration": "Пока поддерживается",
@@ -1590,6 +1594,7 @@
     "id": "подводное-дыхание",
     "name": "Подводное Дыхание",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Малая Дистанция",
     "target": "Несколько целей",
     "duration": "20 минут",
@@ -1622,6 +1627,7 @@
     "id": "поиск-следов",
     "name": "Поиск Следов",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Без Дистанции",
     "target": "Малая Область",
     "duration": "До 1 часа",
@@ -1636,6 +1642,7 @@
     "id": "поиск-животных-и-растений",
     "name": "Поиск животных и растений",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Без Дистанции",
     "target": "Огромная Область",
     "duration": "До 1 часа",
@@ -1728,7 +1735,7 @@
     ],
     "requiredLevel": 1,
     "type": "Атака, Контроль",
-    "description": "Заклинатель врезается в сознание цели, заглушая её собственные мысли. На мгновение чужая воля становится ориентиром, побуждая выполнить любой приказ.\n\nЗаклинатель подчиняет цель своей воле. Цель исполняет простое действие, требующее Реакцию (1) или Действие (2) (например, использование Заклинания, выкидывание предмета или прыжок с высоты). Заклинатель должен проговорить действие вслух, чтобы цель услышала.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a>: Не требуется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе цель исполняет простое действие. При провале цель игнорирует эффект.\n\nПотратив 2 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, «Приказ» можно использовать как Реакцию (1).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Приказом можно применить Заклинание, требующее Действие (3) или Реакцию (2)."
+    "description": "Заклинатель врезается в сознание цели, заглушая её собственные мысли. На мгновение чужая воля становится ориентиром, побуждая выполнить любой приказ.\n\nЗаклинатель подчиняет цель своей воле. Цель исполняет простое действие, требующее Реакцию (1) или Действие (2) (например, использование Заклинания, выкидывание предмета или прыжок с высоты). Заклинатель должен проговорить действие вслух, чтобы цель услышала.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a>: Не требуется.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (-2): При успехе цель исполняет простое действие. При провале цель игнорирует эффект.\n\nПотратив 2 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, «Приказ» можно использовать как Реакцию (1).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Приказом можно применить Заклинание, требующее Действие (3) или Реакцию (2)."
   },
   {
     "id": "пробуждение-вулкана",
@@ -1800,6 +1807,7 @@
   {
     "id": "разговор-с-животными",
     "name": "Разговор с Животными",
+    "resources": "Воля (1)",
     "range": "—",
     "target": "Заклинатель",
     "duration": "1 час",
@@ -2200,6 +2208,7 @@
   {
     "id": "смертельный-сон",
     "name": "Смертельный Сон",
+    "resources": "Воля (1)",
     "range": "—",
     "target": "Одна цель",
     "duration": "До 1 дня или до отмены Заклинателем",
@@ -2416,7 +2425,7 @@
     "damageType": [
       "Выбранный тип урона для основного удара; дополнительный урон от столкновения — дробящий."
     ],
-    "description": "Тело Заклинателя наполняется импульсом кинетической силы, готовой отбросить противника одним точным ударом.\n\nУвеличивает наносимый урон следующим <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленным Ударом</a> на 1d4. Тип урона соответствует типу урона <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленного Удара</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе при следующем <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленном Ударе</a> цель откидывается на Малую Дистанцию. При откидывании в стену цель получает дополнительно 2d6 дробящего урона. При провале цель остаётся на месте и не отбрасывается.\n\nМожно потратить 1 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, чтобы гарантированно получить бонусы Заклинания от Критического Успеха.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются. Дальность откидывания увеличивается до Средней Дистанции.",
+    "description": "Тело Заклинателя наполняется импульсом кинетической силы, готовой отбросить противника одним точным ударом.\n\nУвеличивает наносимый урон следующим <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленным Ударом</a> на 1d4. Тип урона соответствует типу урона <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленного Удара</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): При успехе при следующем <a href=\"javascript:void(0)\" onclick=\"showSpellPage('усиленный-удар')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Усиленном Ударе</a> цель откидывается на Малую Дистанцию. При откидывании в стену цель получает дополнительно 2d6 дробящего урона. Урон от столкновения проходит, только если цель пролетела до препятствия не меньше 10 футов. При провале цель остаётся на месте и не отбрасывается.\n\nМожно потратить 1 ед. <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('combat')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>, чтобы гарантированно получить бонусы Заклинания от Критического Успеха.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Количество костей урона и числовой бонус урона этого заклинания удваиваются. Дальность откидывания увеличивается до Средней Дистанции.",
     "school": [
       "Физические усиления"
     ],
@@ -2861,6 +2870,7 @@
     "id": "хождение-по-воде",
     "name": "Хождение по Воде",
     "actions": 2,
+    "resources": "Воля (1)",
     "range": "Малая Дистанция",
     "target": "Несколько целей",
     "duration": "1 час",

@@ -1,83 +1,195 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Spell } from '@/entities/compendium/types';
 import { middleClick } from '@/features/db/openInNewTab';
-import { FOES, odds, type Odds } from '@/features/spell-odds/odds';
+import { doubleDice } from '@/features/spell-demo/dice';
+import { FOES, fullDamage, odds, type Attack, type Odds } from '@/features/spell-odds/odds';
 import { oddsRows, type OddsRow } from '@/features/spell-odds/profiles';
 import { useCompendiumOverlay } from '@/shared/compendium/CompendiumOverlayContext';
 import { CompendiumRepository } from '@/shared/repositories/CompendiumRepository';
-import { Spinner } from '@/shared/ui';
+import { Spinner, Tabs } from '@/shared/ui';
 import styles from './SpellOddsPage.module.css';
 
-const SORTS = {
-  average: 'Сколько Повреждений',
-  chance: 'Шанс ранить',
-  effect: 'Шанс эффекта',
-  name: 'По названию',
-} as const;
-type Sort = keyof typeof SORTS;
+type Row = OddsRow & { cells: Odds[] };
+type Tone = 'effect' | 'damage';
 
-const KINDS = { all: 'Все', damage: 'С уроном', effect: 'С эффектом' } as const;
+interface Column {
+  key: string;
+  label: string;
+  title: string;
+  /** Undefined when the spell has no such number: these rows always stay last. */
+  value: (row: Row) => number | string | undefined;
+  text: (row: Row) => string;
+  /** Shade of the cell and the value that gives the full shade. */
+  tone?: Tone;
+  full?: number;
+  /** The first column of a group gets a dividing line. */
+  first?: boolean;
+}
+
+const ALL = 'all';
+const VIEWS = [
+  { key: ALL, label: 'Все враги' },
+  ...FOES.map((foe) => ({ key: foe.key, label: foe.name })),
+];
+const KINDS = { all: 'Все заклинания', damage: 'Только с уроном', effect: 'Только с эффектом' };
 type Kind = keyof typeof KINDS;
+const SHORT = ['Слаб.', 'Обыч.', 'Равн.', 'Сильн.'];
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
-const decimal = (value: number, digits = 2) => value.toFixed(digits).replace('.', ',');
+const percent = (value?: number) => (value === undefined ? '' : `${Math.round(value * 100)}%`);
+const decimal = (value: number | undefined, digits: number) =>
+  value === undefined ? '' : value.toFixed(digits).replace('.', ',');
 
-const weight = (cell: Odds | undefined, sort: Sort): number => {
-  if (sort === 'effect') return cell?.effect ?? -1;
-  return (sort === 'chance' ? cell?.damage?.chance : cell?.damage?.average) ?? -1;
-};
+function will(spell: Spell): number {
+  return Number(/\d+/.exec(spell.resources ?? '')?.[0] ?? 0);
+}
 
 function cost(spell: Spell): string {
   const actions = spell.actions
-    ? `${spell.actionType === 'Реакция' ? 'Реакция' : 'Действие'} ${spell.actions}`
-    : 'Без Действия';
-  const will = /\d+/.exec(spell.resources ?? '')?.[0];
-  return will ? `${actions}, Воля ${will}` : actions;
+    ? `${spell.actions} ${spell.actionType === 'Реакция' ? 'Р' : 'Д'}`
+    : '0 Д';
+  return will(spell) ? `${actions} + ${will(spell)} В` : actions;
 }
 
-function Cell({ value }: { value: Odds }) {
-  const { effect, damage } = value;
-  return (
-    <>
-      {effect !== undefined && (
-        <p className={styles.effect}>
-          Эффект <b>{percent(effect)}</b>
-        </p>
-      )}
-      {damage && (
-        <>
-          <p>
-            Ранит <b>{percent(damage.chance)}</b>, в среднем <b>{decimal(damage.average)}</b>
-          </p>
-          <div className={styles.bar} aria-hidden="true">
-            {damage.split.map((share, index) => (
-              <i key={index} style={{ width: `${share * 100}%` }} />
-            ))}
-          </div>
-          <p className={styles.split}>
-            {damage.split.map((share, index) => (
-              <span key={index}>
-                {index + 1}
-                {index === 2 && '+'}: {percent(share)}
-              </span>
-            ))}
-          </p>
-        </>
-      )}
-    </>
-  );
+function diceText({ dice, extra, mul, projectiles }: Attack): string {
+  const formulas = mul === 2 ? dice.map(doubleDice) : dice;
+  const blow = [...formulas, ...(extra ? [extra] : [])].join(' + ');
+  return projectiles > 1 ? `${projectiles} × ${blow}` : blow;
 }
 
-/** Chances of every spell to hurt or control weak, common, equal and strong enemies. */
+const COMMON: Column[] = [
+  {
+    key: 'name',
+    label: 'Заклинание',
+    title: 'По названию',
+    value: (row) => `${row.spell.name} ${row.label ?? ''}`,
+    text: (row) => row.spell.name,
+  },
+  {
+    key: 'cost',
+    label: 'Цена',
+    title: 'Д это Действия, Р это Реакции, В это Воля',
+    value: (row) => (row.spell.actions ?? 0) + will(row.spell) / 10,
+    text: (row) => cost(row.spell),
+  },
+  {
+    key: 'dice',
+    label: 'Кости',
+    title: 'Кости урона, если всё попало. Порядок по среднему урону',
+    value: (row) => fullDamage(row.attack) || undefined,
+    text: (row) => diceText(row.attack),
+  },
+];
+
+const foeGroup = (
+  prefix: string,
+  tone: Tone,
+  full: number,
+  pick: (cell: Odds) => number | undefined,
+  text: (value?: number) => string,
+): Column[] =>
+  FOES.map((foe, index) => ({
+    key: `${prefix}-${foe.key}`,
+    label: SHORT[index]!,
+    title: `${foe.name}: ${foe.hint}`,
+    value: (row) => pick(row.cells[index]!),
+    text: (row) => text(pick(row.cells[index]!)),
+    tone,
+    full,
+    first: index === 0,
+  }));
+
+const average = (value?: number) => decimal(value, 2);
+const GROUPS = ['Эффект сработал', 'Ранит', 'Повреждений в среднем'];
+const COMPARE: Column[] = [
+  ...foeGroup('effect', 'effect', 1, (cell) => cell.effect, percent),
+  ...foeGroup('chance', 'damage', 1, (cell) => cell.damage?.chance, percent),
+  ...foeGroup('average', 'damage', 3, (cell) => cell.damage?.average, average),
+];
+
+function detailColumns(foe: number): Column[] {
+  const damage = (row: Row) => row.cells[foe]!.damage;
+  const key = FOES[foe]!.key;
+  const split = ['Ровно 1', 'Ровно 2', '3 и больше'].map<Column>((label, index) => ({
+    key: `split-${index}`,
+    label,
+    title: `Шанс нанести Повреждений: ${label.toLocaleLowerCase('ru')}`,
+    value: (row) => damage(row)?.split[index],
+    text: (row) => percent(damage(row)?.split[index]),
+    tone: 'damage',
+    full: 1,
+    first: index === 0,
+  }));
+  return [
+    {
+      key: `effect-${key}`,
+      label: 'Эффект',
+      title: 'Шанс, что эффект сработает',
+      value: (row) => row.cells[foe]!.effect,
+      text: (row) => percent(row.cells[foe]!.effect),
+      tone: 'effect',
+      full: 1,
+      first: true,
+    },
+    {
+      key: 'raw',
+      label: 'Урон',
+      title: 'Средний урон до Стойкости, с промахами и критами',
+      value: (row) => damage(row)?.raw,
+      text: (row) => decimal(damage(row)?.raw, 1),
+      tone: 'damage',
+      full: 24,
+      first: true,
+    },
+    {
+      key: `chance-${key}`,
+      label: 'Ранит',
+      title: 'Шанс нанести хотя бы 1 Повреждение',
+      value: (row) => damage(row)?.chance,
+      text: (row) => percent(damage(row)?.chance),
+      tone: 'damage',
+      full: 1,
+    },
+    {
+      key: `average-${key}`,
+      label: 'Повреждений',
+      title: 'Сколько Повреждений в среднем',
+      value: (row) => damage(row)?.average,
+      text: (row) => average(damage(row)?.average),
+      tone: 'damage',
+      full: 3,
+    },
+    ...split,
+  ];
+}
+
+function compare(a: Row, b: Row, column: Column, descending: boolean): number {
+  const [left, right] = [column.value(a), column.value(b)];
+  if (left === undefined || right === undefined) {
+    return Number(left === undefined) - Number(right === undefined);
+  }
+  const order =
+    typeof left === 'number' ? left - (right as number) : left.localeCompare(String(right), 'ru');
+  return descending ? -order : order;
+}
+
+function shade(column: Column, row: Row): CSSProperties | undefined {
+  const value = column.value(row);
+  if (!column.tone || !column.full || typeof value !== 'number') return undefined;
+  const strength = Math.round(Math.min(1, value / column.full) * 55);
+  const color = column.tone === 'effect' ? '#4a8fd6' : '#d98a12';
+  return { background: `color-mix(in srgb, ${color} ${strength}%, transparent)` };
+}
+
+/** Sortable table: how often every spell works and how much it hurts, by enemy. */
 export function SpellOddsPage() {
   const { openEntity } = useCompendiumOverlay();
   const [spells, setSpells] = useState<Spell[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [view, setView] = useState(ALL);
+  const [sort, setSort] = useState({ key: 'average-equal', descending: true });
   const [query, setQuery] = useState('');
   const [school, setSchool] = useState('');
   const [kind, setKind] = useState<Kind>('all');
-  const [sort, setSort] = useState<Sort>('average');
-  const [foeKey, setFoeKey] = useState('equal');
   const [turn, setTurn] = useState(false);
   const [sparks, setSparks] = useState(true);
   const [saveBonus, setSaveBonus] = useState(0);
@@ -98,42 +210,63 @@ export function SpellOddsPage() {
     () => [...new Set(rows.flatMap((row) => row.spell.school ?? []))].sort(),
     [rows],
   );
-  const foes = useMemo(
-    () => FOES.map((foe) => ({ ...foe, save: foe.save + saveBonus })),
-    [saveBonus],
-  );
-  const table = useMemo(
+  const table = useMemo<Row[]>(
     () =>
       rows.map((row) => ({
         ...row,
-        cells: foes.map((foe) => odds(row.attack, foe, { turn, sparks })),
+        cells: FOES.map((foe) =>
+          odds(row.attack, { ...foe, save: foe.save + saveBonus }, { turn, sparks }),
+        ),
       })),
-    [rows, foes, turn, sparks],
+    [rows, saveBonus, turn, sparks],
   );
 
-  const column = foes.findIndex((foe) => foe.key === foeKey);
+  const foe = FOES.findIndex((item) => item.key === view);
+  const columns = [...COMMON, ...(foe < 0 ? COMPARE : detailColumns(foe))];
+  const sorted = columns.find((column) => column.key === sort.key) ?? columns[0]!;
   const needle = query.trim().toLocaleLowerCase('ru');
-  const title = (row: OddsRow) => `${row.spell.name} ${row.label ?? ''}`;
   const visible = table
     .filter(
       (row) =>
         (!school || [row.spell.school].flat().includes(school)) &&
-        (kind === 'all' || row.cells[0]?.[kind] !== undefined) &&
-        title(row).toLocaleLowerCase('ru').includes(needle),
+        (kind === 'all' || row.cells[0]![kind] !== undefined) &&
+        String(COMMON[0]!.value(row)).toLocaleLowerCase('ru').includes(needle),
     )
-    .sort(
-      (a, b) =>
-        (sort === 'name' ? 0 : weight(b.cells[column], sort) - weight(a.cells[column], sort)) ||
-        title(a).localeCompare(title(b), 'ru'),
+    .sort((a, b) => compare(a, b, sorted, sort.descending) || compare(a, b, COMMON[0]!, false));
+
+  const changeView = (next: string) => {
+    setView(next);
+    // Keep sorting by the same number, but for the enemy now on screen.
+    const metric = /^(effect|chance|average)-/.exec(sort.key)?.[1];
+    if (!COMMON.some((column) => column.key === sort.key)) {
+      setSort({ key: `${metric ?? 'average'}-${next === ALL ? 'equal' : next}`, descending: true });
+    }
+  };
+  const sortBy = (key: string) =>
+    setSort({ key, descending: sort.key === key ? !sort.descending : key !== 'name' });
+
+  const header = (column: Column, rowSpan?: number) => {
+    const active = column.key === sorted.key;
+    return (
+      <th
+        key={column.key}
+        scope="col"
+        rowSpan={rowSpan}
+        className={column.first ? styles.first : undefined}
+        aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : undefined}
+      >
+        <button type="button" title={column.title} onClick={() => sortBy(column.key)}>
+          {column.label}
+          <span aria-hidden="true">{active ? (sort.descending ? '↓' : '↑') : ''}</span>
+        </button>
+      </th>
     );
+  };
 
   return (
     <div className={styles.page}>
       <h1>Шансы заклинаний</h1>
-      <p className={styles.lead}>
-        Насколько часто заклинание 1-го уровня срабатывает и сколько Повреждений наносит. Всё
-        считается по текущим описаниям, поэтому правка в заклинании сразу меняет таблицу.
-      </p>
+      <Tabs items={VIEWS} active={view} onChange={changeView} variant="pills" />
 
       <div className={styles.controls}>
         <input
@@ -164,71 +297,59 @@ export function SpellOddsPage() {
             </option>
           ))}
         </select>
-        <label>
-          Сначала
-          <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-            {Object.entries(SORTS).map(([key, text]) => (
-              <option key={key} value={key}>
-                {text}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Спасбросок врагов
-          <select value={saveBonus} onChange={(event) => setSaveBonus(Number(event.target.value))}>
-            <option value={0}>как в правилах</option>
-            <option value={1}>на 1 выше</option>
-            <option value={2}>на 2 выше</option>
-            <option value={3}>на 3 выше</option>
-          </select>
-        </label>
+        <select
+          value={saveBonus}
+          onChange={(event) => setSaveBonus(Number(event.target.value))}
+          aria-label="Спасбросок врагов"
+        >
+          <option value={0}>Спасбросок по правилам</option>
+          <option value={1}>Спасбросок +1</option>
+          <option value={2}>Спасбросок +2</option>
+          <option value={3}>Спасбросок +3</option>
+        </select>
         <label>
           <input type="checkbox" checked={turn} onChange={(e) => setTurn(e.target.checked)} />
-          За весь ход (3 Действия)
+          За весь ход
         </label>
         <label>
-          <input type="checkbox" checked={sparks} onChange={(e) => setSparks(e.target.checked)} />С
-          Огненными Искрами
+          <input type="checkbox" checked={sparks} onChange={(e) => setSparks(e.target.checked)} />
+          Огненные Искры
         </label>
       </div>
 
+      {foe >= 0 && (
+        <p className={styles.foe}>
+          {FOES[foe]!.name} ({FOES[foe]!.hint}): Здоровье {FOES[foe]!.health}, Уклонение{' '}
+          {FOES[foe]!.evasion}, Спасбросок {FOES[foe]!.save + saveBonus}, Стойкость{' '}
+          {FOES[foe]!.toughness.join('/')}
+        </p>
+      )}
       {failed && <p role="alert">Заклинания не загрузились. Обнови страницу.</p>}
       {!spells && !failed && <Spinner label="Загружаем..." />}
       {spells && (
-        <>
-          <p className={styles.legend} aria-live="polite">
-            Строк: {visible.length}. Полоса и числа под ней: шанс нанести ровно 1, ровно 2, 3 и
-            больше Повреждений.
-          </p>
-          <table className={styles.table}>
+        <div className={styles.scroll} tabIndex={0} role="region" aria-label="Таблица шансов">
+          <table className={foe < 0 ? styles.compare : styles.detail}>
             <thead>
-              <tr>
-                <th scope="col">Заклинание</th>
-                {foes.map((foe) => (
-                  <th
-                    key={foe.key}
-                    scope="col"
-                    aria-sort={foe.key === foeKey && sort !== 'name' ? 'descending' : undefined}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={foe.key === foeKey}
-                      title="Сортировать по этому противнику"
-                      onClick={() => setFoeKey(foe.key)}
-                    >
-                      {foe.name}
-                    </button>
-                    <small>
-                      {foe.hint}. Здоровье {foe.health}
-                      <br />
-                      Уклонение {foe.evasion}, Спасбросок {foe.save}
-                      <br />
-                      Стойкость {foe.toughness.join('/')}
-                    </small>
-                  </th>
-                ))}
-              </tr>
+              {foe < 0 ? (
+                <>
+                  <tr>
+                    {COMMON.map((column) => header(column, 2))}
+                    {GROUPS.map((group) => (
+                      <th
+                        key={group}
+                        colSpan={FOES.length}
+                        scope="colgroup"
+                        className={styles.first}
+                      >
+                        {group}
+                      </th>
+                    ))}
+                  </tr>
+                  <tr>{COMPARE.map((column) => header(column))}</tr>
+                </>
+              ) : (
+                <tr>{columns.map((column) => header(column))}</tr>
+              )}
             </thead>
             <tbody>
               {visible.map((row) => {
@@ -243,17 +364,18 @@ export function SpellOddsPage() {
                       >
                         {row.spell.name}
                       </button>
-                      {row.label && <span className={styles.variant}>{row.label}</span>}
-                      <small>
-                        {cost(row.spell)}
-                        {turn && row.attack.repeats > 1 && `, ${row.attack.repeats} раза за ход`}
-                        <br />
-                        {[row.spell.school].flat().join(', ')}
-                      </small>
+                      {row.label && <small>{row.label}</small>}
                     </th>
-                    {row.cells.map((value, index) => (
-                      <td key={foes[index]!.key} data-foe={foes[index]!.name}>
-                        <Cell value={value} />
+                    {columns.slice(1).map((column) => (
+                      <td
+                        key={column.key}
+                        className={column.first ? styles.first : undefined}
+                        style={shade(column, row)}
+                      >
+                        {column.text(row)}
+                        {column.key === 'cost' && turn && row.attack.repeats > 1 && (
+                          <small>× {row.attack.repeats}</small>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -262,25 +384,27 @@ export function SpellOddsPage() {
             </tbody>
           </table>
           {visible.length === 0 && <p>Ничего не нашлось. Попробуй другую школу или название.</p>}
-        </>
+        </div>
       )}
 
-      <h2>Как это посчитано</h2>
-      <ul className={styles.notes}>
-        <li>
-          Бросок: d12 + Аркана 2 + число из описания. 12 или запас в 10 это Критический Успех.
-        </li>
-        <li>На критическом попадании цель сама проваливает Спасбросок.</li>
-        <li>Шанс эффекта уже учитывает попадание, если заклинание сначала должно попасть.</li>
-        <li>У заклинаний по области показан шанс для каждой цели отдельно.</li>
-        <li>
-          За ход Быстрые заклинания складываются в Серию Атак, остальные ранят по отдельности.
-        </li>
-        <li>
-          Спасбросок Слабого и Обычного в правилах не записан: Слабому взято 2, Обычному 4, по их
-          Уклонению.
-        </li>
-      </ul>
+      <details className={styles.notes}>
+        <summary>Как это посчитано</summary>
+        <ul>
+          <li>Всё 1-го уровня. Числа берутся из описаний заклинаний и меняются вместе с ними.</li>
+          <li>Цена: Д это Действия, Р это Реакции, В это Воля.</li>
+          <li>
+            Враги: Слабый это Сброд, Равный это Элита со статами игрока, Сильный это Элита на
+            уровень выше.
+          </li>
+          <li>Бросок: d12 + Аркана 2 + число из описания. 12 или запас в 10 это крит.</li>
+          <li>На критическом попадании цель сама проваливает Спасбросок.</li>
+          <li>Шанс эффекта уже учитывает попадание, если заклинание сначала должно попасть.</li>
+          <li>У заклинаний по области числа указаны для каждой цели отдельно.</li>
+          <li>За ход Быстрые заклинания складываются в Серию Атак, остальные ранят отдельно.</li>
+          <li>В стену цель влетает один раз: стоящего вплотную удар о неё не ранит.</li>
+          <li>Спасбросок Слабого (2) и Обычного (4) в правилах не записан, взят по Уклонению.</li>
+        </ul>
+      </details>
     </div>
   );
 }

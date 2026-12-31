@@ -1,26 +1,26 @@
 .page {
   max-width: 1500px;
   margin: 0 auto;
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
 }
 
-.lead {
-  max-width: 68ch;
-  color: var(--text-secondary);
+.page h1 {
+  margin: 0 0 var(--spacing-sm);
 }
 
 .controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: 0.6rem 0.75rem;
   align-items: center;
-  margin: var(--spacing-md) 0;
+  margin: var(--spacing-sm) 0;
 }
 
 .controls label {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  min-height: 2.5rem;
   color: var(--text-secondary);
 }
 
@@ -35,6 +35,14 @@
   border-radius: var(--radius-md);
 }
 
+.controls input[type='search'] {
+  width: 13rem;
+}
+
+.controls select {
+  width: 13rem;
+}
+
 .controls input[type='checkbox'] {
   width: 1.15rem;
   height: 1.15rem;
@@ -43,137 +51,168 @@
 
 .page :focus-visible {
   outline: 2px solid #f5a524;
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
-.legend,
-.table small {
-  color: #a8a8a8;
+.foe {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--text-secondary);
 }
 
-.table {
+/* The table scrolls inside its own box, so the header and the names stay in sight. */
+.scroll {
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.scroll > p {
+  padding: var(--spacing-sm);
+}
+
+.scroll table {
   width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  border-spacing: 0;
+  border-collapse: separate;
 }
 
-.table :is(th, td) {
-  padding: 0.75rem 0.75rem 0.75rem 0;
-  text-align: left;
-  vertical-align: top;
+.compare {
+  min-width: 900px;
+}
+
+.scroll .compare :is(td, thead button) {
+  padding-inline: 0.4rem;
+}
+
+.detail {
+  min-width: 860px;
+}
+
+.scroll :is(th, td) {
+  padding: 0.4rem 0.6rem;
+  text-align: right;
+  white-space: nowrap;
   border-bottom: 1px solid var(--border-color);
 }
 
-.table thead th {
+.scroll :is(th, td).first {
+  border-left: 1px solid var(--border-hover);
+}
+
+.scroll td:nth-child(2),
+.scroll td:nth-child(3) {
+  color: var(--text-secondary);
+}
+
+.scroll td:nth-child(3) {
+  max-width: 7rem;
+  white-space: normal;
+}
+
+.scroll thead {
   position: sticky;
   top: 0;
+  z-index: 2;
+}
+
+.scroll thead th {
+  padding: 0;
+  font-weight: 600;
+  vertical-align: bottom;
+  background: var(--bg-elevated);
+}
+
+.scroll thead th[scope='colgroup'] {
+  padding: 0.5rem 0.6rem 0;
+  text-align: center;
+  border-bottom: none;
+}
+
+.scroll thead button {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  text-align: right;
+}
+
+.scroll thead [aria-sort] button {
+  color: #f5a524;
+}
+
+.scroll thead button span {
+  margin-left: 0.15rem;
+}
+
+.scroll :is(thead tr:first-child th:first-child, tbody th) {
+  position: sticky;
+  left: 0;
   z-index: 1;
+  width: 15rem;
+  min-width: 11rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.scroll thead tr:first-child th:first-child button {
+  text-align: left;
+}
+
+.scroll tbody th {
+  font-weight: 500;
   background: var(--bg-primary);
+  border-right: 1px solid var(--border-color);
 }
 
-.table small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.table button {
+.scroll button {
   padding: 0;
   color: inherit;
   font: inherit;
-  font-weight: 600;
   text-align: left;
   background: none;
   border: none;
   cursor: pointer;
 }
 
-.table button:hover {
+.scroll button:hover {
   text-decoration: underline;
 }
 
-.table thead button[aria-pressed='true'] {
-  color: #f5a524;
+.scroll tbody tr:hover :is(th, td) {
+  box-shadow: inset 0 0 0 100vmax #ffffff0d;
 }
 
-.table p {
-  margin: 0;
-}
-
-.variant {
+.scroll small {
   display: block;
-  color: var(--text-secondary);
+  color: #a8a8a8;
   font-weight: 400;
-}
-
-.effect b {
-  color: #8fbcf0;
-}
-
-.bar {
-  display: flex;
-  height: 0.5rem;
-  margin: 0.35rem 0 0.25rem;
-  overflow: hidden;
-  background: #3a3a3a;
-  border-radius: 0.25rem;
-}
-
-.bar i:nth-child(1) {
-  background: #8a5a12;
-}
-
-.bar i:nth-child(2) {
-  background: #f5a524;
-}
-
-.bar i:nth-child(3) {
-  background: #ffe2ad;
-}
-
-.split {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .notes {
   max-width: 75ch;
-  padding-left: 1.2rem;
+  margin-top: var(--spacing-sm);
   color: var(--text-secondary);
 }
 
-@media (max-width: 1300px) {
+.notes summary {
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
   .page {
-    padding: var(--spacing-sm);
+    padding: var(--spacing-xs);
   }
 
-  .table,
-  .table tbody,
-  .table tr,
-  .table :is(th, td) {
-    display: block;
+  .controls :is(select, input[type='search']) {
+    width: 100%;
   }
 
-  .table thead {
-    display: none;
-  }
-
-  .table tr {
-    padding: var(--spacing-sm) 0;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .table :is(th, td) {
-    padding: 0.35rem 0;
-    border: none;
-  }
-
-  .table td::before {
-    color: #a8a8a8;
-    content: attr(data-foe);
+  .scroll :is(thead tr:first-child th:first-child, tbody th) {
+    width: 9rem;
+    min-width: 9rem;
   }
 }
