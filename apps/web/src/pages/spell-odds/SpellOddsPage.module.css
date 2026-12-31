@@ -84,7 +84,7 @@
   min-width: 900px;
 }
 
-.scroll .compare :is(td, thead button) {
+.scroll table :is(td, thead button) {
   padding-inline: 0.4rem;
 }
 
