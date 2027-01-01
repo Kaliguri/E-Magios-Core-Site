@@ -1731,6 +1731,41 @@
     "description": "Заклинатель крепит к своему Автоматону в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> Магическое Приспособление, которое само не Автоматон. Автоматон может пользоваться его действиями и особенностями, но по-прежнему подчиняется правилам Автоматонов.\n\nКогда Заклинатель включает Автоматона Сменой Приспособления или похожим Заклинанием, он тем же действием может включить и прикреплённое Приспособление. Магическую Связь оно занимает как обычно.\n\nВ бою Приспособление можно снять за Действие (1), находясь в пределах 10 футов. Пригодится, если Автоматон сломали.\n\nБонус Фирменного Заклинания: Одно прикреплённое Приспособление не занимает у Дагнилифа Магическую Связь."
   },
   {
+    "id": "мягкая-остановка",
+    "name": "Мягкая Остановка",
+    "brief": "Спасает союзника от чужой тяги или останавливает врага на бегу.",
+    "actions": 1,
+    "actionType": "Реакция",
+    "trigger": "Существо на Средней Дистанции перемещается, само или чужой силой",
+    "resources": "Воля (1)",
+    "range": "Средняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Защита, Контроль, Поддержка",
+    "description": "Ветер густеет перед целью и мягко, как ладонь, упирается ей в грудь.\n\nКогда союзника в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> притягивают, отбрасывают или двигают как-то ещё, Заклинатель <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> и за 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> гасит это движение. Тот, кто двигал союзника, заново совершает Бросок на Наложение, а <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> союзника против него выше на 2.\n\nВрага можно остановить так же, даже если он просто идёт. Тогда Заклинатель сам совершает против него Бросок на Наложение, и при успехе враг останавливается на месте.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> по врагу (+2): Враг останавливается.\n\n**Провал**: Враг проходит только половину оставшегося пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Спасбросок союзника выше на 4. Враг останавливается и получает <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (1) на 1 ход.\n\nТактика: Приберегите Реакцию на тот миг, когда союзника потащат к врагу."
+  },
+  {
+    "id": "на-крыльях-ветра",
+    "name": "На Крыльях Ветра",
+    "brief": "Сотворили Заклинание и тут же ушли.",
+    "actions": 1,
+    "actionType": "Реакция",
+    "trigger": "Заклинатель применил Заклинание к цели",
+    "range": "Без Дистанции",
+    "target": "Заклинатель",
+    "duration": "Мгновенно",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Отдача от Заклинания подхватывает Заклинателя и уносит, едва касаясь земли.\n\nСразу после того, как Заклинатель применил Заклинание к цели, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> перемещается на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Он перемещается на 60 футов.\n\nТактика: Ударьте вблизи и уйдите раньше, чем враг ответит."
+  },
+  {
     "id": "нестабильный-заряд-элая",
     "name": "Нестабильный Заряд Элая",
     "brief": "Ядовитый сгусток со случайным эффектом.",
@@ -2210,6 +2245,21 @@
     "requiredLevel": 1,
     "type": "Поддержка",
     "description": "Вода вокруг Заклинателя поднимается и густеет, словно где-то рядом открыли шлюз.\n\nЗаклинатель выбирает одно своё Заклинание Воды, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. Оно сразу накапливает столько, сколько накопило бы за ход: Водяных Игл становится на 2 больше, кости Водяной Сферы становятся крупнее. Если Всплеску нужно выждать срок, Прилив засчитывается за один ход.\n\nОдно из двух Действий можно заменить на 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание накапливает сразу за 2 хода.\n\nТактика: Сотворите Сферу и сразу усильте её, если ждать некогда."
+  },
+  {
+    "id": "притягивание",
+    "name": "Притягивание",
+    "brief": "Тянет к вам врага или союзника.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Контроль, Поддержка, Притяжение",
+    "description": "Воздух между Заклинателем и целью исчезает, и её рывком бросает в пустоту.\n\nЗаклинатель <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('притяжение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">притягивает</a> одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> к себе, так что оно останавливается в 5 футах от него. Согласного союзника ветер приносит без броска. Против врага Заклинатель совершает Бросок на Наложение. Если в этот ход он уже двигал врага Заклинанием, бросок получает (+4).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Притяжение на 5 футов от Заклинателя.\n\n**Провал**: Притяжение на половину пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Враг ещё и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (1).\n\nТактика: В стену, к себе и снова в стену. А раненого союзника так можно выдернуть из боя."
   },
   {
     "id": "пробуждение-вулкана",
@@ -2750,6 +2800,21 @@
     "requiredLevel": 1,
     "type": "Исцеление, Поддержка, Защита",
     "description": "Заклинатель вводит цели концентрированный яд, заставляющий тело вспыхнуть коротким, неестественным приливом сил.\n\nСогласное существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> сразу восстанавливает 4 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>. Через 2 раунда его Здоровье в любом случае падает до 1 ед.\n\nТактика: Успейте за два раунда закончить бой или вытащить союзника. А потом лечите обычными способами."
+  },
+  {
+    "id": "стойка-неуловимости",
+    "name": "Стойка Неуловимости",
+    "brief": "По вам очень трудно попасть.",
+    "actions": 2,
+    "range": "Без Дистанции",
+    "target": "Заклинатель",
+    "duration": "До конца следующего хода",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Защита",
+    "description": "Заклинатель отпускает своё тело, и ветер сам уводит его от каждого удара.\n\nДо конца следующего хода Заклинатель получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('уклонение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Уклонение</a> (+4).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Уклонение (+6).\n\nТактика: Встаньте в Стойку, когда все враги смотрят на вас."
   },
   {
     "id": "стремительный-рывок",
@@ -3336,6 +3401,21 @@
     "requiredLevel": 1,
     "type": "Атака, Контроль, Призыв Объекта, Быстрое",
     "description": "Из земли перед Заклинателем вырастает скала ростом с человека, вытесняя камни и грунт единым монолитным выступом. Скала послушно следует за жестами Заклинателя, готовая обрушиться на врагов и защитить от враждебной Магии.\n\nЗаклинатель поднимает из земли скалу ростом с человека в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Частью этого же Действия, а потом и при поддержании, он может сдвинуть её на 30 футов. Первое существо на пути скалы при попадании получает 1d10 дробящего урона, и скала ломается. У скалы 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> и <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (-1) от Заклинателя.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 1d10 дробящего урона, скала ломается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 1d10 на каждом нечётном уровне Заклинателя, начиная с 3-го."
+  },
+  {
+    "id": "усиленный-порыв",
+    "name": "Усиленный Порыв",
+    "brief": "Ветер добавляет силы каждой атаке.",
+    "actions": 2,
+    "range": "Близкая",
+    "target": "Одна цель",
+    "duration": "10 раундов",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Вокруг рук цели кружит тугой свистящий вихрь и подталкивает каждый удар.\n\nЗаклинатель усиливает себя или союзника в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 10 раундов Заклинания Воздуха, а также все режущие и дробящие атаки цели наносят на 1 ед. урона больше.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Дополнительный урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Дополнительный урон увеличивается на 1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждой атаке."
   },
   {
     "id": "усиленный-удар",
