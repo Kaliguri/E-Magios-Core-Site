@@ -19,6 +19,7 @@ import { fist } from '../props';
 import { CELLS, shade, TEAM, type P3, type Pt, type Stage } from '../stage';
 import { clamp01, easeIn, easeOut, hash, lerp, phase, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
+import { windScenes } from './winds';
 
 const AIR = '#9fdcec';
 const WIND = '#d9f6fd';
@@ -585,7 +586,7 @@ function serpentDive(): SpellScene {
       const at = place(t);
       prelude(k, start, 0, 1.7, at[2]);
       k.spot(foe, windowed(t, -1.2, hit + 0.1, 0.2));
-      // How far down the target is: every Distance Level adds a die.
+      // How far down the target is: the longer the fall, the more dice.
       const line = windowed(t, -1.1, hit, 0.2);
       for (let j = 0; j < 12; j++) {
         const u = phase(j / 12 + t * 0.6);
@@ -619,7 +620,7 @@ function serpentDive(): SpellScene {
         { icon: 'hit', at: hit, until: end },
         { icon: 'off', at: hit + 0.3, until: end, color: k.crit ? GOLD : color },
       ]);
-      k.tell(foe, hit, end, 'hit', '{1}', 'за каждый Уровень Расстояния вниз');
+      k.tell(foe, hit, end, 'hit', '{2}', 'с высоты 30 футов, а с 60 уже {3}');
       if (k.crit) k.tell(foe, hit + 0.3, end, 'off', 'Оглушение', 'вместо Сбитого с ног', GOLD);
       else k.tell(foe, hit + 0.3, end, 'off', 'Сбитый с ног', 'встать стоит 1 Действие');
     },
@@ -634,4 +635,5 @@ export const airScenes: Record<string, () => SpellScene> = {
   'благословенный-ветрами': windBlessing,
   'перенаправление-снаряда': deflectProjectile,
   'призыв-торнадо': tornado,
+  ...windScenes,
 };

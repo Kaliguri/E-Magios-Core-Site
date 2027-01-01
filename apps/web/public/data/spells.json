@@ -205,6 +205,39 @@
     }
   },
   {
+    "id": "вертикальный-подъем",
+    "name": "Вертикальный Подъём",
+    "brief": "Подбрасывает врагов или поднимает союзников.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Область радиусом 5 футов",
+    "duration": "До конца хода Заклинателя",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Контроль, Поддержка",
+    "description": "Столб ветра бьёт из-под ног и выталкивает всех, кто стоял рядом, в небо.\n\nЗаклинатель поднимает каждое выбранное существо в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 30 футов вверх. Они висят в воздухе до конца его хода, а потом падают и получают <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>: 3d6 с 30 футов. Согласного союзника ветер поднимает без броска, но падает он как все. Тех, кто уже в воздухе, можно поднять ещё выше, если они не дальше 30 футов от Заклинателя. Высота тоже считается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Бросается отдельно по каждому. Подъём на 30 футов.\n\n**Провал**: Подъём на 15 футов, при падении 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Подъём на 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Высота растёт вместе с <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Масштабом</a>, а урон считается по уровню того, кто падает.\n\nТактика: Хорош против мелочи: чем слабее враг, тем больнее ему падать."
+  },
+  {
+    "id": "ветер-в-спину",
+    "name": "Ветер в Спину",
+    "brief": "Сразу переставляет до четырёх союзников.",
+    "actions": 2,
+    "range": "Малая Дистанция",
+    "target": "До 4 союзников",
+    "duration": "Мгновенно",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Порыв подхватывает отряд, и каждый вдруг оказывается на шаг впереди самого себя.\n\nЗаклинатель выбирает до 4 союзников в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждый из них сразу перемещается на 15 футов, куда захочет сам. Действий и Реакций это не тратит.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Каждый перемещается на 30 футов.\n\nТактика: Разведите отряд до того, как по нему ударят областью."
+  },
+  {
     "id": "взрыв-арканы",
     "name": "Взрыв Арканы",
     "brief": "Взрыв по области издалека, без траты Воли.",
@@ -752,6 +785,24 @@
     "requiredLevel": 1,
     "type": "Атака, Контроль, Быстрое, Отбрасывание",
     "description": "Воздух перед Заклинателем сжимается в тугой кулак и с гулом срывается с места.\n\nЗаклинатель бьёт сжатым воздухом одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании цель получает 1d6 дробящего урона, и Заклинатель совершает Бросок на Наложение. При успехе её <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> на 30 футов в выбранную сторону. Врезавшись в препятствие, она получает ещё 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 1d6 дробящего урона, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Отбрасывание на 30 футов, об стену ещё 2d6.\n\n**Провал**: Отбрасывание на 15 футов, об стену ещё 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон удара увеличивается на 1d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: На открытом месте это слабый удар. Ищите угол, при котором за спиной врага стена."
+  },
+  {
+    "id": "воздушный-молот",
+    "name": "Воздушный Молот",
+    "brief": "Вбивает в землю тех, кто в воздухе.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Область радиусом 5 футов",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Контроль, Поддержка",
+    "description": "Небо будто проседает и обрушивается вниз всем весом.\n\nКаждое выбранное существо в воздухе в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> сразу падает. Высота тоже считается. Против врага Заклинатель совершает Бросок на Наложение, и при успехе <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a> удваивается: например, 6d6 вместо 3d6 с 30 футов. Союзника под <a href=\"javascript:void(0)\" onclick=\"showSpellPage('благословенный-ветрами')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Благословенным Ветрами</a> можно быстро опустить на землю без вреда.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Бросается отдельно по каждому. Урон от падения удваивается.\n\n**Провал**: Враг падает с обычным уроном.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: После падения враг <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (2).\n\nТактика: Сначала Вертикальный Подъём, потом Молот."
   },
   {
     "id": "волна",
@@ -2660,6 +2711,24 @@
     "value": 1
   },
   {
+    "id": "серп-ветра",
+    "name": "Серп Ветра",
+    "brief": "Режет всех по пути туда и обратно.",
+    "actions": 2,
+    "range": "Средняя Дистанция",
+    "target": "Линия 60 футов",
+    "duration": "До начала следующего хода",
+    "damageType": [
+      "Режущий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака",
+    "description": "Воздух сжимается в тонкий свистящий серп, срывается с ладони и гаснет вдали. Почти гаснет.\n\nЗаклинатель бросает серп по прямой на 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждое существо на линии при попадании получает 2d6+1 режущего урона. Серп остаётся кружить в конце линии, а в начале следующего хода Заклинателя по прямой возвращается к нему, где бы тот ни стоял, и снова бьёт каждого на пути.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Бросается отдельно по каждому. 2d6+1 режущего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 2d6+1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Бросьте серп и отойдите в сторону: назад он полетит уже другой дорогой."
+  },
+  {
     "id": "слабовольность",
     "name": "Слабовольность",
     "brief": "Готовит врага к вашему следующему эффекту.",
@@ -3163,6 +3232,7 @@
     ],
     "requiredLevel": 1,
     "type": "Комбо",
+    "description": "",
     "subSpells": [
       {
         "id": "удар-парящего-змея-подъем-змея",
@@ -3177,28 +3247,6 @@
         "order": 1
       }
     ]
-  },
-  {
-    "id": "удар-парящего-змея-пикирующий-удар-парящего-змея",
-    "name": "Удар Парящего Змея — Пикирующий Удар Парящего Змея",
-    "brief": "Удар с высоты: чем выше, тем больнее.",
-    "isSubSpell": true,
-    "parentId": "удар-парящего-змея",
-    "parentName": "Удар Парящего Змея",
-    "order": 1,
-    "type": "Подзаклинание, Атака, Контроль",
-    "actions": 1,
-    "range": "Близкая",
-    "target": "Одна цель",
-    "duration": "Мгновенно",
-    "damageType": [
-      "Дробящий"
-    ],
-    "description": "Ветер обрывается вниз, направляя тело Заклинателя в стремительный удар. Заклинатель падает на цель с высоты, превращая накопленную вертикальную дистанцию в сокрушительную силу удара.\n\nЗаклинатель падает на одно существо под собой. При попадании цель получает дробящий урон, который зависит от высоты: с 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> 1d8, с 30 футов 2d8, с 60 футов 3d8, со 120 футов 4d8. Затем Заклинатель совершает Бросок на Наложение, и при успехе цель получает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (2). Если удар не попал, Заклинатель приземляется рядом.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Урон по высоте падения, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+3): Сбитый с ног (2).\n\n**Провал**: Сбитый с ног (1) на 1 ход.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается. Вместо Сбитого с ног цель получает <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, к урону добавляется столько же костей, сколько даёт высота падения.",
-    "school": [
-      "Воздух"
-    ],
-    "requiredLevel": 1
   },
   {
     "id": "удар-парящего-змея-подъем-змея",
@@ -3216,7 +3264,29 @@
     "damageType": [
       "—"
     ],
-    "description": "Порыв ветра поднимает Заклинателя в воздух, обвивая его подобно извивающемуся змею.\n\nЗаклинатель взлетает на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> вверх. До конца своего хода он может применить Приём «Пикирующий Удар Парящего Змея» и обрушиться на цель.\n\nТактика: Поднимайтесь дважды подряд: с 60 футов удар в полтора раза сильнее, чем с 30.",
+    "description": "Порыв ветра поднимает Заклинателя в воздух, обвивая его подобно извивающемуся змею.\n\nЗаклинатель взлетает на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> вверх. До конца своего хода он может применить Приём «Пикирующий Удар Парящего Змея» и обрушиться на цель.\n\nТактика: Поднимайтесь дважды подряд: с 60 футов удар намного сильнее, чем с 30.",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "удар-парящего-змея-пикирующий-удар-парящего-змея",
+    "name": "Удар Парящего Змея — Пикирующий Удар Парящего Змея",
+    "brief": "Удар с высоты: чем выше, тем больнее.",
+    "isSubSpell": true,
+    "parentId": "удар-парящего-змея",
+    "parentName": "Удар Парящего Змея",
+    "order": 1,
+    "type": "Подзаклинание, Атака, Контроль",
+    "actions": 1,
+    "range": "Близкая",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "description": "Ветер обрывается вниз, направляя тело Заклинателя в стремительный удар. Заклинатель падает на цель с высоты, превращая накопленную вертикальную дистанцию в сокрушительную силу удара.\n\nЗаклинатель падает на одно существо под собой. При попадании цель получает дробящий урон, который зависит от высоты: с 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> 1d8, с 30 футов 3d8, с 60 футов 5d8, со 120 футов 8d8. Затем Заклинатель совершает Бросок на Наложение, и при успехе цель получает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (2). Если удар не попал, Заклинатель приземляется рядом.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Урон по высоте падения, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+3): Сбитый с ног (2).\n\n**Провал**: Сбитый с ног (1) на 1 ход.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается. Вместо Сбитого с ног цель получает <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, к урону добавляется столько же костей, сколько даёт высота падения.",
     "school": [
       "Воздух"
     ],

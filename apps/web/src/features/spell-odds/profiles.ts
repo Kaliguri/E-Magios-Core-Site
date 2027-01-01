@@ -66,6 +66,13 @@ export const VARIANTS: Record<string, Variant[]> = {
     { label: 'без стены', dice: [1] },
     { label: 'у стены', dice: [1], extra: 2, weakExtra: 1 },
   ],
+  'вертикальный-подъем': [
+    { label: 'одна цель', dice: [1], damageOn: 'effect', weakExtra: 2, repeats: 1 },
+  ],
+  'воздушный-молот': [
+    { label: 'по врагу на 30 футах', dice: [1], damageOn: 'effect', weakExtra: 2, repeats: 1 },
+  ],
+  'серп-ветра': [{ label: 'один пролёт' }, { label: 'туда и обратно', projectiles: 2 }],
   'большая-волна': [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   волна: [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   'двойная-вспышка': [{ label: 'обе стрелы в одного', projectiles: 2 }],

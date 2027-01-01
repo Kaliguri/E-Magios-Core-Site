@@ -2,6 +2,8 @@ import { CELLS, TEAM, mix, type P3, type Pt } from '../stage';
 import { arcPath, beam, debris, glow, orb, rune, embers, shock, prelude, tetherLight } from '../fx';
 import { clamp01, easeOut, lerp, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
+import { elementalScenes } from './elemental';
+import { tideScenes } from './tides';
 import { watersScenes } from './waters';
 
 /** One cell wide for the common Wave, five for the Great Wave. */
@@ -256,4 +258,6 @@ export const waterScenes: Record<string, () => SpellScene> = {
   'большая-волна': () => wave(5, 2),
   'целительная-вода': healingWater,
   ...watersScenes,
+  ...tideScenes,
+  ...elementalScenes,
 };
