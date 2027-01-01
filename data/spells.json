@@ -377,6 +377,81 @@
     "description": "Заклинатель взмахом руки поднимает вокруг цели столбы воды, смыкая их в плотный мерцающий шар. Звук глушится, слова захлёбываются, а каждый вдох даётся всё тяжелее.\n\nЗаклинатель заключает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в шар из воды. При попадании он совершает Бросок на Наложение, и при успехе цель получает эффекты <a href=\"javascript:void(0)\" onclick=\"showEffectPage('немота')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Немота</a> и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (2). Начиная с 3-го раунда в клетке цель в конце каждого своего хода получает 2d10 урона удушьем.\n\nКлетка держится, пока Заклинатель поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. В конце каждого своего хода, начиная со следующего, он повторяет Бросок на Наложение, но уже с (+1). Если он не удался, клетка распадается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Вода смыкается вокруг цели, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Немота и Обездвиженность (2).\n\n**Провал**: Обездвиженность (1) на 1 ход. Немоты нет.\n\nВсплеск: Вода схлопывается, и запертая цель получает 2d6 дробящего урона без броска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цели труднее вырваться: её <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> против Клетки снижен на 2, пока Клетка держится.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, урон удушьем увеличивается на 2d10, урон Всплеска на 2d6.\n\nТактика: Закрывайте вражеского мага: без голоса многие Заклинания ему недоступны."
   },
   {
+    "id": "водяная-сфера",
+    "name": "Водяная Сфера",
+    "brief": "Растёт каждый ход, а потом летит во врага.",
+    "actions": 1,
+    "range": "Средняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Пока поддерживается",
+    "damageType": [
+      "Дробящий"
+    ],
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака, Всплеск",
+    "description": "Капля воды повисает над ладонью Заклинателя и начинает расти, медленно вращаясь и гудя.\n\nЗаклинатель создаёт водяную сферу, которая парит рядом с ним. Её урон 4d4. Каждый ход, пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, кости становятся крупнее: 4d6, 4d8, 4d10, 4d12 и наконец 4d20. Сама по себе сфера урона не наносит.\n\nВсплеск: Если сфера выросла хотя бы раз, она летит в одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и при попадании наносит накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> при Всплеске (+0): Накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, сфера получает ещё 4 кости того же размера.\n\nТактика: Растите её, пока вас никто не трогает. Собьют Концентрацию, и сфера пропадёт."
+  },
+  {
+    "id": "водяное-зачарование",
+    "name": "Водяное Зачарование",
+    "brief": "Удары вблизи бьют сильнее и достают дальше.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Оружие ближнего боя или кулаки одного существа",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка, Всплеск",
+    "description": "Вода обвивает клинок тонкой лентой и хлёстко тянется за каждым взмахом.\n\nЗаклинатель зачаровывает оружие ближнего боя или кулаки одного существа в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, атаки этим оружием достают на 5 футов дальше и наносят на 2 ед. урона больше.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда зачарованным оружием попадают по цели, Заклинатель отдаёт удару всю воду. Бонус к урону этой атаки 4 ед. вместо 2.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Бонус к урону удваивается, в том числе при Всплеске.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, бонус к урону увеличивается на 2, при Всплеске на 4.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждому удару."
+  },
+  {
+    "id": "водяной-поток",
+    "name": "Водяной Поток",
+    "brief": "Быстрая струя, от которой труднее уйти в воде.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака, Быстрое",
+    "description": "Струя воды срывается с пальцев Заклинателя и бьёт упруго, как удар кулака.\n\nЗаклинатель бьёт струёй одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании цель получает 1d8+1 дробящего урона. Если цель стоит в воде, Бросок на Попадание получает (+2).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 1d8+1 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 1d8+1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Сначала вызовите Ливень, потом бейте: под дождём все считаются стоящими в воде."
+  },
+  {
+    "id": "водяной-толчок",
+    "name": "Водяной Толчок",
+    "brief": "Сбивает врага с пути или выталкивает союзника из-под удара.",
+    "actions": 1,
+    "actionType": "Реакция",
+    "trigger": "Противник на Малой Дистанции перемещается или атакует союзника (для использования как Реакции)",
+    "range": "Малая Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Контроль, Поддержка, Отбрасывание",
+    "description": "Из ладони Заклинателя вырывается плотный водяной вал и с глухим хлопком врезается в цель.\n\nЗаклинатель толкает водой одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 10 футов от себя. Согласного союзника вода уносит без броска. Против врага Заклинатель совершает Бросок на Наложение, и при успехе вода <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его. Врезавшийся в препятствие враг получает 2d6 дробящего урона. Заклинание можно применить Действием или <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда противник перемещается или атакует союзника. Если после толчка атака уже не достаёт до цели, она не попадает.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Отбрасывание на 10 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 5 футов, без урона об стену.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Отбрасывание на 20 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Вытолкните союзника из-под меча до удара. Враг потратит Действие впустую."
+  },
+  {
     "id": "водяной-щит",
     "name": "Водяной Щит",
     "brief": "Укрепляет союзника, а под конец расшвыривает врагов.",
@@ -1514,6 +1589,24 @@
     "requiredLevel": 1,
     "type": "Исцеление, Поддержка, Контроль, Побочный эффект",
     "description": "Заклинатель вводит цели мягкий галлюциногенный яд, наполняющий мир тёплыми красками и размывающий границы между союзниками и врагами.\n\nЗаклинатель вводит яд согласному существу в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и совершает Бросок на Наложение. При успехе цель на 2 раунда получает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('очарование')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Очарование</a> ко всем вокруг, и к врагам тоже. Затем в любом случае восстанавливает 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>.\n\nВрага можно одурманить тем же ядом. Сначала Заклинатель совершает Бросок на Попадание (+0), затем Бросок на Наложение (+0). Если Очарование прошло, лечения враг не получает.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> по союзнику (+1): Очарование ко всем на 2 раунда.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Очарование не действует на союзника. На врага оно действует 4 раунда.\n\nТактика: Лечите того, кому сейчас и так не нужно никого бить. Врагу Очарование мешает нападать на вас."
+  },
+  {
+    "id": "ливень",
+    "name": "Ливень",
+    "brief": "Дождь ослабляет огонь, а под конец закрывает вас от него.",
+    "actions": 2,
+    "range": "Средняя Дистанция",
+    "target": "Большая Область",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Вода",
+      "Природа"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка, Защита, Всплеск",
+    "description": "Тучи сходятся за пару вдохов, и на землю стеной падает тёплый тяжёлый дождь.\n\nЗаклинатель вызывает дождь в области радиусом 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все существа в области имеют <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (1) и (+1) к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против горения. Под дождём все считаются стоящими в воде.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, если дождь держался больше 2 ходов, Заклинатель вбирает его в себя и на 1 раунд получает Сопротивление огню (6) против одной атаки.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Сопротивление огню удваивается, и от дождя, и от Всплеска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, Сопротивление огню увеличивается на 1, при Всплеске на 6.\n\nТактика: Ставьте против огненных магов, а сами бейте Водяным Потоком."
   },
   {
     "id": "магический-слуга",
