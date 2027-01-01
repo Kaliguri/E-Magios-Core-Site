@@ -90,15 +90,14 @@ function hover(): SpellScene {
 
 function lightStep(): SpellScene {
   const mage: Pt = [-5.5, 3.5];
-  const pal: Pt = [-5.5, -0.5];
-  const foe: Pt = [4.5, -0.5];
+  const lanes = [-3.5, -0.5];
   const go = 1.3;
   const end = 4;
   return {
     color,
     board: 24,
-    focus: [-0.8, 0.6],
-    zoom: 0.98,
+    focus: [0.5, -1.1],
+    zoom: 0.84,
     length: end + 0.2,
     crit: true,
     poster: 1.9,
@@ -106,46 +105,45 @@ function lightStep(): SpellScene {
       k.introUntil = 0;
       k.steps([
         { at: -9, label: 'Каст', actions: 1 },
-        { at: go - 0.3, label: 'Перемещение союзника', actions: 1 },
+        { at: go - 0.3, label: 'Перемещение союзников', actions: 1 },
       ]);
       prelude(k, mage);
       k.mage(mage);
       const extra = k.crit ? 6 : 3;
       const far = CELLS.small + extra;
       const u = seg(t, go, go + 1);
-      const at: Pt = [pal[0] + u * far, pal[1]];
       const on = seg(t, 0.2, 0.6);
-      tetherLight(k, mage, at, color, windowed(t, 0.2, end + 1, 0.3));
       // An ordinary move first, then the cells the wind has added.
       const seen = windowed(t, 0.7, end, 0.25);
-      k.strip(-5, -1, CELLS.small, 1, seen * 0.5, seg(t, 0.7, 1), TEAM.ink);
-      k.strip(1, -1, extra, 1, seen, seg(t, 1, 1.25), k.crit ? GOLD : color);
       const fast = windowed(t, go, go + 1.05, 0.15);
-      if (fast > 0) afterimages(k, blend(pal, at, 0.6), at, TEAM.pal, fast * 0.7);
-      k.pal(at, { z: Math.abs(Math.sin(u * 14)) * 0.12 });
-      for (let j = 0; j < 3; j++)
-        halo(
-          k,
-          at,
-          0.03 + j * 0.05,
-          0.45 + phase(t * 1.5 + j / 3) * 0.45,
-          j ? color : WIND,
-          on * (1 - phase(t * 1.5 + j / 3)),
-          0.06,
-        );
-      gusts(k, [at[0] - 2.4, at[1]], at, Math.max(on * 0.4, fast), { n: 10 });
-      if (k.crit) k.foe([foe[0] + 3, foe[1]]);
-      else k.foe(foe, { hits: [go + 1.3] });
-      if (!k.crit) sweep(k, foe, 0.45, 0.9, 2.2, 2.4, go + 1.25, TEAM.ink, 0.4);
-      k.badges(at, [{ icon: 'speed', at: 0.6, until: end, color: k.crit ? GOLD : color }]);
+      const tone = k.crit ? GOLD : color;
+      lanes.forEach((y, n) => {
+        const pal: Pt = [-5.5, y];
+        const at: Pt = [pal[0] + u * far, y];
+        const foe: Pt = [k.crit ? 7.5 : 4.5, y];
+        tetherLight(k, mage, at, color, windowed(t, 0.2, end + 1, 0.3));
+        k.strip(-5, y - 0.5, CELLS.small, 1, seen * 0.5, seg(t, 0.7, 1), TEAM.ink);
+        k.strip(1, y - 0.5, extra, 1, seen, seg(t, 1, 1.25), tone);
+        if (fast > 0) afterimages(k, blend(pal, at, 0.6), at, TEAM.pal, fast * 0.7);
+        k.pal(at, { z: Math.abs(Math.sin(u * 14 + n)) * 0.12 });
+        for (let j = 0; j < 3; j++) {
+          const wave = phase(t * 1.5 + j / 3);
+          halo(k, at, 0.03 + j * 0.05, 0.45 + wave * 0.45, j ? color : WIND, on * (1 - wave), 0.06);
+        }
+        gusts(k, [at[0] - 2.4, y], at, Math.max(on * 0.4, fast), { n: 10 });
+        const hit = go + 1.3 + n * 0.15;
+        k.foe(foe, { hits: k.crit ? [] : [hit] });
+        if (!k.crit) sweep(k, foe, 0.45, 0.9, 2.2, 2.4, hit - 0.05, TEAM.ink, 0.4);
+        k.badges(at, [{ icon: 'speed', at: 0.6, until: end, color: tone }]);
+      });
       k.tell(
-        pal,
+        [-5.5, lanes[0]!],
         0.6,
         end,
         'speed',
         k.crit ? '+30 футов' : '+15 футов',
         'к каждому Перемещению',
-        k.crit ? GOLD : color,
+        tone,
       );
     },
   };

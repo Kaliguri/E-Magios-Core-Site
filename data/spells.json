@@ -1718,10 +1718,10 @@
   {
     "id": "легкая-поступь",
     "name": "Лёгкая Поступь",
-    "brief": "Ускоряет вас или союзника.",
+    "brief": "Ускоряет двоих: вас и союзника или двух союзников.",
     "actions": 1,
     "range": "Малая Дистанция",
-    "target": "Заклинатель или союзник",
+    "target": "До 2 существ",
     "duration": "Пока поддерживается",
     "concentration": "Да",
     "maintenance": "1 действие",
@@ -1730,7 +1730,7 @@
     ],
     "requiredLevel": 1,
     "type": "Движение",
-    "description": "Ветер ложится под ступни, и земля будто сама подталкивает вперёд.\n\nЗаклинатель или союзник в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> становится быстрее. Пока Заклинатель поддерживает Концентрацию, каждое Перемещение цели длиннее на 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Длиннее на 30 футов.\n\nТактика: Дайте бойцу ближнего боя, которому до врага всегда не хватает одного шага."
+    "description": "Ветер ложится под ступни, и земля будто сама подталкивает вперёд.\n\nЗаклинатель выбирает до 2 существ в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>, себя или союзников. Они становятся быстрее. Пока Заклинатель поддерживает Концентрацию, каждое их Перемещение длиннее на 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Длиннее на 30 футов.\n\nТактика: Дайте бойцам ближнего боя, которым до врага всегда не хватает одного шага."
   },
   {
     "id": "магический-слуга",
