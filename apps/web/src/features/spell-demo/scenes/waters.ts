@@ -318,7 +318,7 @@ function underwater(): SpellScene {
     draw(k, t) {
       k.introUntil = 0;
       k.steps([
-        { at: -9, label: 'Каст', actions: 2 },
+        { at: -9, label: 'Каст', actions: 1 },
         { at: go - 0.1, label: '20 минут под водой', actions: 0 },
       ]);
       prelude(k, mage);
@@ -372,7 +372,8 @@ function underwater(): SpellScene {
         beam(k, line, '#3f9d78', 0.07, 0.9, x + y, false);
       }
       k.lamp(...lake, 1.5, color, 1);
-      k.tell(mage, 0.6, end, 'wave', 'Дыхание под водой', 'себе или союзникам на 20 минут');
+      k.tell(mage, 0.6, end, 'wave', 'Дыхание под водой', 'одному существу на 20 минут');
+      k.tell(mage, 0.9, end, 'gear', '1 Воля', 'за ещё одно существо или за область', TEAM.will);
       k.tell(mage, go + 1.4, end, 'off', 'Не защищает', 'от холода и давления глубины', '#8d96a3');
     },
   };
@@ -636,7 +637,7 @@ function waterWalk(): SpellScene {
     draw(k, t) {
       k.introUntil = 0;
       k.steps([
-        { at: -9, label: 'Каст', actions: 2 },
+        { at: -9, label: 'Каст', actions: 1 },
         { at: go - 0.1, label: '1 час на поверхности', actions: 0 },
       ]);
       prelude(k, mage);
@@ -670,7 +671,8 @@ function waterWalk(): SpellScene {
       // Somebody without the blessing stops at the bank.
       k.foe([foe[0] + seg(t, go + 0.6, go + 2.4) * 4.6, foe[1]]);
       k.lamp(0, 0.5, 1, color, 0.8);
-      k.tell(mage, 0.6, end, 'wave', 'Шаг по воде', 'себе или союзникам, 1 час');
+      k.tell(mage, 0.6, end, 'wave', 'Шаг по воде', 'одному существу на 1 час');
+      k.tell(mage, 0.9, end, 'gear', '1 Воля', 'за ещё одно существо или за область', TEAM.will);
       k.tell(mage, go + 1.4, end, 'off', 'Не защищает', 'от штормов и волн', '#8d96a3');
     },
   };
