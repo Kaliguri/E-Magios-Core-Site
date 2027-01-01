@@ -12,7 +12,7 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Защита",
+    "type": "Защита",
     "description": "Заклинатель готовит быстро действующий антидот и вкладывает его силу в выбранную цель.\n\nЗаклинатель даёт антидот одному существу в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. На 10 раундов его <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> против эффектов яда выше на 1.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Спасбросок против эффектов яда выше на 2."
   },
   {
@@ -36,7 +36,7 @@
       "Базовая Аркана"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "По рукам Заклинателя пробегают нити аркановой энергии, сплетаясь в силуэт эфимерного оружия.\n\nЗаклинатель создаёт оружие ближнего боя и выбирает его тип урона: режущий, колющий или дробящий. Владелец бьёт этим оружием обычным действием <a href=\"javascript:void(0)\" onclick=\"showCombatPage('атакующие-действия')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Удар</a> и при попадании наносит 2d8 урона. Оружие можно оставить себе или передать союзнику касанием: тогда бьёт союзник, а <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a> поддерживает Заклинатель. Оружие исчезает, когда поддержание прекращается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Оружие наносит 2d10 урона вместо 2d8, пока существует. Критический Успех самого Удара удваивает кости как обычно.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон Удара увеличивается на 2d8 на каждом нечётном уровне Заклинателя, начиная с 3-го, а у оружия, созданного с Критическим Успехом, на 2d10.\n\nТактика: Отдайте оружие бойцу. Поддержание стоит вам 1 Действие, а он сможет бить три раза за ход."
   },
   {
@@ -93,7 +93,7 @@
       "Физические усиления"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Вокруг цели вспыхивает красный свет, усиливая её. Удары становятся тяжелее, а при дыхании появляется пар.\n\nЗаклинатель благословляет одно существо в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 3 раунда его атаки на расстоянии до 10 футов наносят на 2 ед. урона больше.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Бонус к урону удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Бонус к урону увеличивается на 2 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждой атаке."
   },
   {
@@ -109,7 +109,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита",
     "trigger": "Существо на Средней Дистанции начинает падать (для использования как Реакции)",
     "description": "Вокруг цели начинают гулять мягкие, поддерживающие порывы ветра, слегка приподнимая её и смягчая каждый шаг и движение.\n\nЗаклинатель окружает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> поддерживающим ветром. 10 раундов оно не получает урона от падения. Заклинание можно применить Действием или <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда кто-то начинает падать. За каждую дополнительную 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> можно выбрать ещё одно существо, либо за 1 ед. Воли накрыть область радиусом 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Можно выбрать ещё одно существо без траты Воли."
   },
@@ -128,7 +128,7 @@
       "Разум"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Защита",
     "description": "Заклинатель направляет тонкий импульс мысли, выдергивая разум цели из Оглушения.\n\nЗаклинатель снимает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a> с одного существа в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. За 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> Заклинание можно применить <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> (2), когда Оглушение накладывают на него самого или на существо в пределах 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Мысли цели ускоряются: в свой следующий ход она получает +1 Действие."
   },
   {
@@ -149,7 +149,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка, Отбрасывание, Всплеск",
+    "type": "Контроль, Движение, Отбрасывание, Всплеск",
     "description": "Земля вздрагивает, и перед Заклинателем во всю ширину поля встаёт тяжёлый водяной вал с белым гребнем.\n\nЗаклинатель поднимает Волну шириной 25 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и толщиной 5 футов в пределах 10 футов. Каждый ход, поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он может передвинуть её на 30 футов. Согласные существа Волна просто несёт с собой. Против каждого несогласного Заклинатель совершает Бросок на Наложение, и при успехе Волна <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его на 30 футов в выбранную сторону. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Бросается отдельно против каждого. Отбрасывание на 30 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 15 футов, об стену 1d6.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель бесплатно двигает Волну ещё раз на 30 футов, и после этого она исчезает.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон от удара о стену удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Поставьте отряд на гребень и перевезите его через поле, а врагов оставьте у стены."
   },
   {
@@ -219,7 +219,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка",
+    "type": "Контроль, Движение",
     "description": "Столб ветра бьёт из-под ног и выталкивает всех, кто стоял рядом, в небо.\n\nЗаклинатель поднимает каждое выбранное существо в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 30 футов вверх. Они висят в воздухе до конца его хода, а потом падают и получают <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>: 3d6 с 30 футов. Согласного союзника ветер поднимает без броска, но падает он как все. Тех, кто уже в воздухе, можно поднять ещё выше, если они не дальше 30 футов от Заклинателя. Высота тоже считается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Бросается отдельно по каждому. Подъём на 30 футов.\n\n**Провал**: Подъём на 15 футов, при падении 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Подъём на 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Высота растёт вместе с <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Масштабом</a>, а урон считается по уровню того, кто падает.\n\nТактика: Хорош против мелочи: чем слабее враг, тем больнее ему падать."
   },
   {
@@ -234,7 +234,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Движение",
     "description": "Порыв подхватывает отряд, и каждый вдруг оказывается на шаг впереди самого себя.\n\nЗаклинатель выбирает до 4 союзников в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждый из них сразу перемещается на 15 футов, куда захочет сам. Действий и Реакций это не тратит.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Каждый перемещается на 30 футов.\n\nТактика: Разведите отряд до того, как по нему ударят областью."
   },
   {
@@ -305,7 +305,7 @@
       {
         "id": "вихрь-из-меток-пламени-подготовка-вихря",
         "name": "Подготовка Вихря",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 0
       },
       {
@@ -376,7 +376,7 @@
     "parentId": "вихрь-из-меток-пламени",
     "parentName": "Вихрь из Меток Пламени",
     "order": 0,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 1,
     "resources": "Воля (1)",
     "range": "Без Дистанции",
@@ -406,7 +406,7 @@
       "Разум"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка",
+    "type": "Контроль, Защита",
     "description": "Заклинатель вплетает в сознание цели мягкий шёпот, искажая её восприятие. Взгляд жертвы цепляется за выбранный объект, и остальной мир на время отступает на второй план.\n\nЗаклинатель влюбляет в себя одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Он совершает Бросок на Наложение, и при успехе цель получает к нему эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('очарование')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Очарование</a>: считает его союзником и не может намеренно ему вредить. Остальным она по-прежнему опасна.\n\nВ конце каждого своего хода, начиная со следующего, Заклинатель повторяет бросок, но уже с (-2). Если он не удался, чары спадают.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Очарование к Заклинателю.\n\n**Провал**: Цель сомневается: на 1 ход получает (-2) к Попаданию по Заклинателю.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: До конца сцены цель не вредит ни Заклинателю, ни его ближайшим союзникам.\n\nТактика: Лучше всего против одного сильного бойца, который выбрал вас целью. Долго чары не держатся, используйте выигранный ход."
   },
   {
@@ -465,7 +465,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Всплеск",
+    "type": "Усиление, Всплеск",
     "description": "Вода обвивает клинок тонкой лентой и хлёстко тянется за каждым взмахом.\n\nЗаклинатель зачаровывает оружие ближнего боя или кулаки одного существа в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, атаки этим оружием достают на 5 футов дальше и наносят на 2 ед. урона больше.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда зачарованным оружием попадают по цели, Заклинатель отдаёт удару всю воду. Бонус к урону этой атаки 4 ед. вместо 2.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Бонус к урону удваивается, в том числе при Всплеске.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, бонус к урону увеличивается на 2, при Всплеске на 4.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждому удару."
   },
   {
@@ -481,7 +481,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита",
     "description": "Капля воды срывается с пальцев Заклинателя, долетает до цели и ложится ей на грудь маленьким мерцающим знаком.\n\nЗаклинатель даёт себе или союзнику в пределах 90 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('защита')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Защиты</a> на 10 раундов. На одном существе может быть только один Водяной Оберег.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Оберег даёт 2 ед. Защиты.\n\nТактика: Вешайте до удара. Лечить потом стоит столько же, но раненый может не дожить."
   },
   {
@@ -499,7 +499,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита, Движение",
     "description": "Кожа Заклинателя становится прозрачной и текучей, и пламя с шипением гаснет, едва коснувшись её.\n\nКогда по Заклинателю бьют огнём, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> и за 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> принимает облик воды. На 1 раунд он получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (10), а его шаг в воде вдвое быстрее.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара Сопротивление удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 10 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Под Ливнем вся земля считается водой, поэтому бежать можно вдвое быстрее."
   },
   {
@@ -537,7 +537,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка, Отбрасывание",
+    "type": "Контроль, Движение, Отбрасывание",
     "description": "Из ладони Заклинателя вырывается плотный водяной вал и с глухим хлопком врезается в цель.\n\nЗаклинатель толкает водой одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 10 футов от себя. Согласного союзника вода уносит без броска. Против врага Заклинатель совершает Бросок на Наложение, и при успехе вода <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его. Врезавшийся в препятствие враг получает 2d6 дробящего урона. Заклинание можно применить Действием или <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда противник перемещается или атакует союзника. Если после толчка атака уже не достаёт до цели, она не попадает.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Отбрасывание на 10 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 5 футов, без урона об стену.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Отбрасывание на 20 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Вытолкните союзника из-под меча до удара. Враг потратит Действие впустую."
   },
   {
@@ -575,7 +575,7 @@
       {
         "id": "водяной-элементаль-призвать-элементаля",
         "name": "Призвать Элементаля",
-        "type": "Поддержка, Всплеск",
+        "type": "Призыв, Всплеск",
         "order": 0
       },
       {
@@ -587,7 +587,7 @@
       {
         "id": "водяной-элементаль-приказ-водяной-шаг",
         "name": "Приказ: Водяной Шаг",
-        "type": "Поддержка",
+        "type": "Движение",
         "order": 2
       },
       {
@@ -599,7 +599,7 @@
       {
         "id": "водяной-элементаль-приказ-боевая-форма",
         "name": "Приказ: Боевая форма",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 4
       },
       {
@@ -618,7 +618,7 @@
     "parentId": "водяной-элементаль",
     "parentName": "Водяной Элементаль",
     "order": 0,
-    "type": "Подзаклинание, Поддержка, Всплеск",
+    "type": "Подзаклинание, Призыв, Всплеск",
     "actions": 2,
     "range": "Малая Дистанция",
     "target": "Элементаль",
@@ -661,7 +661,7 @@
     "parentId": "водяной-элементаль",
     "parentName": "Водяной Элементаль",
     "order": 2,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Движение",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Элементаль",
@@ -699,7 +699,7 @@
     "parentId": "водяной-элементаль",
     "parentName": "Водяной Элементаль",
     "order": 4,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Элементаль",
@@ -801,7 +801,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка",
+    "type": "Контроль",
     "description": "Небо будто проседает и обрушивается вниз всем весом.\n\nКаждое выбранное существо в воздухе в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> сразу падает. Высота тоже считается. Против врага Заклинатель совершает Бросок на Наложение, и при успехе <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a> удваивается: например, 6d6 вместо 3d6 с 30 футов. Союзника под <a href=\"javascript:void(0)\" onclick=\"showSpellPage('благословенный-ветрами')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Благословенным Ветрами</a> можно быстро опустить на землю без вреда.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Бросается отдельно по каждому. Урон от падения удваивается.\n\n**Провал**: Враг падает с обычным уроном.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: После падения враг <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (2).\n\nТактика: Сначала Вертикальный Подъём, потом Молот."
   },
   {
@@ -821,7 +821,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка, Отбрасывание, Всплеск",
+    "type": "Контроль, Движение, Отбрасывание, Всплеск",
     "description": "Из-под ног и ближайших поверхностей поднимается плотный гребень воды, формируя движущуюся Волну. Она подхватывает существ, мягко несёт их вперёд или обрушивается, если встречает преграду.\n\nЗаклинатель поднимает Волну шириной и толщиной 5 футов в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждый ход, поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он может передвинуть её на 30 футов. Согласные существа Волна просто несёт с собой. Против каждого несогласного Заклинатель совершает Бросок на Наложение, и при успехе Волна <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его на 30 футов в выбранную сторону. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Отбрасывание на 30 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 15 футов, об стену 1d6.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель бесплатно двигает Волну ещё раз на 30 футов, и после этого она исчезает.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон от удара о стену удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Ищите стены и обрывы. А ещё Волной можно вынести из боя раненого союзника."
   },
   {
@@ -883,19 +883,19 @@
       {
         "id": "генератор-щита-мк1-защитная-аура-распространение",
         "name": "Защитная Аура: Распространение",
-        "type": "Поддержка",
+        "type": "Защита",
         "order": 1
       },
       {
         "id": "генератор-щита-мк1-защитная-аура-сопротивление",
         "name": "Защитная Аура: Сопротивление",
-        "type": "Поддержка",
+        "type": "Защита",
         "order": 2
       },
       {
         "id": "генератор-щита-мк1-защитная-аура-усиление",
         "name": "Защитная Аура: Усиление",
-        "type": "Поддержка",
+        "type": "Защита",
         "order": 3
       }
     ]
@@ -924,7 +924,7 @@
     "parentId": "генератор-щита-мк1",
     "parentName": "Генератор Щита МК1",
     "order": 1,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Защита",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Аура",
@@ -947,7 +947,7 @@
     "parentId": "генератор-щита-мк1",
     "parentName": "Генератор Щита МК1",
     "order": 2,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Защита",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Аура",
@@ -970,7 +970,7 @@
     "parentId": "генератор-щита-мк1",
     "parentName": "Генератор Щита МК1",
     "order": 3,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Защита",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Аура",
@@ -1024,25 +1024,25 @@
       {
         "id": "глаз-разведчик-мк1-поиск-уязвимостей",
         "name": "Поиск Уязвимостей",
-        "type": "Поддержка",
+        "type": "Разведка",
         "order": 1
       },
       {
         "id": "глаз-разведчик-мк1-поиск-сокрытых",
         "name": "Поиск Сокрытых",
-        "type": "Поддержка",
+        "type": "Разведка",
         "order": 2
       },
       {
         "id": "глаз-разведчик-мк1-сканирование-состояний",
         "name": "Сканирование Состояний",
-        "type": "Поддержка",
+        "type": "Разведка",
         "order": 3
       },
       {
         "id": "глаз-разведчик-мк1-активация-ночного-режима",
         "name": "Активация Ночного Режима",
-        "type": "Поддержка",
+        "type": "Разведка",
         "order": 4
       },
       {
@@ -1061,7 +1061,7 @@
     "parentId": "глаз-разведчик-мк1",
     "parentName": "Глаз-Разведчик МК1",
     "order": 4,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Разведка",
     "actions": 2,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -1084,7 +1084,7 @@
     "parentId": "глаз-разведчик-мк1",
     "parentName": "Глаз-Разведчик МК1",
     "order": 2,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Разведка",
     "actions": 1,
     "range": "Средняя Дистанция",
     "target": "Средняя Область",
@@ -1107,7 +1107,7 @@
     "parentId": "глаз-разведчик-мк1",
     "parentName": "Глаз-Разведчик МК1",
     "order": 1,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Разведка",
     "actions": 1,
     "range": "Дальняя Дистанция",
     "target": "Одна цель",
@@ -1153,7 +1153,7 @@
     "parentId": "глаз-разведчик-мк1",
     "parentName": "Глаз-Разведчик МК1",
     "order": 3,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Разведка",
     "actions": 1,
     "range": "Дальняя Дистанция",
     "target": "Одна цель",
@@ -1237,7 +1237,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Атака, Исцеление, Поддержка, Побочный эффект",
+    "type": "Атака, Исцеление, Побочный эффект",
     "description": "Заклинатель впрыскивает в кровь цели сложный состав, который сначала отравляет ткани, а затем запускает короткий всплеск восстановления.\n\nЗаклинатель вводит яд согласному существу в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и совершает Бросок на Наложение. При успехе цель сначала получает 3d8 урона ядом. Затем в любом случае восстанавливает 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>.\n\nВрага можно отравить тем же ядом. Сначала Заклинатель совершает Бросок на Попадание (+0), затем Бросок на Наложение (+0). Если урон прошёл, лечения враг не получает.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> по союзнику (+1): Цель получает 3d8 урона ядом перед лечением.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Яд не вредит союзнику. Против врага урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 3d8 на каждом нечётном уровне цели, начиная с 3-го.\n\nТактика: Сначала поднимите союзнику Спасбросок или Сопротивление яду, например Антидотом, и только потом лечите. За 1 ед. Воли это 2 ед. Здоровья."
   },
   {
@@ -1280,7 +1280,7 @@
       {
         "id": "жнец-мк1-приказ-скрыться",
         "name": "Приказ: Скрыться",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 1
       },
       {
@@ -1334,7 +1334,7 @@
     "parentId": "жнец-мк1",
     "parentName": "Жнец МК1",
     "order": 1,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 2,
     "range": "Без Дистанции",
     "target": "Жнец",
@@ -1430,7 +1430,7 @@
       "Разум"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита",
     "description": "На голове цели появляется слабо светящаяся полоса фиолетового цвета, напоминающая тиару. Она защищает от атак Магии Разума.\n\nЗаклинатель защищает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>, пока поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. На выбор он даёт цели <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> (4) ментальному урону или +2 к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против Заклинаний Разума.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара или броска выбранный бонус удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 4 на каждом нечётном уровне Заклинателя, начиная с 3-го."
   },
   {
@@ -1486,7 +1486,7 @@
       {
         "id": "защитник-мк1-приказ-прикрывать",
         "name": "Приказ: Прикрывать",
-        "type": "Защита, Поддержка",
+        "type": "Защита",
         "order": 3
       }
     ]
@@ -1524,7 +1524,7 @@
     "parentId": "защитник-мк1",
     "parentName": "Защитник МК1",
     "order": 3,
-    "type": "Подзаклинание, Защита, Поддержка",
+    "type": "Подзаклинание, Защита",
     "actions": 2,
     "range": "Ближняя Дистанция",
     "target": "Один союзник",
@@ -1630,7 +1630,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Защита",
+    "type": "Защита",
     "description": "В ладонях Заклинателя формируются три тонкие полупрозрачные иглы с мягким синим свечением, наполненные необычным ядом.\n\nЗаклинатель создаёт 3 иглы и раздаёт их согласным существам в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>, хоть все одному. Все иглы разные: одна усиливает Нижнюю <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a>, другая Среднюю, третья Верхнюю. Они ждут 10 раундов.\n\nКогда существо с иглой получает урон, Заклинатель <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> (1) включает одну или несколько его игл. Каждая повышает свой порог Стойкости на 2 против этого урона и расходуется. Одновременно может быть не больше 6 игл.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Бонус каждой иглы увеличивается на 2 на каждом нечётном уровне Заклинателя, начиная с 3-го."
   },
   {
@@ -1694,7 +1694,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Исцеление, Поддержка, Контроль, Побочный эффект",
+    "type": "Исцеление, Контроль, Побочный эффект",
     "description": "Заклинатель вводит цели мягкий галлюциногенный яд, наполняющий мир тёплыми красками и размывающий границы между союзниками и врагами.\n\nЗаклинатель вводит яд согласному существу в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и совершает Бросок на Наложение. При успехе цель на 2 раунда получает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('очарование')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Очарование</a> ко всем вокруг, и к врагам тоже. Затем в любом случае восстанавливает 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>.\n\nВрага можно одурманить тем же ядом. Сначала Заклинатель совершает Бросок на Попадание (+0), затем Бросок на Наложение (+0). Если Очарование прошло, лечения враг не получает.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> по союзнику (+1): Очарование ко всем на 2 раунда.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Очарование не действует на союзника. На врага оно действует 4 раунда.\n\nТактика: Лечите того, кому сейчас и так не нужно никого бить. Врагу Очарование мешает нападать на вас."
   },
   {
@@ -1712,7 +1712,7 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Защита, Всплеск",
+    "type": "Защита, Всплеск",
     "description": "Тучи сходятся за пару вдохов, и на землю стеной падает тёплый тяжёлый дождь.\n\nЗаклинатель вызывает дождь в области радиусом 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все существа в области имеют <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (1) и (+1) к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против горения. Под дождём все считаются стоящими в воде.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, начиная с третьего хода (ход сотворения первый), Заклинатель вбирает его в себя и на 1 раунд получает Сопротивление огню (6) против одной атаки.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Сопротивление огню удваивается, и от дождя, и от Всплеска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, Сопротивление огню увеличивается на 1, при Всплеске на 6.\n\nТактика: Ставьте против огненных магов, а сами бейте Водяным Потоком."
   },
   {
@@ -1729,7 +1729,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Движение",
     "description": "Ветер ложится под ступни, и земля будто сама подталкивает вперёд.\n\nЗаклинатель или союзник в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> становится быстрее. Пока Заклинатель поддерживает Концентрацию, каждое Перемещение цели длиннее на 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Длиннее на 30 футов.\n\nТактика: Дайте бойцу ближнего боя, которому до врага всегда не хватает одного шага."
   },
   {
@@ -1762,7 +1762,7 @@
       "Физические усиления"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита, Движение",
     "description": "Заклинатель делает резкий выпад в сторону, уходя из-под атаки. Для наблюдателя это движение похоже на телепортацию.\n\nКогда Заклинатель попадает под атаку, нацеленную на него или по области, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> отходит на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('уклонение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Уклонение</a> (+2) от неё.\n\nЗа каждую 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> он может взять с собой одно существо в пределах 10 футов. Оно получает тот же бонус.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Уклонение от этой атаки (+4). Ещё одно существо можно взять с собой без траты Воли."
   },
   {
@@ -1813,7 +1813,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Контроль, Поддержка",
+    "type": "Защита, Контроль",
     "description": "Ветер густеет перед целью и мягко, как ладонь, упирается ей в грудь.\n\nКогда союзника в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> притягивают, отбрасывают или двигают как-то ещё, Заклинатель <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> и за 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> гасит это движение. Тот, кто двигал союзника, заново совершает Бросок на Наложение, а <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> союзника против него выше на 2.\n\nВрага можно остановить так же, даже если он просто идёт. Тогда Заклинатель сам совершает против него Бросок на Наложение, и при успехе враг останавливается на месте.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> по врагу (+2): Враг останавливается.\n\n**Провал**: Враг проходит только половину оставшегося пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Спасбросок союзника выше на 4. Враг останавливается и получает <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (1) на 1 ход.\n\nТактика: Приберегите Реакцию на тот миг, когда союзника потащат к врагу."
   },
   {
@@ -1830,7 +1830,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Движение",
     "description": "Отдача от Заклинания подхватывает Заклинателя и уносит, едва касаясь земли.\n\nСразу после того, как Заклинатель применил Заклинание к цели, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> перемещается на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Он перемещается на 60 футов.\n\nТактика: Ударьте вблизи и уйдите раньше, чем враг ответит."
   },
   {
@@ -2082,7 +2082,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Вода отступает на один вдох и тут же возвращается на место, будто её никто и не тратил.\n\nЗаклинатель выбирает одно Заклинание, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. До начала своего следующего хода он может вызвать его Всплеск по обычным условиям, но Концентрация не прекращается, Заклинание продолжает действовать, и всё накопленное остаётся.\n\nНа каждое сотворённое Заклинание Отлив можно применить только один раз.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Отлив не тратит Волю.\n\nТактика: Накопите шесть Водяных Игл, выпустите их с Отливом, а через ход выпустите ещё раз."
   },
   {
@@ -2099,7 +2099,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Движение",
     "description": "Ветер подхватывает под руки, и земля неспешно уходит вниз.\n\nЗаклинатель или союзник в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> взлетает. Пока Заклинатель поддерживает Концентрацию, цель тратит Перемещение на полёт в любую сторону, но не выше 30 футов над землёй.\n\nКак только Концентрация прекращается, цель падает и получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Можно подняться до 60 футов.\n\nТактика: Спуститесь до того, как отпустите Концентрацию."
   },
   {
@@ -2379,7 +2379,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Вода вокруг Заклинателя поднимается и густеет, словно где-то рядом открыли шлюз.\n\nЗаклинатель выбирает одно своё Заклинание Воды, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. Оно сразу накапливает столько, сколько накопило бы за ход: Водяных Игл становится на 2 больше, кости Водяной Сферы становятся крупнее. Если Всплеску нужно выждать срок, Прилив засчитывается за один ход.\n\nОдно из двух Действий можно заменить на 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание накапливает сразу за 2 хода.\n\nТактика: Сотворите Сферу и сразу усильте её, если ждать некогда."
   },
   {
@@ -2394,7 +2394,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка, Притяжение",
+    "type": "Контроль, Движение, Притяжение",
     "description": "Воздух между Заклинателем и целью исчезает, и её рывком бросает в пустоту.\n\nЗаклинатель <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('притяжение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">притягивает</a> одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> к себе, так что оно останавливается в 5 футах от него. Согласного союзника ветер приносит без броска. Против врага Заклинатель совершает Бросок на Наложение. Если в этот ход он уже двигал врага Заклинанием, бросок получает (+4).\n\nТак же можно притянуть предмет, который лежит без хозяина, и сразу взять его в руку. Вырвать вещь у того, кто её держит или носит, нельзя.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Притяжение на 5 футов от Заклинателя.\n\n**Провал**: Притяжение на половину пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Враг ещё и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (1).\n\nТактика: В стену, к себе и снова в стену. А раненого союзника так можно выдернуть из боя."
   },
   {
@@ -2429,7 +2429,7 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Защита",
+    "type": "Защита",
     "description": "Заклинатель даёт цели концентрированное противоядие, нейтрализующее большинство ядов.\n\nЗаклинатель касается существа и снимает с него один эффект яда по своему выбору.\n\nЯд от ритуала, могучего артефакта или Заклинателя намного выше уровнем может не поддаться. Тогда Мастер просит проверку Арканы.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание можно сразу применить ещё раз."
   },
   {
@@ -2448,7 +2448,7 @@
       "Разум"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Поддержка",
+    "type": "Защита",
     "description": "Заклинатель с помощью силы своего разума сплетает вокруг цели невидимый барьер.\n\nЗаклинатель окружает одно существо в пределах 120 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> невидимым барьером. На 10 раундов цель получает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('защита')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Защиты</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель получает 2 ед. Защиты вместо 1."
   },
   {
@@ -2537,7 +2537,7 @@
       {
         "id": "робот-рука-мк1-приказ-схватить",
         "name": "Приказ: Схватить",
-        "type": "Контроль, Поддержка",
+        "type": "Контроль",
         "order": 3
       }
     ]
@@ -2597,7 +2597,7 @@
     "parentId": "робот-рука-мк1",
     "parentName": "Робот-Рука МК1",
     "order": 3,
-    "type": "Подзаклинание, Контроль, Поддержка",
+    "type": "Подзаклинание, Контроль",
     "actions": 2,
     "range": "Ближняя Дистанция",
     "target": "Одна цель",
@@ -2847,7 +2847,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Контроль",
+    "type": "Усиление, Контроль",
     "description": "Заклинатель посылает в цель яд, вызывающий вспышку ярости. Мышцы наполняются силой, движения ускоряются, но зрение затуманивается пеленой.\n\nЗаклинатель вводит яд одному существу в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. В свой следующий ход цель получает +2 Действия, а в конце этого хода эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('слепота')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Слепота</a> (3) на 3 раунда. На согласную цель яд действует без бросков.\n\nВрага можно отравить против его воли. Тогда нужны Бросок на Попадание (+0) и Бросок на Наложение (+0).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> по врагу (+0): Яд достигает цели, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> на врага (+0): Цель получает +2 Действия и потом Слепоту (3).\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: На выбор Заклинателя цель получает +3 Действия вместо +2 или Слепоту на 5 раундов.\n\nТактика: Союзнику давайте перед решающим ходом. Врагу тогда, когда лишние Действия ему ни к чему: например, он обездвижен."
   },
   {
@@ -2884,7 +2884,7 @@
       "Магические приспособления"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Серия быстрых жестов переключает поток энергии между снаряжением Заклинателя. Одно приспособление гаснет, второй вспыхивает, подстраивая вооружение под текущую ситуацию.\n\nЗаклинатель отключает одно из своих активных Магических Приспособлений и включает вместо него другое. Так же можно включить Приспособление, которое по какой-то причине отключилось.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Можно сменить сразу 2 Приспособления."
   },
   {
@@ -2952,7 +2952,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Исцеление, Поддержка, Защита",
+    "type": "Исцеление, Защита",
     "description": "Заклинатель вводит цели концентрированный яд, заставляющий тело вспыхнуть коротким, неестественным приливом сил.\n\nСогласное существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> сразу восстанавливает 4 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>. Через 2 раунда его Здоровье в любом случае падает до 1 ед.\n\nТактика: Успейте за два раунда закончить бой или вытащить союзника. А потом лечите обычными способами."
   },
   {
@@ -2985,7 +2985,7 @@
       "Физические усиления"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление, Движение",
     "description": "Заклинатель срывается с места стремительным рывком, смещаясь к противнику, к союзнику, или в выгодную позицию. Движение тела и потока магии сливаются, позволяя сразу же вложить набранный импульс в новое Заклинание.\n\nЗаклинатель перемещается на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и частью этого же Действия может применить Заклинание Ближней Дистанции ценой в 1 Действие.\n\nРывок доступен 1 раз за ход. Каждый следующий Рывок в этом ходу стоит 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Ещё один Рывок в этом ходу не стоит Воли."
   },
   {
@@ -3023,7 +3023,7 @@
       "Разум"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Разведка",
     "description": "Заклинатель настраивает разум выбранных существ на единый ментальный резонанс. Мысли начинают звучать так же ясно, как слова, а расстояние между участниками связи перестаёт иметь значение.\n\nЗаклинатель связывает до 10 существ в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 10 раундов они мысленно говорят друг с другом на расстоянии до 120 футов. Общий язык и голос для этого не нужны."
   },
   {
@@ -3079,19 +3079,19 @@
       {
         "id": "трех-контурное-наступательное-усиление-1-контур-силовое-усиление",
         "name": "1 Контур — Силовое Усиление",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 0
       },
       {
         "id": "трех-контурное-наступательное-усиление-2-контур-точное-усиление",
         "name": "2 Контур — Точное Усиление",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 1
       },
       {
         "id": "трех-контурное-наступательное-усиление-3-контур-кинетическое-усиление",
         "name": "3 Контур — Кинетическое Усиление",
-        "type": "Поддержка",
+        "type": "Усиление, Отбрасывание",
         "order": 2
       }
     ]
@@ -3104,7 +3104,7 @@
     "parentId": "трех-контурное-наступательное-усиление",
     "parentName": "Трех-контурное Наступательное Усиление",
     "order": 0,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3123,7 +3123,7 @@
     "parentId": "трех-контурное-наступательное-усиление",
     "parentName": "Трех-контурное Наступательное Усиление",
     "order": 1,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3145,7 +3145,7 @@
     "parentId": "трех-контурное-наступательное-усиление",
     "parentName": "Трех-контурное Наступательное Усиление",
     "order": 2,
-    "type": "Подзаклинание, Поддержка, Отбрасывание",
+    "type": "Подзаклинание, Усиление, Отбрасывание",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3186,7 +3186,7 @@
       {
         "id": "трехзарядный-магический-револьвер-м1-перезарядка",
         "name": "Перезарядка",
-        "type": "Поддержка",
+        "type": "Усиление",
         "order": 2
       },
       {
@@ -3253,7 +3253,7 @@
     "parentId": "трехзарядный-магический-револьвер-м1",
     "parentName": "Трехзарядный Магический Револьвер М1",
     "order": 2,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Магический Револьвер",
@@ -3305,7 +3305,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Защита, Всплеск",
+    "type": "Защита, Всплеск",
     "description": "Воздух тяжелеет от влаги, и по земле ползёт белая пелена. Через вдох в ней уже не видно вытянутой руки.\n\nЗаклинатель наполняет туманом область радиусом 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все, на кого смотрят внутрь тумана, наружу или сквозь него, имеют эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('скрытый')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Скрытый</a> (1). Туман мешает и врагам, и союзникам.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель поглощает его и получает 1 Действие в этот ход. Потратить его можно только на сотворение Заклинаний Воды.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Всплеск можно вызвать, не дожидаясь этого срока.\n\nТактика: Прикройте отход или подход отряда, а потом поглотите туман ради лишнего Заклинания."
   },
   {
@@ -3322,7 +3322,7 @@
       {
         "id": "удар-парящего-змея-подъем-змея",
         "name": "Подъём Змея",
-        "type": "Поддержка",
+        "type": "Движение",
         "order": 0
       },
       {
@@ -3341,7 +3341,7 @@
     "parentId": "удар-парящего-змея",
     "parentName": "Удар Парящего Змея",
     "order": 0,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Движение",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3422,19 +3422,19 @@
       {
         "id": "универсальный-протез-руки-м1-режим-атакующий-режим",
         "name": "Режим: Атакующий Режим",
-        "type": "Атака, Поддержка",
+        "type": "Атака, Усиление",
         "order": 2
       },
       {
         "id": "универсальный-протез-руки-м1-режим-дальний-бой",
         "name": "Режим: Дальний Бой",
-        "type": "Атака, Поддержка",
+        "type": "Атака, Усиление",
         "order": 3
       },
       {
         "id": "универсальный-протез-руки-м1-режим-полная-мощность",
         "name": "Режим: Полная Мощность",
-        "type": "Атака, Защита, Поддержка",
+        "type": "Атака, Защита, Усиление",
         "order": 4
       }
     ]
@@ -3447,7 +3447,7 @@
     "parentId": "универсальный-протез-руки-м1",
     "parentName": "Универсальный Протез Руки М1",
     "order": 2,
-    "type": "Подзаклинание, Атака, Поддержка",
+    "type": "Подзаклинание, Атака, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3470,7 +3470,7 @@
     "parentId": "универсальный-протез-руки-м1",
     "parentName": "Универсальный Протез Руки М1",
     "order": 3,
-    "type": "Подзаклинание, Атака, Поддержка",
+    "type": "Подзаклинание, Атака, Усиление",
     "actions": 1,
     "range": "Без Дистанции",
     "target": "Заклинатель",
@@ -3516,7 +3516,7 @@
     "parentId": "универсальный-протез-руки-м1",
     "parentName": "Универсальный Протез Руки М1",
     "order": 4,
-    "type": "Подзаклинание, Атака, Защита, Поддержка",
+    "type": "Подзаклинание, Атака, Защита, Усиление",
     "actions": 1,
     "resources": "Воля (2)",
     "range": "Без Дистанции",
@@ -3587,7 +3587,7 @@
       "Воздух"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Вокруг рук цели кружит тугой свистящий вихрь и подталкивает каждый удар.\n\nЗаклинатель усиливает себя или союзника в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 10 раундов Заклинания Воздуха, а также все режущие и дробящие атаки цели наносят на 1 ед. урона больше.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Дополнительный урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Дополнительный урон увеличивается на 1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждой атаке."
   },
   {
@@ -3628,7 +3628,7 @@
       "Физические усиления"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление, Движение",
     "description": "Вокруг цели загорается жёлтый свет. Реакция увеличивается, как и скорость тела.\n\nЗаклинатель касанием ускоряет себя или согласное существо. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, цель получает +1 Действие в ход и за одно Передвижение проходит на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> больше.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: В первый ход цель получает ещё +1 Действие.\n\nТактика: Поддержание стоит вам 1 Действие, поэтому ускорять выгоднее не себя, а союзника."
   },
   {
@@ -3697,7 +3697,7 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Исцеление, Поддержка, Всплеск",
+    "type": "Исцеление, Всплеск",
     "description": "В ладонях Заклинателя собирается чистая вода, светящаяся мягким голубым сиянием. Поток тянется к цели, смывая кровь и закрывая раны прохладной целебной плёнкой.\n\nЗаклинатель направляет поток целебной воды на одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и тратит до 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>. Цель восстанавливает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> за каждую потраченную 1 ед. Воли. Поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он каждый ход может лечить так ещё раз, ту же цель или другую, и каждый раз заново бросает Аркану.\n\nВсплеск: Если Заклинание восстановило 3 ед. Здоровья или больше, Заклинатель восстанавливает себе 1 ед. Здоровья.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: В этот ход цель восстанавливает по 2 ед. Здоровья за каждую потраченную 1 ед. Воли."
   },
   {
@@ -3751,7 +3751,7 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Разведка",
     "description": "Заклинатель замирает на месте, прислушиваясь. Земля под его ногами откликается, наполняя сознание вибрациями шагов и движений. Любое существо, идущее по земле или роющееся под ней - не останется незамеченным.\n\nЗаклинатель 3 раунда чувствует всех, кто двигается по земле или под ней в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>, даже если не видит их. Тех, кто летает или не касается поверхности, он так не заметит.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание длится 6 раундов.\n\nТактика: Помогает против невидимых врагов и в полной темноте."
   },
   {
@@ -3819,7 +3819,7 @@
       "Магические приспособления"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка",
+    "type": "Усиление",
     "description": "Внутри Магических Приспособлений Заклинателя вспыхивает перенапряжение: контуры наполняются треском и голубыми электрическими дугами. Каждый выстрел и каждый удар сопровождаются резким всполохом молний.\n\n10 раундов все активные Магические Приспособления Заклинателя наносят урон молнией вместо обычного, и каждая их атака наносит на 1 ед. урона больше.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Дополнительный урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Дополнительный урон увеличивается на 1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Включайте против тех, кто защищён от вашего обычного урона или уязвим к молнии."
   },
   {
@@ -3950,7 +3950,7 @@
       "Яды"
     ],
     "requiredLevel": 1,
-    "type": "Поддержка, Атака",
+    "type": "Усиление, Атака",
     "description": "Вокруг Заклинателя сгущается едва заметная зеленая дымка. Каждое его Заклинание несёт с собой след яда.\n\n10 раундов каждая атака Заклинателя наносит на 1 ед. больше урона, и этот урон считается ядом.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Дополнительный урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Дополнительный урон увеличивается на 1 на каждом нечётном уровне Заклинателя, начиная с 3-го."
   },
   {
