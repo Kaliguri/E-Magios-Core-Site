@@ -85,7 +85,7 @@ function healingWater(): SpellScene {
   const color = '#5fd0ff';
   const mage: Pt = [-2.5, 1.5];
   const pal: Pt = [1.5, -2.5];
-  const sends = [0.2, 1.1, 2];
+  const sends = [0.2, 1.1];
   const flight = 0.75;
   const flow = arcPath([...mage, 1.15], [...pal, 0.7], 1.4);
   return {
@@ -135,7 +135,7 @@ function healingWater(): SpellScene {
         4.6,
         'heart',
         `1 Воля → +${each}`,
-        'здоровье за каждую потраченную',
+        'здоровье, до 2 Воли за ход',
         '#ef6b78',
       );
     },

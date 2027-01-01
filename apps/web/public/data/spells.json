@@ -363,16 +363,18 @@
     "resources": "Воля (1)",
     "range": "Средняя Дистанция",
     "target": "Одна цель",
-    "duration": "До 10 раундов",
+    "duration": "Пока поддерживается",
     "damageType": [
-      "—"
+      "Дробящий"
     ],
+    "concentration": "Да",
+    "maintenance": "1 действие",
     "school": [
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Атака",
-    "description": "Заклинатель взмахом руки поднимает вокруг цели столбы воды, смыкая их в плотный мерцающий шар. Звук глушится, слова захлёбываются, а каждый вдох даётся всё тяжелее.\n\nЗаклинатель заключает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в шар из воды. При попадании он совершает Бросок на Наложение, и при успехе цель получает эффекты <a href=\"javascript:void(0)\" onclick=\"showEffectPage('немота')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Немота</a> и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (2). Начиная с 3-го раунда в клетке цель в конце каждого своего хода получает 2d10 урона удушьем.\n\nКлетка держится до 10 раундов. В конце каждого своего хода, начиная со следующего, Заклинатель повторяет Бросок на Наложение, но уже с (+0). Если он не удался, клетка распадается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Вода смыкается вокруг цели, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Немота и Обездвиженность (2).\n\n**Провал**: Обездвиженность (1) на 1 ход. Немоты нет.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цели труднее вырваться: её <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> против Клетки снижен на 2, пока Клетка держится.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон удушьем увеличивается на 2d10 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Закрывайте вражеского мага: без голоса многие Заклинания ему недоступны."
+    "type": "Контроль, Атака, Всплеск",
+    "description": "Заклинатель взмахом руки поднимает вокруг цели столбы воды, смыкая их в плотный мерцающий шар. Звук глушится, слова захлёбываются, а каждый вдох даётся всё тяжелее.\n\nЗаклинатель заключает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в шар из воды. При попадании он совершает Бросок на Наложение, и при успехе цель получает эффекты <a href=\"javascript:void(0)\" onclick=\"showEffectPage('немота')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Немота</a> и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (2). Начиная с 3-го раунда в клетке цель в конце каждого своего хода получает 2d10 урона удушьем.\n\nКлетка держится, пока Заклинатель поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. В конце каждого своего хода, начиная со следующего, он повторяет Бросок на Наложение, но уже с (+1). Если он не удался, клетка распадается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Вода смыкается вокруг цели, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Немота и Обездвиженность (2).\n\n**Провал**: Обездвиженность (1) на 1 ход. Немоты нет.\n\nВсплеск: Вода схлопывается, и запертая цель получает 2d6 дробящего урона без броска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цели труднее вырваться: её <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасбросок</a> против Клетки снижен на 2, пока Клетка держится.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, урон удушьем увеличивается на 2d10, урон Всплеска на 2d6.\n\nТактика: Закрывайте вражеского мага: без голоса многие Заклинания ему недоступны."
   },
   {
     "id": "водяной-щит",
@@ -392,8 +394,180 @@
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Защита, Отбрасывание",
+    "type": "Защита, Отбрасывание, Всплеск",
     "description": "Водяной поток вихрем оборачивается вокруг выбранной цели, смягчая удары и глуша силу входящих атак. Поверхность воды переливается, повторяя движения защищаемого существа.\n\nЗаклинатель окружает одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> водяным вихрем. Пока Заклинатель поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все три порога <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкости</a> этого существа выше на 2. Прекращая поддержание, он может вызвать Всплеск: вода <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> на 20 футов существ в пределах 10 футов от цели. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> при Всплеске (+1): Бросается отдельно против каждого существа рядом с целью. При успехе Отбрасывание на 20 футов.\n\n**Провал**: Отбрасывание на 10 футов, об стену 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара бонус к Стойкости удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Бонус к Стойкости увеличивается на 2 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Поставьте щит на союзника в гуще врагов и отпустите, когда его окружат."
+  },
+  {
+    "id": "водяной-элементаль",
+    "name": "Водяной Элементаль",
+    "brief": "Водяной боец: бьёт, встаёт стеной или поглощает врага.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Группа Заклинаний, Призыв",
+    "description": "Вода стекается в одну точку, поднимается в рост человека и поворачивает к Заклинателю гладкое лицо без глаз.",
+    "subSpells": [
+      {
+        "id": "водяной-элементаль-призвать-элементаля",
+        "name": "Призвать Элементаля",
+        "type": "Поддержка",
+        "order": 0
+      },
+      {
+        "id": "водяной-элементаль-приказ-ударить",
+        "name": "Приказ: Ударить",
+        "type": "Атака",
+        "order": 1
+      },
+      {
+        "id": "водяной-элементаль-приказ-водяной-шаг",
+        "name": "Приказ: Водяной Шаг",
+        "type": "Поддержка",
+        "order": 2
+      },
+      {
+        "id": "водяной-элементаль-приказ-защитная-форма",
+        "name": "Приказ: Защитная форма",
+        "type": "Защита, Контроль",
+        "order": 3
+      },
+      {
+        "id": "водяной-элементаль-приказ-боевая-форма",
+        "name": "Приказ: Боевая форма",
+        "type": "Поддержка",
+        "order": 4
+      },
+      {
+        "id": "водяной-элементаль-приказ-поглотить",
+        "name": "Приказ: Поглотить",
+        "type": "Контроль, Атака, Всплеск",
+        "order": 5
+      }
+    ]
+  },
+  {
+    "id": "водяной-элементаль-призвать-элементаля",
+    "name": "Водяной Элементаль — Призвать Элементаля",
+    "brief": "Создаёт Элементаля, который сразу получает 2 Действия.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 0,
+    "type": "Подзаклинание, Поддержка",
+    "actions": 2,
+    "range": "Малая Дистанция",
+    "target": "Элементаль",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "description": "Струи воды сплетаются в тело, и Элементаль делает первый шаг.\n\nЗаклинатель призывает Элементаля в боевой форме в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. В ход сотворения у Элементаля 2 Действия, затем по 1 Действию за каждое поддержание. Заклинатель может добавлять ему свои.\n\nУ Элементаля 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>, <a href=\"javascript:void(0)\" onclick=\"showCombatPage('уклонение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Уклонение</a> (-2) и <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (+0) от Заклинателя. В любой форме он имеет <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> (3) к режущему, колющему и дробящему урону.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: У Элементаля 2 ед. Здоровья.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 3 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Огонь и другая магия для него опаснее оружия. Ставьте его против бойцов.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "водяной-элементаль-приказ-ударить",
+    "name": "Водяной Элементаль — Приказ: Ударить",
+    "brief": "Быстрый удар водяным кулаком.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 1,
+    "type": "Подзаклинание, Атака, Быстрое",
+    "actions": 1,
+    "range": "Ближняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "description": "Рука Элементаля вытягивается и обрушивается на цель всей тяжестью воды.\n\nЭлементаль в боевой форме бьёт одно существо в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании цель получает 1d8+1 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 1d8+1 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 1d8+1 на каждом нечётном уровне Заклинателя, начиная с 3-го.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "водяной-элементаль-приказ-водяной-шаг",
+    "name": "Водяной Элементаль — Приказ: Водяной Шаг",
+    "brief": "Перемещает Элементаля сквозь существ и решётки.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 2,
+    "type": "Подзаклинание, Поддержка",
+    "actions": 1,
+    "range": "Без Дистанции",
+    "target": "Элементаль",
+    "duration": "Мгновенно",
+    "description": "Элементаль растекается по земле и собирается уже на новом месте.\n\nЭлементаль в боевой форме перемещается на 40 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Он проходит сквозь существ, решётки и щели, но не сквозь сплошную стену.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "водяной-элементаль-приказ-защитная-форма",
+    "name": "Водяной Элементаль — Приказ: Защитная форма",
+    "brief": "Превращает Элементаля в барьер, который принимает удары на себя.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 3,
+    "type": "Подзаклинание, Защита, Контроль",
+    "actions": 1,
+    "range": "Без Дистанции",
+    "target": "Элементаль",
+    "duration": "До Приказа: Боевая форма",
+    "description": "Тело Элементаля растягивается в стену текущей воды.\n\nЭлементаль становится барьером длиной 15 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и толщиной 5 футов. Снаряды и атаки ближнего боя, которые проходят через барьер, попадают в него, а не в цель. Союзники проходят свободно. Когда через барьер хочет пройти враг, Заклинатель совершает Бросок на Наложение, и при успехе враг останавливается перед барьером. В этой форме Элементаль не перемещается и не атакует.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Враг останавливается перед барьером.\n\n**Провал**: Враг проходит, но получает <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (1) на 1 ход.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "водяной-элементаль-приказ-боевая-форма",
+    "name": "Водяной Элементаль — Приказ: Боевая форма",
+    "brief": "Снова делает из барьера бойца.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 4,
+    "type": "Подзаклинание, Поддержка",
+    "actions": 1,
+    "range": "Без Дистанции",
+    "target": "Элементаль",
+    "duration": "Мгновенно",
+    "description": "Стена воды стягивается в одну точку и опять встаёт в рост человека.\n\nЭлементаль возвращается из защитной формы в боевую и появляется в любом месте, которое занимал барьер.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
+  },
+  {
+    "id": "водяной-элементаль-приказ-поглотить",
+    "name": "Водяной Элементаль — Приказ: Поглотить",
+    "brief": "Элементаль сам становится Водяной Клеткой.",
+    "isSubSpell": true,
+    "parentId": "водяной-элементаль",
+    "parentName": "Водяной Элементаль",
+    "order": 5,
+    "type": "Подзаклинание, Контроль, Атака, Всплеск",
+    "actions": 1,
+    "resources": "Воля (1)",
+    "range": "Ближняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Пока поддерживается",
+    "damageType": [
+      "Дробящий"
+    ],
+    "description": "Элементаль обнимает врага, и через миг тот висит внутри водяного шара.\n\nЭлементаль в боевой форме смыкается вокруг одного существа в пределах 5 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании Заклинатель совершает Бросок на Наложение, и при успехе Элементаль превращается в Водяную Клетку с целью внутри. Дальше действуют все правила Водяной Клетки, а Концентрация на Элементале становится Концентрацией на ней. Если запереть цель не удалось, Элементаль остаётся, но Воля потрачена.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+3): Вода смыкается вокруг цели, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): <a href=\"javascript:void(0)\" onclick=\"showEffectPage('немота')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Немота</a> и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('обездвиженность')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Обездвиженность</a> (2), как в Водяной Клетке.\n\n**Провал**: Обездвиженность (1) на 1 ход. Немоты нет.\n\nТактика: Подведите Элементаля Водяным Шагом сквозь охрану и заприте вражеского мага.",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1
   },
   {
     "id": "водяные-иглы",
@@ -412,7 +586,7 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Атака",
+    "type": "Атака, Всплеск",
     "description": "Тонкие струйки воды вытягиваются из воздуха и сжимаются в плотные прозрачные иглы, мерцающие на свету. Они повисают рядом с Заклинателем, послушно ожидая его команды.\n\nЗаклинатель создаёт 2 водяные иглы, которые парят рядом с ним. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, каждый его ход добавляет ещё 2. Больше 6 игл хранить нельзя. В любой момент, прекратив поддержание, Заклинатель может вызвать Всплеск: все иглы летят в одну или несколько целей в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждая игла при попадании наносит 1d4+1 колющего урона. Иглы, попавшие в одну цель, складываются в одну атаку.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Каждая игла бросается отдельно и при попадании наносит 1d4+1 колющего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон иглы удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон каждой иглы увеличивается на 1d4+1 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Две иглы почти никому не страшны. Копите до шести и пускайте все в одну цель."
   },
   {
@@ -2718,6 +2892,23 @@
     "value": 1
   },
   {
+    "id": "туман",
+    "name": "Туман",
+    "brief": "Прячет всех в пелене, а под конец возвращает Действие.",
+    "actions": 2,
+    "range": "Средняя Дистанция",
+    "target": "Средняя Область",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка, Защита, Всплеск",
+    "description": "Воздух тяжелеет от влаги, и по земле ползёт белая пелена. Через вдох в ней уже не видно вытянутой руки.\n\nЗаклинатель наполняет туманом область радиусом 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все, на кого смотрят внутрь тумана, наружу или сквозь него, имеют эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('скрытый')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Скрытый</a> (1). Туман мешает и врагам, и союзникам.\n\nВсплеск: Если туман держался больше 2 ходов, Заклинатель поглощает его и получает 1 Действие в этот ход. Потратить его можно только на сотворение Заклинаний Воды.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Всплеск можно вызвать, не дожидаясь этого срока.\n\nТактика: Прикройте отход или подход отряда, а потом поглотите туман ради лишнего Заклинания."
+  },
+  {
     "id": "удар-парящего-змея",
     "name": "Удар Парящего Змея",
     "brief": "Комбо: взлететь и обрушиться на врага.",
@@ -3060,18 +3251,20 @@
   {
     "id": "целительная-вода",
     "name": "Целительная Вода",
-    "brief": "Лечит за Волю: сколько вложили, столько и вылечили.",
+    "brief": "Лечит каждый ход, а под конец и вас самих.",
     "actions": 1,
     "range": "Малая Дистанция",
     "target": "Одна цель",
-    "duration": "Мгновенно",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
     "school": [
       "Вода",
       "Природа"
     ],
     "requiredLevel": 1,
-    "type": "Исцеление, Поддержка",
-    "description": "В ладонях Заклинателя собирается чистая вода, светящаяся мягким голубым сиянием. Поток тянется к цели, смывая кровь и закрывая раны прохладной целебной плёнкой.\n\nЗаклинатель направляет поток целебной воды на одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Цель восстанавливает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> за каждую потраченную 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Цель восстанавливает по 2 ед. Здоровья за каждую потраченную 1 ед. Воли."
+    "type": "Исцеление, Поддержка, Всплеск",
+    "description": "В ладонях Заклинателя собирается чистая вода, светящаяся мягким голубым сиянием. Поток тянется к цели, смывая кровь и закрывая раны прохладной целебной плёнкой.\n\nЗаклинатель направляет поток целебной воды на одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и тратит до 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>. Цель восстанавливает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> за каждую потраченную 1 ед. Воли. Поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он каждый ход может лечить так ещё раз, ту же цель или другую, и каждый раз заново бросает Аркану.\n\nВсплеск: Если Заклинание восстановило 3 ед. Здоровья или больше, Заклинатель восстанавливает себе 1 ед. Здоровья. После Всплеска счёт начинается заново.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: В этот ход цель восстанавливает по 2 ед. Здоровья за каждую потраченную 1 ед. Воли."
   },
   {
     "id": "цепи-арканы",

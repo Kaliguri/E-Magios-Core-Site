@@ -50,7 +50,7 @@ function waterCage(): SpellScene {
       k.introUntil = 0;
       k.steps([
         { at: -9, label: 'Каст', actions: 2 },
-        ...rounds.map((at, j) => ({ at, label: `Раунд ${j + 1}`, actions: 0 })),
+        ...rounds.map((at, j) => ({ at, label: `Раунд ${j + 1}`, actions: 1 })),
       ]);
       prelude(k, mage);
       k.mage(mage);

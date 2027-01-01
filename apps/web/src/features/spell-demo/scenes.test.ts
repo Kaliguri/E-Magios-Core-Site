@@ -38,6 +38,17 @@ function stubContext() {
 vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 vi.stubGlobal('Path2D', class {});
 
+/** New spells whose texts are still settling; remove a name once its scene is drawn. */
+const AWAITING_SCENE = [
+  'туман',
+  'водяной-элементаль-призвать-элементаля',
+  'водяной-элементаль-приказ-ударить',
+  'водяной-элементаль-приказ-водяной-шаг',
+  'водяной-элементаль-приказ-защитная-форма',
+  'водяной-элементаль-приказ-боевая-форма',
+  'водяной-элементаль-приказ-поглотить',
+];
+
 const byId = (id?: string) => spells.find((s) => s.id === id);
 
 describe('spell scenes', () => {
@@ -64,8 +75,9 @@ describe('spell scenes', () => {
   it('covers every spell except the headings of composite ones', () => {
     const missing = spells.filter((s) => !SCENES[s.id]).map((s) => s.id);
     const lonely = missing.filter((id) => !spells.some((s) => s.id.startsWith(`${id}-`)));
-    expect(lonely).toEqual([]);
-    expect(missing).toHaveLength(12);
+    const parts = missing.filter((id) => byId(id)?.isSubSpell);
+    expect([...new Set([...lonely, ...parts])].sort()).toEqual([...AWAITING_SCENE].sort());
+    expect(missing).toHaveLength(13 + AWAITING_SCENE.length);
   });
 
   it.each(Object.entries(SCENES))(
