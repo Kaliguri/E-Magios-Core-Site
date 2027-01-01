@@ -213,6 +213,7 @@ export function readSpell(spell: Spell): SpellModel {
   add('Уровень', spell.requiredLevel ? String(spell.requiredLevel) : undefined, {
     group: 'about',
   });
+  add('Редкость', spell.rarity, { group: 'about' });
   add('Источник', spell.source, { group: 'about' });
   return model;
 }

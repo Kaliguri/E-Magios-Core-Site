@@ -52,6 +52,7 @@ export const VARIANTS: Record<string, Variant[]> = {
     tick('Всплеск, вода схлопывается', 2),
   ],
   'водяная-сфера': [
+    { label: 'сразу', dice: [1], repeats: 1 },
     { label: 'на 2-й ход', dice: [2], repeats: 1 },
     { label: 'на 3-й ход', dice: [3], repeats: 1 },
     { label: 'на 5-й ход', dice: [5], repeats: 1 },
@@ -65,6 +66,7 @@ export const VARIANTS: Record<string, Variant[]> = {
     { label: 'без стены', dice: [1] },
     { label: 'у стены', dice: [1], extra: 2, weakExtra: 1 },
   ],
+  'большая-волна': [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   волна: [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   'двойная-вспышка': [{ label: 'обе стрелы в одного', projectiles: 2 }],
   'жнец-мк1-приказ-разрезать': hidden,

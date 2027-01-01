@@ -9,6 +9,8 @@ export interface Spell {
   duration?: string;
   school: string | string[];
   requiredLevel?: number;
+  /** Absent for Common spells. */
+  rarity?: string;
   type?: string;
   damageType?: string | string[];
   damageTypeNote?: string;

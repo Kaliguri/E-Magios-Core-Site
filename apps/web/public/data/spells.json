@@ -132,6 +132,27 @@
     "description": "Заклинатель направляет тонкий импульс мысли, выдергивая разум цели из Оглушения.\n\nЗаклинатель снимает эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('оглушение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Оглушение</a> с одного существа в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. За 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> Заклинание можно применить <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> (2), когда Оглушение накладывают на него самого или на существо в пределах 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Мысли цели ускоряются: в свой следующий ход она получает +1 Действие."
   },
   {
+    "id": "большая-волна",
+    "name": "Большая Волна",
+    "brief": "Сносит целый строй или перевозит весь отряд.",
+    "actions": 2,
+    "rarity": "Редкая",
+    "range": "Ближняя Дистанция",
+    "target": "Волна шириной 25 футов",
+    "duration": "Пока поддерживается",
+    "damageType": [
+      "Дробящий"
+    ],
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Контроль, Поддержка, Отбрасывание, Всплеск",
+    "description": "Земля вздрагивает, и перед Заклинателем во всю ширину поля встаёт тяжёлый водяной вал с белым гребнем.\n\nЗаклинатель поднимает Волну шириной 25 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и толщиной 5 футов в пределах 10 футов. Каждый ход, поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он может передвинуть её на 30 футов. Согласные существа Волна просто несёт с собой. Против каждого несогласного Заклинатель совершает Бросок на Наложение, и при успехе Волна <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его на 30 футов в выбранную сторону. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Бросается отдельно против каждого. Отбрасывание на 30 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 15 футов, об стену 1d6.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель бесплатно двигает Волну ещё раз на 30 футов, и после этого она исчезает.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон от удара о стену удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Поставьте отряд на гребень и перевезите его через поле, а врагов оставьте у стены."
+  },
+  {
     "id": "великое-обнаружение-магии",
     "name": "Великое Обнаружение Магии",
     "brief": "Ритуал, который находит магию во всей Локации.",
@@ -379,10 +400,11 @@
   {
     "id": "водяная-сфера",
     "name": "Водяная Сфера",
-    "brief": "Растёт каждый ход, а потом летит во врага.",
+    "brief": "Растёт каждый ход, а потом лопается среди врагов.",
     "actions": 1,
+    "resources": "Воля (1)",
     "range": "Средняя Дистанция",
-    "target": "Одна цель",
+    "target": "Область радиусом 5 футов",
     "duration": "Пока поддерживается",
     "damageType": [
       "Дробящий"
@@ -394,7 +416,7 @@
     ],
     "requiredLevel": 1,
     "type": "Атака, Всплеск",
-    "description": "Капля воды повисает над ладонью Заклинателя и начинает расти, медленно вращаясь и гудя.\n\nЗаклинатель создаёт водяную сферу, которая парит рядом с ним. Её урон 4d4. Каждый ход, пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, кости становятся крупнее: 4d6, 4d8, 4d10, 4d12 и наконец 4d20. Сама по себе сфера урона не наносит.\n\nВсплеск: Если сфера выросла хотя бы раз, она летит в одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и при попадании наносит накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> при Всплеске (+0): Накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, сфера получает ещё 4 кости того же размера.\n\nТактика: Растите её, пока вас никто не трогает. Собьют Концентрацию, и сфера пропадёт."
+    "description": "Капля воды повисает над ладонью Заклинателя и начинает расти, медленно вращаясь и гудя.\n\nЗаклинатель создаёт водяную сферу, которая парит рядом с ним. Её урон 5d4. Каждый ход, пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, кости становятся крупнее: 5d6, 5d8, 5d10, 5d12 и наконец 5d20. Сама по себе сфера урона не наносит.\n\nВсплеск: Сфера летит в точку в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и лопается. Каждое существо в радиусе 5 футов при попадании получает накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> при Всплеске (+0): Бросается отдельно по каждому. Накопленный дробящий урон.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, сфера получает ещё 5 костей того же размера.\n\nТактика: Можно бросить сразу, а можно растить, пока вас никто не трогает. Собьют Концентрацию, и сфера пропадёт."
   },
   {
     "id": "водяное-зачарование",
@@ -412,6 +434,40 @@
     "requiredLevel": 1,
     "type": "Поддержка, Всплеск",
     "description": "Вода обвивает клинок тонкой лентой и хлёстко тянется за каждым взмахом.\n\nЗаклинатель зачаровывает оружие ближнего боя или кулаки одного существа в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, атаки этим оружием достают на 5 футов дальше и наносят на 2 ед. урона больше.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, когда зачарованным оружием попадают по цели, Заклинатель отдаёт удару всю воду. Бонус к урону этой атаки 4 ед. вместо 2.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Бонус к урону удваивается, в том числе при Всплеске.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, бонус к урону увеличивается на 2, при Всплеске на 4.\n\nТактика: Дайте тому, кто бьёт чаще всех: бонус добавляется к каждому удару."
+  },
+  {
+    "id": "водяной-оберег",
+    "name": "Водяной Оберег",
+    "brief": "Даёт себе или союзнику 1 ед. Защиты.",
+    "actions": 1,
+    "resources": "Воля (1)",
+    "range": "90 футов",
+    "target": "Одна цель",
+    "duration": "10 раундов",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Защита, Поддержка",
+    "description": "Капля воды срывается с пальцев Заклинателя, долетает до цели и ложится ей на грудь маленьким мерцающим знаком.\n\nЗаклинатель даёт себе или союзнику в пределах 90 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('защита')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Защиты</a> на 10 раундов. На одном существе может быть только один Водяной Оберег.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Оберег даёт 2 ед. Защиты.\n\nТактика: Вешайте до удара. Лечить потом стоит столько же, но раненый может не дожить."
+  },
+  {
+    "id": "водяной-облик",
+    "name": "Водяной Облик",
+    "brief": "Гасит огонь и ускоряет шаг в воде.",
+    "actions": 1,
+    "actionType": "Реакция",
+    "trigger": "По Заклинателю проводят атаку огнём",
+    "resources": "Воля (1)",
+    "range": "Без Дистанции",
+    "target": "Заклинатель",
+    "duration": "1 раунд",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Защита, Поддержка",
+    "description": "Кожа Заклинателя становится прозрачной и текучей, и пламя с шипением гаснет, едва коснувшись её.\n\nКогда по Заклинателю бьют огнём, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> и за 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> принимает облик воды. На 1 раунд он получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (10), а его шаг в воде вдвое быстрее.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара Сопротивление удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 10 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Под Ливнем вся земля считается водой, поэтому бежать можно вдвое быстрее."
   },
   {
     "id": "водяной-поток",
@@ -486,7 +542,7 @@
       {
         "id": "водяной-элементаль-призвать-элементаля",
         "name": "Призвать Элементаля",
-        "type": "Поддержка",
+        "type": "Поддержка, Всплеск",
         "order": 0
       },
       {
@@ -529,14 +585,14 @@
     "parentId": "водяной-элементаль",
     "parentName": "Водяной Элементаль",
     "order": 0,
-    "type": "Подзаклинание, Поддержка",
+    "type": "Подзаклинание, Поддержка, Всплеск",
     "actions": 2,
     "range": "Малая Дистанция",
     "target": "Элементаль",
     "duration": "Пока поддерживается",
     "concentration": "Да",
     "maintenance": "1 действие",
-    "description": "Струи воды сплетаются в тело, и Элементаль делает первый шаг.\n\nЗаклинатель призывает Элементаля в боевой форме в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. В ход сотворения у Элементаля 2 Действия, затем по 1 Действию за каждое поддержание. Заклинатель может добавлять ему свои.\n\nУ Элементаля 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>, <a href=\"javascript:void(0)\" onclick=\"showCombatPage('уклонение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Уклонение</a> (-2) и <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (+0) от Заклинателя. В любой форме он имеет <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> (3) к режущему, колющему и дробящему урону.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: У Элементаля 2 ед. Здоровья.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 3 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Огонь и другая магия для него опаснее оружия. Ставьте его против бойцов.",
+    "description": "Струи воды сплетаются в тело, и Элементаль делает первый шаг.\n\nЗаклинатель призывает Элементаля в боевой форме в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. В ход сотворения у Элементаля 2 Действия, затем по 1 Действию за каждое поддержание. Заклинатель может добавлять ему свои.\n\nУ Элементаля 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a>, <a href=\"javascript:void(0)\" onclick=\"showCombatPage('уклонение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Уклонение</a> (-2) и <a href=\"javascript:void(0)\" onclick=\"showCombatPage('стойкость')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Стойкость</a> (+0) от Заклинателя. В любой форме он имеет <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> (3) к режущему, колющему и дробящему урону.\n\nВсплеск: Элементаль лопается и напоследок наносит по одному удару, как от Приказа: Ударить, каждому выбранному существу в пределах 10 футов от себя.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: У Элементаля 2 ед. Здоровья.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Сопротивление увеличивается на 3 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Огонь и другая магия для него опаснее оружия. Ставьте его против бойцов, а когда его окружат, вызывайте Всплеск.",
     "school": [
       "Вода"
     ],
@@ -703,7 +759,7 @@
     "brief": "Сносит врагов или перевозит своих.",
     "actions": 1,
     "range": "Ближняя Дистанция",
-    "target": "Линия",
+    "target": "Волна шириной 5 футов",
     "duration": "Пока поддерживается",
     "damageType": [
       "Дробящий"
@@ -714,8 +770,8 @@
       "Вода"
     ],
     "requiredLevel": 1,
-    "type": "Контроль, Поддержка, Отбрасывание",
-    "description": "Из-под ног и ближайших поверхностей поднимается широкий гребень воды, формируя движущуюся Волну. Она подхватывает существ, мягко несёт их вперёд или обрушивается, если встречает преграду.\n\nЗаклинатель поднимает Волну в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждый ход, поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он может передвинуть её на 30 футов. Согласные существа Волна просто несёт с собой. Против каждого несогласного Заклинатель совершает Бросок на Наложение, и при успехе Волна <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его на 30 футов в выбранную сторону. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Отбрасывание на 30 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 15 футов, об стену 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон от удара о стену удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Ищите стены и обрывы. А ещё Волной можно вынести из боя раненого союзника."
+    "type": "Контроль, Поддержка, Отбрасывание, Всплеск",
+    "description": "Из-под ног и ближайших поверхностей поднимается плотный гребень воды, формируя движущуюся Волну. Она подхватывает существ, мягко несёт их вперёд или обрушивается, если встречает преграду.\n\nЗаклинатель поднимает Волну шириной и толщиной 5 футов в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждый ход, поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он может передвинуть её на 30 футов. Согласные существа Волна просто несёт с собой. Против каждого несогласного Заклинатель совершает Бросок на Наложение, и при успехе Волна <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> его на 30 футов в выбранную сторону. Врезавшийся в препятствие получает 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Отбрасывание на 30 футов, об стену 2d6 дробящего урона.\n\n**Провал**: Отбрасывание на 15 футов, об стену 1d6.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель бесплатно двигает Волну ещё раз на 30 футов, и после этого она исчезает.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон от удара о стену удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон от удара о стену увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Ищите стены и обрывы. А ещё Волной можно вынести из боя раненого союзника."
   },
   {
     "id": "всполох-мести",
@@ -1606,7 +1662,7 @@
     ],
     "requiredLevel": 1,
     "type": "Поддержка, Защита, Всплеск",
-    "description": "Тучи сходятся за пару вдохов, и на землю стеной падает тёплый тяжёлый дождь.\n\nЗаклинатель вызывает дождь в области радиусом 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все существа в области имеют <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (1) и (+1) к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против горения. Под дождём все считаются стоящими в воде.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, если дождь держался больше 2 ходов, Заклинатель вбирает его в себя и на 1 раунд получает Сопротивление огню (6) против одной атаки.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Сопротивление огню удваивается, и от дождя, и от Всплеска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, Сопротивление огню увеличивается на 1, при Всплеске на 6.\n\nТактика: Ставьте против огненных магов, а сами бейте Водяным Потоком."
+    "description": "Тучи сходятся за пару вдохов, и на землю стеной падает тёплый тяжёлый дождь.\n\nЗаклинатель вызывает дождь в области радиусом 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все существа в области имеют <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (1) и (+1) к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против горения. Под дождём все считаются стоящими в воде.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, начиная с третьего хода (ход сотворения первый), Заклинатель вбирает его в себя и на 1 раунд получает Сопротивление огню (6) против одной атаки.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Сопротивление огню удваивается, и от дождя, и от Всплеска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, Сопротивление огню увеличивается на 1, при Всплеске на 6.\n\nТактика: Ставьте против огненных магов, а сами бейте Водяным Потоком."
   },
   {
     "id": "магический-слуга",
@@ -1894,6 +1950,22 @@
     "description": "Вокруг Заклинателя вспыхивает огненная аура, которая смягчает входящие удары и обжигает всех, кто подходит слишком близко.\n\nЗаклинатель окутывает себя пламенем на 3 раунда и получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> (2) ко всем типам урона. В конце каждого своего хода он обжигает всех в пределах 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>: каждый при попадании получает 1d6 урона огнём.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Бросается в конце хода отдельно по каждому существу рядом, при попадании 1d6 урона огнём.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Против первого удара Сопротивление удваивается. Урон огнём в конце первого хода тоже удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, урон увеличивается на 1d6, Сопротивление на 2.\n\nТактика: Союзников рядом пламя тоже задевает. Включайте щит, когда вокруг только враги."
   },
   {
+    "id": "отлив",
+    "name": "Отлив",
+    "brief": "Всплеск без потери накопленного.",
+    "actions": 1,
+    "resources": "Воля (1)",
+    "range": "Без Дистанции",
+    "target": "Своё Заклинание со Всплеском",
+    "duration": "До начала следующего хода",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Вода отступает на один вдох и тут же возвращается на место, будто её никто и не тратил.\n\nЗаклинатель выбирает одно Заклинание, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. До начала своего следующего хода он может вызвать его Всплеск по обычным условиям, но Концентрация не прекращается, Заклинание продолжает действовать, и всё накопленное остаётся.\n\nНа каждое сотворённое Заклинание Отлив можно применить только один раз.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Отлив не тратит Волю.\n\nТактика: Накопите шесть Водяных Игл, выпустите их с Отливом, а через ход выпустите ещё раз."
+  },
+  {
     "id": "передача-образа",
     "name": "Передача образа",
     "brief": "Прячет в предмете мысленное послание.",
@@ -2122,6 +2194,22 @@
     "requiredLevel": 1,
     "type": "Атака, Контроль",
     "description": "Заклинатель врезается в сознание цели, заглушая её собственные мысли. На мгновение чужая воля становится ориентиром, побуждая выполнить любой приказ.\n\nЗаклинатель вслух приказывает одному существу в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и совершает Бросок на Наложение. При успехе цель сразу исполняет простое действие ценой до 2 Действий или 1 Реакции: применяет Заклинание, бросает предмет, прыгает с высоты. Цель должна слышать приказ.\n\nЗа 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a> Приказ можно отдать <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> (1).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Цель исполняет приказ.\n\n**Провал**: Цель борется с чужой волей и в свой следующий ход теряет 1 Действие.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Приказать можно действие ценой до 3 Действий или 2 Реакций.\n\nТактика: Враг тратит на приказ не свои Действия, а вашу фантазию. Самое простое: заставить его ударить своих."
+  },
+  {
+    "id": "прилив",
+    "name": "Прилив",
+    "brief": "Заклинание сразу вырастает, будто прошёл ещё один ход.",
+    "actions": 2,
+    "resources": "Опционально — Воля (1), см. описание",
+    "range": "Без Дистанции",
+    "target": "Своё Заклинание с Концентрацией",
+    "duration": "Мгновенно",
+    "school": [
+      "Вода"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Вода вокруг Заклинателя поднимается и густеет, словно где-то рядом открыли шлюз.\n\nЗаклинатель выбирает одно своё Заклинание Воды, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. Оно сразу накапливает столько, сколько накопило бы за ход: Водяных Игл становится на 2 больше, кости Водяной Сферы становятся крупнее. Если Всплеску нужно выждать срок, Прилив засчитывается за один ход.\n\nОдно из двух Действий можно заменить на 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание накапливает сразу за 2 хода.\n\nТактика: Сотворите Сферу и сразу усильте её, если ждать некогда."
   },
   {
     "id": "пробуждение-вулкана",
@@ -2999,7 +3087,7 @@
     ],
     "requiredLevel": 1,
     "type": "Поддержка, Защита, Всплеск",
-    "description": "Воздух тяжелеет от влаги, и по земле ползёт белая пелена. Через вдох в ней уже не видно вытянутой руки.\n\nЗаклинатель наполняет туманом область радиусом 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все, на кого смотрят внутрь тумана, наружу или сквозь него, имеют эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('скрытый')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Скрытый</a> (1). Туман мешает и врагам, и союзникам.\n\nВсплеск: Если туман держался больше 2 ходов, Заклинатель поглощает его и получает 1 Действие в этот ход. Потратить его можно только на сотворение Заклинаний Воды.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Всплеск можно вызвать, не дожидаясь этого срока.\n\nТактика: Прикройте отход или подход отряда, а потом поглотите туман ради лишнего Заклинания."
+    "description": "Воздух тяжелеет от влаги, и по земле ползёт белая пелена. Через вдох в ней уже не видно вытянутой руки.\n\nЗаклинатель наполняет туманом область радиусом 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все, на кого смотрят внутрь тумана, наружу или сквозь него, имеют эффект <a href=\"javascript:void(0)\" onclick=\"showEffectPage('скрытый')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Скрытый</a> (1). Туман мешает и врагам, и союзникам.\n\nВсплеск: Начиная с третьего хода (ход сотворения первый) Заклинатель поглощает его и получает 1 Действие в этот ход. Потратить его можно только на сотворение Заклинаний Воды.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Всплеск можно вызвать, не дожидаясь этого срока.\n\nТактика: Прикройте отход или подход отряда, а потом поглотите туман ради лишнего Заклинания."
   },
   {
     "id": "удар-парящего-змея",
@@ -3357,7 +3445,7 @@
     ],
     "requiredLevel": 1,
     "type": "Исцеление, Поддержка, Всплеск",
-    "description": "В ладонях Заклинателя собирается чистая вода, светящаяся мягким голубым сиянием. Поток тянется к цели, смывая кровь и закрывая раны прохладной целебной плёнкой.\n\nЗаклинатель направляет поток целебной воды на одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и тратит до 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>. Цель восстанавливает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> за каждую потраченную 1 ед. Воли. Поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он каждый ход может лечить так ещё раз, ту же цель или другую, и каждый раз заново бросает Аркану.\n\nВсплеск: Если Заклинание восстановило 3 ед. Здоровья или больше, Заклинатель восстанавливает себе 1 ед. Здоровья. После Всплеска счёт начинается заново.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: В этот ход цель восстанавливает по 2 ед. Здоровья за каждую потраченную 1 ед. Воли."
+    "description": "В ладонях Заклинателя собирается чистая вода, светящаяся мягким голубым сиянием. Поток тянется к цели, смывая кровь и закрывая раны прохладной целебной плёнкой.\n\nЗаклинатель направляет поток целебной воды на одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и тратит до 2 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('воля')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Воли</a>. Цель восстанавливает 1 ед. <a href=\"javascript:void(0)\" onclick=\"showCombatPage('здоровье')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Здоровья</a> за каждую потраченную 1 ед. Воли. Поддерживая <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, он каждый ход может лечить так ещё раз, ту же цель или другую, и каждый раз заново бросает Аркану.\n\nВсплеск: Если Заклинание восстановило 3 ед. Здоровья или больше, Заклинатель восстанавливает себе 1 ед. Здоровья.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: В этот ход цель восстанавливает по 2 ед. Здоровья за каждую потраченную 1 ед. Воли."
   },
   {
     "id": "цепи-арканы",

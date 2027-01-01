@@ -4,13 +4,16 @@ import { clamp01, easeOut, lerp, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
 import { watersScenes } from './waters';
 
-function wave(): SpellScene {
+/** One cell wide for the common Wave, five for the Great Wave. */
+function wave(width: number, cast: number): SpellScene {
   const color = '#4f9bff';
   const y = 0.5;
   const second = 1.7;
   const third = 3.7;
   const slam = third + 0.5;
   const start = -6.5;
+  const reach = (width - 1) / 2;
+  const lanes = width > 1 ? [-2, 0, 2] : [0];
   return {
     color,
     board: 26,
@@ -23,9 +26,9 @@ function wave(): SpellScene {
     draw(k, t) {
       k.introUntil = 0.6;
       k.steps([
-        { at: -9, label: 'Ход 1: каст', actions: 1 },
+        { at: -9, label: 'Ход 1: каст', actions: cast },
         { at: second, label: 'Ход 2: Концентрация', actions: 1 },
-        { at: third, label: 'Ход 3: Концентрация', actions: 1 },
+        { at: third, label: 'Ход 3: Всплеск', actions: 0 },
       ]);
       const mage: Pt = [-8.5, y];
       prelude(k, mage, CELLS.near);
@@ -34,10 +37,10 @@ function wave(): SpellScene {
       const push = Math.sin(Math.PI * clamp01((t - third - 0.15) / 0.75));
       const x = start + move + push;
       const wall = 2;
-      // The wave is made of the board: five rows of tiles rise and roll on.
+      // The wave is made of the board: its rows of tiles rise and roll on.
       k.column = (cx, cy) => {
         if (cx > wall && cx < wall + 1 && Math.abs(cy - y) < 4) return { h: 1.6, color: '#8a8177' };
-        if (Math.abs(cy - y) > 2.6) return null;
+        if (Math.abs(cy - y) > reach + 0.6) return null;
         const d = cx - x;
         const h = Math.exp(-((d / (d > 0 ? 0.55 : 1.15)) ** 2)) * 1.35 * rise;
         const edge = 1 - Math.abs(cy - y) * 0.09;
@@ -45,7 +48,7 @@ function wave(): SpellScene {
       };
       k.lamp(x, y, 1, color, rise * 1.4);
       const crest = Array.from({ length: 11 }, (_, j): P3 => {
-        const cy = y - 2.5 + (j / 10) * 5;
+        const cy = y - width / 2 + (j / 10) * width;
         return [
           x + 0.2,
           cy,
@@ -53,22 +56,24 @@ function wave(): SpellScene {
         ];
       });
       beam(k, crest, '#e8f4ff', 0.12, rise, x + y + 0.7);
-      embers(k, [x + 0.4, y, 0.7], 1.8, '#e8f4ff', rise, 16);
+      embers(k, [x + 0.4, y, 0.7], 0.6 + reach * 0.6, '#e8f4ff', rise, 16);
       k.strip(
         -6,
-        -2,
+        y - width / 2,
         6,
-        5,
+        width,
         windowed(t, second - 0.3, second + 1.7, 0.25),
         seg(t, second - 0.3, second + 0.1),
       );
       k.mage(mage);
       tetherLight(k, mage, [x, y], color, windowed(t, second, 5.6, 0.3));
-      k.foe([start + 1 + move + push * 0.9, y], {
-        hits: [slam],
-        z: 0.15 * windowed(t, second + 0.1, second + 1.5, 0.2),
-      });
-      shock(k, [1.7, y], 2, slam, '#a8d2ff', 22);
+      for (const lane of lanes) {
+        k.foe([start + 1 + move + push * 0.9, y + lane], {
+          hits: [slam],
+          z: 0.15 * windowed(t, second + 0.1, second + 1.5, 0.2),
+        });
+      }
+      shock(k, [1.7, y], 1 + reach * 0.5, slam, '#a8d2ff', 22);
       const foe: Pt = [start + 1 + move, y];
       k.badges(foe, [
         { icon: 'wave', at: second + 0.4, until: third },
@@ -247,7 +252,8 @@ function tsunami(): SpellScene {
 
 export const waterScenes: Record<string, () => SpellScene> = {
   'призыв-цунами': tsunami,
-  волна: wave,
+  волна: () => wave(1, 1),
+  'большая-волна': () => wave(5, 2),
   'целительная-вода': healingWater,
   ...watersScenes,
 };
