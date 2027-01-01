@@ -29,7 +29,12 @@ const GREY = '#8d96a3';
 const linear = (u: number) => u;
 
 /** Threads of wind around a character: rings that rise and turn. */
-function swirl(k: Stage, [x, y]: Pt, alpha: number, { z = 0, r = 0.8, n = 4, tall = 1 } = {}) {
+export function swirl(
+  k: Stage,
+  [x, y]: Pt,
+  alpha: number,
+  { z = 0, r = 0.8, n = 4, tall = 1 } = {},
+) {
   if (alpha <= 0) return;
   for (let j = 0; j < n; j++) {
     const a = k.t * (6 - j * 0.4) + j * 1.7;
@@ -42,7 +47,7 @@ function swirl(k: Stage, [x, y]: Pt, alpha: number, { z = 0, r = 0.8, n = 4, tal
 }
 
 /** Straight gusts that run from one point to another. */
-function gusts(k: Stage, a: Pt, b: Pt, alpha: number, { wide = 1, n = 12, z = 0 } = {}) {
+export function gusts(k: Stage, a: Pt, b: Pt, alpha: number, { wide = 1, n = 12, z = 0 } = {}) {
   if (alpha <= 0) return;
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const way: Pt = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
@@ -68,7 +73,7 @@ function gusts(k: Stage, a: Pt, b: Pt, alpha: number, { wide = 1, n = 12, z = 0 
 }
 
 /** Column of wind under everybody who is in the air. */
-function updraft(k: Stage, [x, y]: Pt, r: number, tall: number, alpha: number) {
+export function updraft(k: Stage, [x, y]: Pt, r: number, tall: number, alpha: number) {
   if (alpha <= 0 || tall <= 0.1) return;
   for (let j = 0; j < 7; j++) {
     const u = phase(k.t * 0.9 + j / 7);
@@ -192,7 +197,8 @@ function pull(): SpellScene {
   const brute: Pt = [-1.5, -6.5];
   const first = 0.5;
   const second = 2.2;
-  const end = 4.2;
+  const third = 3.7;
+  const end = 5.2;
   return {
     color,
     board: 20,
@@ -206,6 +212,7 @@ function pull(): SpellScene {
       k.steps([
         { at: -9, label: 'Врага', actions: 1 },
         { at: second - 0.5, label: 'Или союзника', actions: 1 },
+        { at: third - 0.4, label: 'Или вещь с пола', actions: 1 },
       ]);
       prelude(k, mage, CELLS.small);
       k.mage(mage);
@@ -241,9 +248,16 @@ function pull(): SpellScene {
         ...(k.crit ? [{ icon: 'off' as const, at: first + 0.6, until: end, color: GOLD }] : []),
       ]);
       k.badges(safe, [{ icon: 'wave', at: second + 0.5, until: end }]);
+      // A key somebody has dropped flies straight into the hand.
+      const toHand = arcPath([1.5, 3.5, 0.05], [mage[0] + 0.3, mage[1] + 0.45, 0.6], 0.9);
+      const key = toHand(seg(t, third, third + 0.45));
+      k.box(...key, 0.26, 0.16, GOLD, { depth: 0.4 });
+      glow(k, key, 0.7, GOLD, 0.45);
+      gusts(k, [1.8, 3.5], [-2, 0.8], windowed(t, third - 0.3, third + 0.6, 0.15), { n: 10 });
       k.tell(at, first + 0.4, end, 'wave', 'Притяжение', 'на 5 футов от Заклинателя');
       if (k.crit) k.tell(at, first + 0.6, end, 'off', 'Сбитый с ног (1)', 'от рывка', GOLD);
       k.tell(safe, second + 0.5, end, 'heart', 'Без броска', 'если союзник согласен');
+      k.tell(mage, third + 0.45, end, 'gear', 'Сразу в руку', 'но только ничью вещь', GOLD);
     },
   };
 }

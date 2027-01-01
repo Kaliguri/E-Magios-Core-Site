@@ -220,7 +220,7 @@
     ],
     "requiredLevel": 1,
     "type": "Контроль, Поддержка",
-    "description": "Столб ветра бьёт из-под ног и выталкивает всех, кто стоял рядом, в небо.\n\nЗаклинатель поднимает каждое выбранное существо в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 30 футов вверх. Они висят в воздухе до конца его хода, а потом падают и получают <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>: 3d6 с 30 футов. Согласного союзника ветер поднимает без броска, но падает он как все. Тех, кто уже в воздухе, можно поднять ещё выше, если они не дальше 30 футов от Заклинателя. Высота тоже считается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Бросается отдельно по каждому. Подъём на 30 футов.\n\n**Провал**: Подъём на 15 футов, при падении 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Подъём на 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Высота растёт вместе с <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Масштабом</a>, а урон считается по уровню того, кто падает.\n\nТактика: Хорош против мелочи: чем слабее враг, тем больнее ему падать."
+    "description": "Столб ветра бьёт из-под ног и выталкивает всех, кто стоял рядом, в небо.\n\nЗаклинатель поднимает каждое выбранное существо в радиусе 5 футов от точки в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> на 30 футов вверх. Они висят в воздухе до конца его хода, а потом падают и получают <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>: 3d6 с 30 футов. Согласного союзника ветер поднимает без броска, но падает он как все. Тех, кто уже в воздухе, можно поднять ещё выше, если они не дальше 30 футов от Заклинателя. Высота тоже считается.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Бросается отдельно по каждому. Подъём на 30 футов.\n\n**Провал**: Подъём на 15 футов, при падении 1d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Подъём на 60 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Высота растёт вместе с <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Масштабом</a>, а урон считается по уровню того, кто падает.\n\nТактика: Хорош против мелочи: чем слабее враг, тем больнее ему падать."
   },
   {
     "id": "ветер-в-спину",
@@ -1716,6 +1716,23 @@
     "description": "Тучи сходятся за пару вдохов, и на землю стеной падает тёплый тяжёлый дождь.\n\nЗаклинатель вызывает дождь в области радиусом 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> в пределах 60 футов. Пока он поддерживает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>, все существа в области имеют <a href=\"javascript:void(0)\" onclick=\"showCombatPage('сопротивление')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сопротивление</a> огню (1) и (+1) к <a href=\"javascript:void(0)\" onclick=\"showCombatPage('спасбросок')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Спасброску</a> против горения. Под дождём все считаются стоящими в воде.\n\nВсплеск: <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a>, начиная с третьего хода (ход сотворения первый), Заклинатель вбирает его в себя и на 1 раунд получает Сопротивление огню (6) против одной атаки.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Сопротивление огню удваивается, и от дождя, и от Всплеска.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: На каждом нечётном уровне Заклинателя, начиная с 3-го, Сопротивление огню увеличивается на 1, при Всплеске на 6.\n\nТактика: Ставьте против огненных магов, а сами бейте Водяным Потоком."
   },
   {
+    "id": "легкая-поступь",
+    "name": "Лёгкая Поступь",
+    "brief": "Ускоряет вас или союзника.",
+    "actions": 1,
+    "range": "Малая Дистанция",
+    "target": "Заклинатель или союзник",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Ветер ложится под ступни, и земля будто сама подталкивает вперёд.\n\nЗаклинатель или союзник в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> становится быстрее. Пока Заклинатель поддерживает Концентрацию, каждое Перемещение цели длиннее на 15 футов.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Длиннее на 30 футов.\n\nТактика: Дайте бойцу ближнего боя, которому до врага всегда не хватает одного шага."
+  },
+  {
     "id": "магический-слуга",
     "name": "Магический Слуга",
     "brief": "Помощник, который носит, убирает и возит на себе.",
@@ -1815,6 +1832,23 @@
     "requiredLevel": 1,
     "type": "Поддержка",
     "description": "Отдача от Заклинания подхватывает Заклинателя и уносит, едва касаясь земли.\n\nСразу после того, как Заклинатель применил Заклинание к цели, он <a href=\"javascript:void(0)\" onclick=\"showCombatPage('реакция')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Реакцией</a> перемещается на 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Он перемещается на 60 футов.\n\nТактика: Ударьте вблизи и уйдите раньше, чем враг ответит."
+  },
+  {
+    "id": "невесомая-ноша",
+    "name": "Невесомая Ноша",
+    "brief": "Тяжёлый груз плывёт рядом с вами.",
+    "actions": 1,
+    "range": "Ближняя Дистанция",
+    "target": "Один предмет до 200 кг",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Небоевое",
+    "description": "Ветер подлезает под груз, кряхтит сквозняком и отрывает его от земли.\n\nЗаклинатель поднимает в воздух предмет весом до 200 кг, который никто не держит. Пока он поддерживает Концентрацию, груз плывёт рядом с ним, не дальше 10 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> и не выше его головы. Вне боя так можно идти сколько угодно.\n\nБросить груз во врага ветер не может. Когда Концентрация прекращается, груз опускается там, где был."
   },
   {
     "id": "нестабильный-заряд-элая",
@@ -2052,6 +2086,23 @@
     "description": "Вода отступает на один вдох и тут же возвращается на место, будто её никто и не тратил.\n\nЗаклинатель выбирает одно Заклинание, на котором держит <a href=\"javascript:void(0)\" onclick=\"showCombatPage('концентрация')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Концентрацию</a>. До начала своего следующего хода он может вызвать его Всплеск по обычным условиям, но Концентрация не прекращается, Заклинание продолжает действовать, и всё накопленное остаётся.\n\nНа каждое сотворённое Заклинание Отлив можно применить только один раз.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Отлив не тратит Волю.\n\nТактика: Накопите шесть Водяных Игл, выпустите их с Отливом, а через ход выпустите ещё раз."
   },
   {
+    "id": "парение",
+    "name": "Парение",
+    "brief": "Держит вас или союзника в воздухе.",
+    "actions": 2,
+    "range": "Малая Дистанция",
+    "target": "Заклинатель или союзник",
+    "duration": "Пока поддерживается",
+    "concentration": "Да",
+    "maintenance": "1 действие",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Поддержка",
+    "description": "Ветер подхватывает под руки, и земля неспешно уходит вниз.\n\nЗаклинатель или союзник в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> взлетает. Пока Заклинатель поддерживает Концентрацию, цель тратит Перемещение на полёт в любую сторону, но не выше 30 футов над землёй.\n\nКак только Концентрация прекращается, цель падает и получает <a href=\"javascript:void(0)\" onclick=\"showCombatPage('падение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">урон от падения</a>.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Можно подняться до 60 футов.\n\nТактика: Спуститесь до того, как отпустите Концентрацию."
+  },
+  {
     "id": "передача-образа",
     "name": "Передача образа",
     "brief": "Прячет в предмете мысленное послание.",
@@ -2195,6 +2246,21 @@
     "description": "Заклинатель зажигает слабый природный огонь внутри себя: в сознании вспыхивают образы звериных троп, запахов и линий течения соков в листьях.\n\nЗаклинатель настраивается на вид животных или растений либо на конкретное знакомое существо или росток. До часа он чувствует, в какой стороне и примерно как далеко находится то, что он ищет. Заклинание действует на обширную местность и показывает общие образы: какое там место и по каким приметам его узнать."
   },
   {
+    "id": "попутный-ветер",
+    "name": "Попутный Ветер",
+    "brief": "Группа проходит за день больше и меньше устаёт.",
+    "resources": "Воля (1)",
+    "range": "Малая Дистанция",
+    "target": "До 5 существ",
+    "duration": "8 часов",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Небоевое",
+    "description": "Ветер пристраивается за спиной и весь день терпеливо подталкивает вперёд.\n\nЗа 1 минуту сосредоточения Заклинатель выбирает до 5 существ в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 8 часов идти им легче: они меньше устают и проходят за это время на 30% больше. В бою Заклинание не ускоряет.\n\nЗаклинание можно сотворить ещё раз на другую группу. На одной группе два Попутных Ветра не складываются."
+  },
+  {
     "id": "призыв-землетрясения",
     "name": "Призыв Землетрясения",
     "brief": "Ритуал, который трясёт целую местность.",
@@ -2300,7 +2366,7 @@
   {
     "id": "притягивание",
     "name": "Притягивание",
-    "brief": "Тянет к вам врага или союзника.",
+    "brief": "Тянет к вам врага, союзника или вещь с пола.",
     "actions": 1,
     "range": "Малая Дистанция",
     "target": "Одна цель",
@@ -2310,7 +2376,7 @@
     ],
     "requiredLevel": 1,
     "type": "Контроль, Поддержка, Притяжение",
-    "description": "Воздух между Заклинателем и целью исчезает, и её рывком бросает в пустоту.\n\nЗаклинатель <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('притяжение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">притягивает</a> одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> к себе, так что оно останавливается в 5 футах от него. Согласного союзника ветер приносит без броска. Против врага Заклинатель совершает Бросок на Наложение. Если в этот ход он уже двигал врага Заклинанием, бросок получает (+4).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Притяжение на 5 футов от Заклинателя.\n\n**Провал**: Притяжение на половину пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Враг ещё и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (1).\n\nТактика: В стену, к себе и снова в стену. А раненого союзника так можно выдернуть из боя."
+    "description": "Воздух между Заклинателем и целью исчезает, и её рывком бросает в пустоту.\n\nЗаклинатель <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('притяжение')\" style=\"color: var(--accent-emerald); text-decoration: none;\">притягивает</a> одно существо в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> к себе, так что оно останавливается в 5 футах от него. Согласного союзника ветер приносит без броска. Против врага Заклинатель совершает Бросок на Наложение. Если в этот ход он уже двигал врага Заклинанием, бросок получает (+4).\n\nТак же можно притянуть предмет, который лежит без хозяина, и сразу взять его в руку. Вырвать вещь у того, кто её держит или носит, нельзя.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+0): Притяжение на 5 футов от Заклинателя.\n\n**Провал**: Притяжение на половину пути.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Враг ещё и <a href=\"javascript:void(0)\" onclick=\"showEffectPage('сбитый-с-ног')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Сбитый с ног</a> (1).\n\nТактика: В стену, к себе и снова в стену. А раненого союзника так можно выдернуть из боя."
   },
   {
     "id": "пробуждение-вулкана",
@@ -3650,6 +3716,21 @@
     "requiredLevel": 1,
     "type": "Поддержка",
     "description": "Заклинатель замирает на месте, прислушиваясь. Земля под его ногами откликается, наполняя сознание вибрациями шагов и движений. Любое существо, идущее по земле или роющееся под ней - не останется незамеченным.\n\nЗаклинатель 3 раунда чувствует всех, кто двигается по земле или под ней в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>, даже если не видит их. Тех, кто летает или не касается поверхности, он так не заметит.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Заклинание длится 6 раундов.\n\nТактика: Помогает против невидимых врагов и в полной темноте."
+  },
+  {
+    "id": "чутье-сквозняка",
+    "name": "Чутьё Сквозняка",
+    "brief": "Ветер рассказывает, что за стеной.",
+    "actions": 1,
+    "range": "Без Дистанции",
+    "target": "Большая Область вокруг Заклинателя",
+    "duration": "Мгновенно",
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Небоевое",
+    "description": "Заклинатель закрывает глаза и слушает, как воздух бродит по щелям, коридорам и чужим лёгким.\n\nВ радиусе 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> от себя Заклинатель чувствует пустоты, проходы и щели, а также любое движение воздуха: шаги, дыхание, открытую дверь. Он понимает, сколько там существ и какого они размера, но не узнаёт, кто это.\n\nСквозь сплошную преграду без единой щели ветер не проходит."
   },
   {
     "id": "щит-арканы",

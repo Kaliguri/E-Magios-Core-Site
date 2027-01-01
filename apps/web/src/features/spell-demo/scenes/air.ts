@@ -19,6 +19,7 @@ import { fist } from '../props';
 import { CELLS, shade, TEAM, type P3, type Pt, type Stage } from '../stage';
 import { clamp01, easeIn, easeOut, hash, lerp, phase, seg, windowed } from '../timing';
 import type { SpellScene } from '../types';
+import { breezeScenes } from './breezes';
 import { windScenes } from './winds';
 
 const AIR = '#9fdcec';
@@ -636,4 +637,5 @@ export const airScenes: Record<string, () => SpellScene> = {
   'перенаправление-снаряда': deflectProjectile,
   'призыв-торнадо': tornado,
   ...windScenes,
+  ...breezeScenes,
 };
