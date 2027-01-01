@@ -209,7 +209,7 @@ def write(page, body):
     text = '\n'.join(('        ' + line).rstrip() for line in body).rstrip()
     new, count = re.subn(
         r'(</h1>).*?(\s*(?:<!-- Chapter Navigation -->\s*)?<div class="chapter-navigation">)',
-        lambda m: f'{m[1]}\n\n{text}\n{m[2].replace(chr(13), "")}',
+        lambda m: f'{m[1]}\n\n{text}\n\n        {m[2].strip()}',
         old.replace('\r\n', '\n'),
         count=1,
         flags=re.S,
