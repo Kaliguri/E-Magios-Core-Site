@@ -5,6 +5,7 @@ import type { Spell } from '@/entities/compendium/types';
 import { useDice, type RollType } from '@/features/dice';
 import { renderScene, sceneLead } from '@/features/spell-demo/render';
 import type { SpellScene } from '@/features/spell-demo/types';
+import { HealRoll } from './HealRoll';
 import { Sign, actionWords } from '@/shared/glyphs/Glyphs';
 import {
   EntityRefLink,
@@ -116,7 +117,7 @@ export function Rolls({ spell, model }: Part) {
       model.damage.crit !== model.damage.dice &&
       damage('Крит. урон', model.damage.crit),
   ].filter((button) => button !== null && button !== false);
-  return (
+  const rolls = (
     <div className={styles.rolls} role="group" aria-label={`Броски: ${model.title}`}>
       {buttons.map(({ label, dice: shown, roll }) => (
         <button
@@ -131,6 +132,14 @@ export function Rolls({ spell, model }: Part) {
         </button>
       ))}
     </div>
+  );
+  return model.heals ? (
+    <>
+      {rolls}
+      <HealRoll spell={spell} />
+    </>
+  ) : (
+    rolls
   );
 }
 

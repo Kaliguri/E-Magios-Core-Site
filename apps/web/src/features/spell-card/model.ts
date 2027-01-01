@@ -48,6 +48,8 @@ export interface SpellModel {
   damage: { dice: string; crit: string } | null;
   hit: number | null;
   apply: number | null;
+  /** Restores Health, so a target of a higher level needs a check. */
+  heals: boolean;
 }
 
 export const SCHOOL_COLORS: Record<string, string> = {
@@ -158,6 +160,7 @@ export function readSpell(spell: Spell): SpellModel {
     damage: null,
     hit: bonusOf('Попадание'),
     apply: bonusOf('Наложение'),
+    heals: list(spell.type).includes('Исцеление'),
   };
 
   const damageType = list(spell.damageType);

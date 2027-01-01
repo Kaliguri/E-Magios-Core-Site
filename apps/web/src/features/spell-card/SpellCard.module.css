@@ -238,6 +238,46 @@
   font-size: 1.35em;
 }
 
+/* Healing: levels, the difficulty they give, and a roll that compares itself with it. */
+.heal {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--card-line);
+}
+
+.level {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.level > span {
+  flex: 1;
+  color: var(--card-muted);
+}
+
+.level b {
+  min-width: 1.6rem;
+  color: var(--card-ink);
+  text-align: center;
+}
+
+.level button {
+  width: 2rem;
+  height: 2rem;
+}
+
+.level button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.healResult {
+  color: var(--card-ink);
+}
+
 /* ---- description ---------------------------------------------------------- */
 
 .prose {
