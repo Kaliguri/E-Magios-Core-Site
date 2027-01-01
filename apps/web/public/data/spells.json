@@ -2261,6 +2261,25 @@
     "description": "Ветер пристраивается за спиной и весь день терпеливо подталкивает вперёд.\n\nЗа 1 минуту сосредоточения Заклинатель выбирает до 5 существ в пределах 30 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. 8 часов идти им легче: они меньше устают и проходят за это время на 30% больше. В бою Заклинание не ускоряет.\n\nЗаклинание можно сотворить ещё раз на другую группу. На одной группе два Попутных Ветра не складываются."
   },
   {
+    "id": "приговор-ветра",
+    "name": "Приговор Ветра",
+    "brief": "Сильный удар издалека, по взлетевшим точнее.",
+    "actions": 2,
+    "resources": "Воля (1)",
+    "range": "Дальняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака",
+    "description": "Вокруг становится тихо: весь ветер собрался в одном месте. Над целью.\n\nЗаклинатель обрушивает собранный воздух на одно существо в пределах 120 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании цель получает 5d6 дробящего урона. Если она в воздухе, Бросок на Попадание получает (+2).\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 5d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 5d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Подбросьте врага <a href=\"javascript:void(0)\" onclick=\"showSpellPage('вертикальный-подъем')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Вертикальным Подъёмом</a> и ударьте в тот же ход, пока он не упал."
+  },
+  {
     "id": "призыв-землетрясения",
     "name": "Призыв Землетрясения",
     "brief": "Ритуал, который трясёт целую местность.",
@@ -3359,6 +3378,24 @@
     "requiredLevel": 1
   },
   {
+    "id": "удар-с-разбега",
+    "name": "Удар с Разбега",
+    "brief": "Бьёт издалека, а после перемещения ещё сильнее.",
+    "actions": 2,
+    "range": "Средняя Дистанция",
+    "target": "Одна цель",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака",
+    "description": "Заклинатель резко останавливается, а ветер, который бежал следом, не успевает.\n\nЗаклинатель бросает поток воздуха в одно существо в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. При попадании цель получает 3d6+1 дробящего урона. Если в этот ход Заклинатель уже переместился хотя бы на 30 футов, цель получает 4d6 вместо 3d6+1. Подойдёт любое перемещение, даже полёт или чужая помощь.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): 3d6+1 дробящего урона, с разбега 4d6.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 3d6+1, а с разбега на 4d6, на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Сначала смените позицию, потом бейте."
+  },
+  {
     "id": "универсальный-протез-руки-м1",
     "name": "Универсальный Протез Руки М1",
     "brief": "Рука с режимами на любой случай.",
@@ -3731,6 +3768,24 @@
     "requiredLevel": 1,
     "type": "Небоевое",
     "description": "Заклинатель закрывает глаза и слушает, как воздух бродит по щелям, коридорам и чужим лёгким.\n\nВ радиусе 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a> от себя Заклинатель чувствует пустоты, проходы и щели, а также любое движение воздуха: шаги, дыхание, открытую дверь. Он понимает, сколько там существ и какого они размера, но не узнаёт, кто это.\n\nСквозь сплошную преграду без единой щели ветер не проходит."
+  },
+  {
+    "id": "шквал",
+    "name": "Шквал",
+    "brief": "Взрыв ветра издалека, враги летят в стороны.",
+    "actions": 2,
+    "range": "Средняя Дистанция",
+    "target": "Малая Область",
+    "duration": "Мгновенно",
+    "damageType": [
+      "Дробящий"
+    ],
+    "school": [
+      "Воздух"
+    ],
+    "requiredLevel": 1,
+    "type": "Атака, Контроль, Отбрасывание",
+    "description": "Воздух в одной точке туго сжимается, замирает на вдох и разлетается во все стороны сразу.\n\nЗаклинатель выбирает точку в пределах 60 <a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('abstract-categories')\" style=\"color: var(--accent-emerald); text-decoration: none;\">футов</a>. Каждое существо в радиусе 15 футов от неё при попадании получает 2d6 дробящего урона, и Заклинатель совершает против него Бросок на Наложение. При успехе существо <a href=\"javascript:void(0)\" onclick=\"showActionTypePage('отбрасывание')\" style=\"color: var(--accent-emerald); text-decoration: none;\">отбрасывает</a> на 10 футов от центра. Врезавшись в препятствие, оно получает ещё 2d6 дробящего урона.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-попаданию')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Попадание</a> (+0): Бросается отдельно по каждому. 2d6 дробящего урона, Заклинатель совершает Бросок на Наложение.\n\n<a href=\"javascript:void(0)\" onclick=\"showCombatPage('бонус-к-наложению')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Бросок на Наложение эффекта</a> (+2): Отбрасывание на 10 футов, об стену ещё 2d6.\n\n**Провал**: Отбрасывание на 5 футов без удара об стену.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('critical-success')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Критический Успех</a>: Урон удваивается.\n\n<a href=\"javascript:void(0)\" onclick=\"switchTab('basics'); showBasicPage('leveling')\" style=\"color: var(--accent-emerald); text-decoration: none;\">Повышение Уровня</a>: Урон увеличивается на 2d6 на каждом нечётном уровне Заклинателя, начиная с 3-го.\n\nТактика: Лучше всего работает в тесной комнате и у края обрыва."
   },
   {
     "id": "щит-арканы",

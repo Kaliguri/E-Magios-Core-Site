@@ -72,6 +72,15 @@ export const VARIANTS: Record<string, Variant[]> = {
   'воздушный-молот': [
     { label: 'по врагу на 30 футах', dice: [1], damageOn: 'effect', weakExtra: 2, repeats: 1 },
   ],
+  шквал: [
+    { label: 'без стены', dice: [1] },
+    { label: 'у стены', dice: [1], extra: 1 },
+  ],
+  'приговор-ветра': [{ label: 'по стоящему' }, { label: 'по взлетевшему', hit: 2 }],
+  'удар-с-разбега': [
+    { label: 'с места', dice: [1] },
+    { label: 'с разбега', dice: [2] },
+  ],
   'серп-ветра': [{ label: 'один пролёт' }, { label: 'туда и обратно', projectiles: 2 }],
   'большая-волна': [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
   волна: [{ label: 'в стену', damageOn: 'effect', weakExtra: 2 }],
